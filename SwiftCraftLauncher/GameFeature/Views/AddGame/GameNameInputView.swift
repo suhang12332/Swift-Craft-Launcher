@@ -11,7 +11,6 @@ import SwiftUI
 struct GameNameInputView: View {
     @Binding var gameName: String
     @Binding var isGameNameDuplicate: Bool
-    @FocusState private var isGameNameFocused: Bool
     @State private var showErrorPopover: Bool = false
     let isDisabled: Bool
 
@@ -24,7 +23,6 @@ struct GameNameInputView: View {
                 text: $gameName,
             )
             .textFieldStyle(.roundedBorder)
-            .focused($isGameNameFocused)
             .focusEffectDisabled()
             .disabled(isDisabled)
             .popover(isPresented: $showErrorPopover, arrowEdge: .trailing) {
