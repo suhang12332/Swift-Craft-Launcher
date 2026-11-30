@@ -1,5 +1,5 @@
 {
-  "originHash" : "36e1aa27d15046e4432420796eb1dc9400d7193eea88f6d7230af6d1ae27e8d3",
+  "originHash" : "6b163db3b5be30c699f63d72a12bfc1b92eb1c8ba412733ab25c981b5d57519e",
   "pins" : [
     {
       "identity" : "cfmodrinthadapterkit",
@@ -7,7 +7,7 @@
       "location" : "https://github.com/suhang12332/CFModrinthAdapterKit.git",
       "state" : {
         "branch" : "release",
-        "revision" : "2eac7696c82d9683c0f76a7c84e9d57e7daf60da"
+        "revision" : "1bc3764ca27158bd80e472646242a71382abb7e5"
       }
     },
     {
@@ -16,7 +16,7 @@
       "location" : "https://github.com/suhang12332/MinecraftFriendsKit.git",
       "state" : {
         "branch" : "release",
-        "revision" : "88318a1e5e5798dfe88b03568d5ca3a0e5551586"
+        "revision" : "6edba0f0a63b5d33d0c8b205948c2bf1dd5be085"
       }
     },
     {
@@ -25,7 +25,7 @@
       "location" : "https://github.com/suhang12332/NSSkinRender.git",
       "state" : {
         "branch" : "release",
-        "revision" : "fb5b70dfd9d82b6316b473727087c2f598ad9adf"
+        "revision" : "c1381e3b5d2c03842bb08c15dc5dfb8e4950efbd"
       }
     },
     {
@@ -70,7 +70,7 @@
       "location" : "https://github.com/suhang12332/SwiftMarkDownUI.git",
       "state" : {
         "branch" : "release",
-        "revision" : "716ef060369350c2e79ad5beb200b8ed04ba8d60"
+        "revision" : "0eba401843597a28b3b42d7aa2e4ccb028050d77"
       }
     },
     {
@@ -88,7 +88,7 @@
       "location" : "https://github.com/functy23/TouchBarSupport.git",
       "state" : {
         "branch" : "main",
-        "revision" : "b9befdc8216d2d1808a95c4b882239e4c14e89cc"
+        "revision" : "876202c625781e8c29433ecbe469cd6a9f18facb"
       }
     },
     {
