@@ -13,7 +13,7 @@ import Foundation
 /// and resource locations. Nested types group related URLs by service domain
 /// (authentication, mod platforms, GitHub, community, and so on).
 enum URLConfig {
-    private static func url(_ string: String) -> URL {
+    static func url(_ string: String) -> URL {
         URL(string: string) ?? URL(string: "https://localhost") ?? URL(fileURLWithPath: "/")
     }
 
@@ -27,7 +27,7 @@ enum URLConfig {
             static let authorize = URLConfig.url("https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize")
             static let token = URLConfig.url("https://login.microsoftonline.com/consumers/oauth2/v2.0/token")
             /// The OAuth redirect URI registered for this application.
-            static let redirectUri = "com.su.code.swiftcraftlauncher://oauth"
+            static let redirectUri = URLConfig.url("com.su.code.swiftcraftlauncher://oauth")
             static let xboxLiveAuth = URLConfig.url("https://user.auth.xboxlive.com/user/authenticate")
             static let xstsAuth = URLConfig.url("https://xsts.auth.xboxlive.com/xsts/authorize")
             static let xboxLiveSiteName = "user.auth.xboxlive.com"

@@ -19,7 +19,6 @@ final class MinecraftAuthService {
 
     let clientId = AppConstants.minecraftClientId
     let scope = AppConstants.minecraftScope
-    let redirectUri = URLConfig.API.Authentication.redirectUri
 
     let refreshTasksLock = OSAllocatedUnfairLock<[String: Task<Player, Error>]>(initialState: [:])
 
@@ -42,7 +41,7 @@ final class MinecraftAuthService {
         do {
             switch try await authorizationFlow.requestAuthorizationCode(
                 authorizationURL: authURL,
-                callbackScheme: URL(string: redirectUri)?.scheme,
+                callbackScheme: URLConfig.API.Authentication.redirectUri.scheme,
                 prefersEphemeral: DIContainer.shared.ui.playerSettingsManager.enableEphemeralWebLogin,
             ) {
             case let .authorized(code):
@@ -73,7 +72,7 @@ final class MinecraftAuthService {
         components.queryItems = [
             URLQueryItem(name: "client_id", value: clientId),
             URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "redirect_uri", value: redirectUri),
+            URLQueryItem(name: "redirect_uri", value: URLConfig.API.Authentication.redirectUri.absoluteString),
             URLQueryItem(name: "response_mode", value: "query"),
             URLQueryItem(name: "scope", value: scope),
             URLQueryItem(name: "state", value: UUID().uuidString),
