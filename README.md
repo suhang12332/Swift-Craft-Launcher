@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac256pt1x.png" alt="SwiftCraftLauncher" width="128" height="128">
+  <img src="SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac256pt2x.png" alt="SwiftCraftLauncher" width="128" height="128">
   
   # Swift Craft Launcher
   
