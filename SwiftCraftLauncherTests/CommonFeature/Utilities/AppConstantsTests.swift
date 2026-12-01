@@ -23,7 +23,7 @@ final class AppConstantsTests: XCTestCase {
         XCTAssertEqual(AppConstants.DirectoryNames.logs, "logs")
         XCTAssertEqual(AppConstants.DirectoryNames.profiles, "profiles")
         XCTAssertEqual(AppConstants.DirectoryNames.config, "config")
-        XCTAssertEqual(AppConstants.DirectoryNames.option, "options.txt")
+        XCTAssertEqual(AppConstants.FileNames.option, "options.txt")
     }
 
     func testFileExtensions_values() {

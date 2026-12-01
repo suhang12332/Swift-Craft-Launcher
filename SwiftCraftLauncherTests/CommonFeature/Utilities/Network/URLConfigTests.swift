@@ -19,7 +19,7 @@ final class URLConfigTests: XCTestCase {
         let profile = URLConfig.API.Authentication.minecraftProfile
         XCTAssertTrue(profile.absoluteString.contains("api.minecraftservices.com"))
 
-        XCTAssertEqual(URLConfig.API.Authentication.redirectUri, "com.su.code.swiftcraftlauncher://oauth")
+        XCTAssertEqual(URLConfig.API.Authentication.redirectUri.absoluteString, "com.su.code.swiftcraftlauncher://oauth")
     }
 
     func testAPIJavaRuntime_urls() {

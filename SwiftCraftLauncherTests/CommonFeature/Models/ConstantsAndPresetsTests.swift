@@ -37,7 +37,7 @@ final class ConstantsAndPresetsTests: XCTestCase {
 
     func testYggdrasilServerPresets_allHaveRedirectURI() {
         for server in Self.makeTestServers() {
-            XCTAssertFalse(server.redirectURI.isEmpty, "\(server.name) should have redirectURI")
+            XCTAssertFalse(server.redirectURI.absoluteString.isEmpty, "\(server.name) should have redirectURI")
             XCTAssertFalse(server.authorizePath.isEmpty, "\(server.name) should have authorizePath")
             XCTAssertFalse(server.tokenPath.isEmpty, "\(server.name) should have tokenPath")
             XCTAssertFalse(server.profilePath.isEmpty, "\(server.name) should have profilePath")
@@ -51,7 +51,7 @@ final class ConstantsAndPresetsTests: XCTestCase {
                 baseURL: URL.require("https://littleskin.cn"),
                 clientId: "1181",
                 clientSecret: nil,
-                redirectURI: "swift-craft-launcher://auth",
+                redirectURI: URL.require("swift-craft-launcher://auth"),
                 authorizePath: "/oauth/authorize",
                 tokenPath: "/oauth/token",
                 profilePath: "/api/yggdrasil/sessionserver/session/minecraft/profile",
@@ -64,7 +64,7 @@ final class ConstantsAndPresetsTests: XCTestCase {
                 baseURL: URL.require("https://skin.mualliance.ltd"),
                 clientId: "34",
                 clientSecret: nil,
-                redirectURI: "swift-craft-launcher://auth",
+                redirectURI: URL.require("swift-craft-launcher://auth"),
                 authorizePath: "/oauth/authorize",
                 tokenPath: "/oauth/token",
                 profilePath: "/api/players",
@@ -77,7 +77,7 @@ final class ConstantsAndPresetsTests: XCTestCase {
                 baseURL: URL.require("https://account.ely.by"),
                 clientId: "swift-craft-launcher",
                 clientSecret: nil,
-                redirectURI: "swift-craft-launcher://auth",
+                redirectURI: URL.require("swift-craft-launcher://auth"),
                 authorizePath: "/oauth2/v1",
                 tokenPath: "/api/oauth2/v1/token",
                 profilePath: "/api/account/v1/info",
@@ -128,7 +128,7 @@ final class ConstantsAndPresetsTests: XCTestCase {
         let config = YggdrasilServerConfig(
             name: "Test",
             baseURL: URL.require("https://example.com"),
-            redirectURI: "test://callback",
+            redirectURI: URL.require("test://callback"),
             authorizePath: "/oauth/authorize",
             tokenPath: "/oauth/token",
             profilePath: "/api/profile",
@@ -146,7 +146,7 @@ final class ConstantsAndPresetsTests: XCTestCase {
         let config = YggdrasilServerConfig(
             name: "test",
             baseURL: URL.require("https://example.com"),
-            redirectURI: "test://callback",
+            redirectURI: URL.require("test://callback"),
             authorizePath: "/auth",
             tokenPath: "/token",
             profilePath: "/profile",
