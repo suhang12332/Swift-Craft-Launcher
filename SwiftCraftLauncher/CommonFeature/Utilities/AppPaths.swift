@@ -73,7 +73,7 @@ enum AppPaths {
 
     /// Returns the path to a game instance's `options.txt` file.
     static func optionsFile(gameName: String) -> URL {
-        profileDirectory(gameName: gameName).appendingPathComponent(AppConstants.DirectoryNames.option)
+        profileDirectory(gameName: gameName).appendingPathComponent(AppConstants.FileNames.option)
     }
 
     static func modsDirectory(gameName: String) -> URL {
@@ -152,12 +152,12 @@ extension AppPaths {
 
     /// The cache directory for Minecraft version manifests.
     static var versionCache: URL {
-        appCache.appendingPathComponent("versions", isDirectory: true)
+        appCache.appendingPathComponent(AppConstants.DirectoryNames.versions, isDirectory: true)
     }
 
     /// The cache directory for loader profiles.
     static var loaderCache: URL {
-        appCache.appendingPathComponent("loaders", isDirectory: true)
+        appCache.appendingPathComponent(AppConstants.DirectoryNames.loaders, isDirectory: true)
     }
 
     /// The data directory for application-specific storage.
@@ -167,12 +167,12 @@ extension AppPaths {
 
     /// The directory for storing local skin library files.
     static var skinsDirectory: URL {
-        dataDirectory.appendingPathComponent("skins", isDirectory: true)
+        dataDirectory.appendingPathComponent(AppConstants.DirectoryNames.skins, isDirectory: true)
     }
 
     /// The path to the game version database file.
     static var gameVersionDatabase: URL {
-        dataDirectory.appendingPathComponent("data.db")
+        dataDirectory.appendingPathComponent(AppConstants.FileNames.gameVersionDatabase)
     }
 }
 

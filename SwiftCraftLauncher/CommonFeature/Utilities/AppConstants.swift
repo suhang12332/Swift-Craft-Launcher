@@ -121,7 +121,14 @@ enum AppConstants {
         static let data = "data"
         static let auth = "auth"
         static let config = "config"
+        static let loaders = "loaders"
+        static let skins = "skins"
+    }
+
+    /// File name constants.
+    enum FileNames {
         static let option = "options.txt"
+        static let gameVersionDatabase = "data.db"
     }
 
     /// The top-level directories and files selected by default in the file tree.
@@ -131,7 +138,7 @@ enum AppConstants {
         DirectoryNames.mods,
         DirectoryNames.resourcepacks,
         DirectoryNames.shaderpacks,
-        DirectoryNames.option,
+        FileNames.option,
     ]
 
     /// Folder names created under the system temporary directory.
