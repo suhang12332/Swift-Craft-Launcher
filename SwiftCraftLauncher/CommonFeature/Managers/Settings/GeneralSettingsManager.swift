@@ -11,8 +11,8 @@ import SwiftUI
 
 /// The interface layout style for the main window.
 public enum InterfaceLayoutStyle: String, CaseIterable {
-    case focused
     case classic
+    case focused
 
     public var localizedName: String {
         "settings.interface_style.\(rawValue)".localized()
@@ -32,7 +32,7 @@ final class GeneralSettingsManager {
         }
     }
 
-    var interfaceLayoutStyle: InterfaceLayoutStyle = Defaults.loadEnum(forKey: AppConstants.UserDefaultsKeys.interfaceLayoutStyle, defaultValue: .focused) {
+    var interfaceLayoutStyle: InterfaceLayoutStyle = Defaults.loadEnum(forKey: AppConstants.UserDefaultsKeys.interfaceLayoutStyle, defaultValue: .classic) {
         didSet { Defaults.save(interfaceLayoutStyle.rawValue, forKey: AppConstants.UserDefaultsKeys.interfaceLayoutStyle) }
     }
 
