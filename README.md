@@ -26,8 +26,6 @@ Swift Craft Launcher is a native macOS Minecraft launcher built with SwiftUI, of
 
 ## Screenshots
 
-**Mod List**
-
 ![Mod List](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
 | **Create Instance** | **Install Mod (Global Resource)** |
