@@ -11,8 +11,8 @@ import SwiftUI
 
 /// The interface layout style for the main window.
 public enum InterfaceLayoutStyle: String, CaseIterable {
-    case classic
     case focused
+    case classic
 
     public var localizedName: String {
         "settings.interface_style.\(rawValue)".localized()
