@@ -4,8 +4,6 @@
   # Swift Craft Launcher
   
   **一款轻量、原生的 macOS Minecraft 启动器，基于 Swift 与 SwiftUI 构建。**
-
-  ![模组列表](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
   
   [![latest-release](https://img.shields.io/github/v/release/suhang12332/Swift-Craft-Launcher?label=latest-release&logo=github)](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest)
   [![Downloads](https://img.shields.io/github/downloads/suhang12332/Swift-Craft-Launcher/total?label=Downloads&logo=github)](https://github.com/suhang12332/Swift-Craft-Launcher/releases)
@@ -23,6 +21,8 @@
 ## 项目概述
 
 Swift Craft Launcher 是一款采用 SwiftUI 构建的原生 macOS Minecraft 启动器，提供流畅高效的游戏体验。专为现代 macOS 系统设计，集成全面的模组加载器支持、Microsoft 账户认证和直观的游戏管理功能。
+
+![模组列表](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
 | **新建实例** | **安装模组（全局资源）** |
 | :---: | :---: |
