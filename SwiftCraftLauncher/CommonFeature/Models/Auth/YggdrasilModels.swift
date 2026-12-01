@@ -22,7 +22,7 @@ struct YggdrasilServerConfig: Codable, Equatable, Hashable {
     var baseURL: URL
     var clientId: String?
     var clientSecret: String?
-    var redirectURI: String
+    var redirectURI: URL
     var authorizePath: String
     var tokenPath: String
     var profilePath: String
@@ -35,7 +35,7 @@ struct YggdrasilServerConfig: Codable, Equatable, Hashable {
         baseURL: URL,
         clientId: String? = nil,
         clientSecret: String? = nil,
-        redirectURI: String,
+        redirectURI: URL,
         authorizePath: String,
         tokenPath: String,
         profilePath: String,

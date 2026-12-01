@@ -151,16 +151,12 @@ struct LitematicaDetailSheetView: View {
 
     private var footerView: some View {
         HStack {
-            Label {
-                Text(filePath.lastPathComponent)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            } icon: {
-                Image(systemName: GameOverviewItem.Kind.litematica.systemImage)
-            }
-            .font(.caption)
-            .foregroundColor(.secondary)
-            .frame(maxWidth: 300, alignment: .leading)
+            Text(filePath.lastPathComponent)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .frame(maxWidth: 300, alignment: .leading)
 
             Spacer()
 

@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac512pt2x.png" alt="SwiftCraftLauncher" width="128" height="128">
+  <img src="SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac256pt2x.png" alt="SwiftCraftLauncher" width="128" height="128">
   
-  # 🚀 Swift Craft Launcher
+  # Swift Craft Launcher
   
   **A lightweight, native Minecraft launcher for macOS, built with Swift and SwiftUI.**
   
@@ -13,34 +13,26 @@
   [![Discord](https://img.shields.io/badge/Discord-7289DA.svg?logo=discord)](https://discord.gg/gYESVa3CZd)
 
   
-  [Website](https://web.scl.isiah.top) • [Download](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [Documentation](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread Documentation](https://zread.ai/suhang12332/Swift-Craft-Launcher)
+  [Website](https://swift-craft-launcher-web.pages.dev) • [Download](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [Documentation](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread Documentation](https://zread.ai/suhang12332/Swift-Craft-Launcher)
   
   **English** | [简体中文](doc/README_zh-CN.md) | [繁體中文](doc/README_zh-TW.md)
 </div>
-
----
 
 ## Overview
 
 Swift Craft Launcher is a native macOS Minecraft launcher built with SwiftUI, offering a streamlined and efficient gaming experience. Designed for modern macOS systems, it provides comprehensive mod loader support, Microsoft account authentication, and intuitive game management.
 
-![Create Instance](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/new-instance-dialog.png)
-
 ![Mod List](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
-![Install Mod (Minimap)](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-minimap.png)
-
-![Install Mod (World Map)](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-world-map.png)
-
-![Download Modpack](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/download-modpack-fabulously-optimized.png)
-
-![Import Modpack](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/import-modpack-dialog.png)
-
-![Export Modpack](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/export-modpack-dialog.png)
-
-![Microsoft Login](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-microsoft-account-login.png)
-
-![Skin Manager](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/skin-manager.png)
+| **Create Instance** | **Install Mod (Global Resource)** |
+| :---: | :---: |
+| ![Create Instance](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/new-instance-dialog.png) | ![Install Mod (Global Resource)](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-world-map.png) |
+| **Install Mod (Specific Game)** | **Download Modpack** |
+| ![Install Mod (Specific Game)](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-minimap.png) | ![Download Modpack](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/download-modpack-fabulously-optimized.png) |
+| **Import Modpack** | **Export Modpack** |
+| ![Import Modpack](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/import-modpack-dialog.png) | ![Export Modpack](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/export-modpack-dialog.png) |
+| **Microsoft Login** | **Skin Manager** |
+| ![Microsoft Login](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-microsoft-account-login.png) | ![Skin Manager](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/skin-manager.png) |
 
 
 ## System Requirements
@@ -64,7 +56,7 @@ Download the latest version from [GitHub Releases](https://github.com/suhang1233
 
 ## Changelog
 
-See the [Version History](https://web.scl.isiah.top/history) for a detailed list of changes in each release.
+See the [Version History](https://github.com/suhang12332/Swift-Craft-Launcher/releases) for a detailed list of changes in each release.
 
 ## License
 
@@ -74,13 +66,6 @@ This project is licensed under the GNU Affero General Public License v3.0. See [
 - [简体中文](doc/ADDITIONAL_TERMS.md)
 - [繁體中文](doc/ADDITIONAL_TERMS_zh-TW.md)
 - [English](doc/ADDITIONAL_TERMS_en.md)
-
-## Community & Support
-
-- **Official QQ Group**: [1057517524](https://qm.qq.com/cgi-bin/qm/qr?k=1057517524)
-- **Discord**: [Discord](https://discord.gg/gYESVa3CZd)
-- **Issue Reports**: [GitHub Issues](https://github.com/suhang12332/Swift-Craft-Launcher/issues)
-- **Feature Suggestions**: [GitHub Discussions](https://github.com/suhang12332/Swift-Craft-Launcher/discussions)
 
 ## Acknowledgments
 

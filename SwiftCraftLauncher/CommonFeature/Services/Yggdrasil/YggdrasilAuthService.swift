@@ -64,7 +64,7 @@ final class YggdrasilAuthService {
         do {
             switch try await authorizationFlow.requestAuthorizationCode(
                 authorizationURL: authURL,
-                callbackScheme: URL(string: server.redirectURI)?.scheme,
+                callbackScheme: server.redirectURI.scheme,
                 prefersEphemeral: DIContainer.shared.ui.playerSettingsManager.enableEphemeralWebLogin,
             ) {
             case let .authorized(code):
@@ -124,7 +124,7 @@ private extension YggdrasilAuthService {
         }
 
         var items: [URLQueryItem] = [
-            URLQueryItem(name: "redirect_uri", value: server.redirectURI),
+            URLQueryItem(name: "redirect_uri", value: server.redirectURI.absoluteString),
             URLQueryItem(name: "response_type", value: "code"),
         ]
 

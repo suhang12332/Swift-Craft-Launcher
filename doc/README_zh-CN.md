@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="../SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac512pt2x.png" alt="SwiftCraftLauncher" width="128" height="128">
+  <img src="../SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac256pt2x.png" alt="SwiftCraftLauncher" width="128" height="128">
   
-  # 🚀 Swift Craft Launcher
+  # Swift Craft Launcher
   
   **一款轻量、原生的 macOS Minecraft 启动器，基于 Swift 与 SwiftUI 构建。**
   
@@ -13,34 +13,26 @@
   [![Discord](https://img.shields.io/badge/Discord-7289DA.svg?logo=discord)](https://discord.gg/gYESVa3CZd)
 
   
-  [官网](https://web.scl.isiah.top) • [下载](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [文档](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread 文档](https://zread.ai/suhang12332/Swift-Craft-Launcher)
+  [官网](https://swift-craft-launcher-web.pages.dev) • [下载](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [文档](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread 文档](https://zread.ai/suhang12332/Swift-Craft-Launcher)
   
   [English](../README.md) | **简体中文** | [繁體中文](README_zh-TW.md)
 </div>
-
----
 
 ## 项目概述
 
 Swift Craft Launcher 是一款采用 SwiftUI 构建的原生 macOS Minecraft 启动器，提供流畅高效的游戏体验。专为现代 macOS 系统设计，集成全面的模组加载器支持、Microsoft 账户认证和直观的游戏管理功能。
 
-![新建实例](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/new-instance-dialog.png)
-
 ![模组列表](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
-![安装模组（小地图）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-minimap.png)
-
-![安装模组（世界地图）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-world-map.png)
-
-![下载整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/download-modpack-fabulously-optimized.png)
-
-![导入整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/import-modpack-dialog.png)
-
-![导出整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/export-modpack-dialog.png)
-
-![微软账号登录](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-microsoft-account-login.png)
-
-![皮肤管理](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/skin-manager.png)
+| **新建实例** | **安装模组（全局资源）** |
+| :---: | :---: |
+| ![新建实例](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/new-instance-dialog.png) | ![安装模组（全局资源）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-world-map.png) |
+| **安装模组（指定游戏）** | **下载整合包** |
+| ![安装模组（指定游戏）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-minimap.png) | ![下载整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/download-modpack-fabulously-optimized.png) |
+| **导入整合包** | **导出整合包** |
+| ![导入整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/import-modpack-dialog.png) | ![导出整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/export-modpack-dialog.png) |
+| **微软账号登录** | **皮肤管理** |
+| ![微软账号登录](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-microsoft-account-login.png) | ![皮肤管理](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/skin-manager.png) |
 
 
 ## 系统要求
@@ -64,7 +56,7 @@ brew install --cask swift-craft-launcher
 
 ## 更新日志
 
-查看 [版本历史](https://web.scl.isiah.top/history) 了解各版本的详细更新内容。
+查看 [版本历史](https://github.com/suhang12332/Swift-Craft-Launcher/releases) 了解各版本的详细更新内容。
 
 ## 开源协议
 
@@ -74,13 +66,6 @@ brew install --cask swift-craft-launcher
 - [简体中文](ADDITIONAL_TERMS.md)
 - [繁體中文](ADDITIONAL_TERMS_zh-TW.md)
 - [English](ADDITIONAL_TERMS_en.md)
-
-## 社区与支持
-
-- **官方 QQ 群**: [1057517524](https://qm.qq.com/cgi-bin/qm/qr?k=1057517524)
-- **Discord**: [Discord](https://discord.gg/gYESVa3CZd)
-- **问题反馈**: [GitHub Issues](https://github.com/suhang12332/Swift-Craft-Launcher/issues)
-- **功能建议**: [GitHub Discussions](https://github.com/suhang12332/Swift-Craft-Launcher/discussions)
 
 ## 致谢
 

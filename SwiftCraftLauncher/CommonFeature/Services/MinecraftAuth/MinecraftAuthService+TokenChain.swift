@@ -14,7 +14,7 @@ extension MinecraftAuthService {
             code: code,
             tokenURL: URLConfig.API.Authentication.token,
             clientId: clientId,
-            redirectURI: redirectUri,
+            redirectURI: URLConfig.API.Authentication.redirectUri.absoluteString,
             scope: scope,
         )
     }

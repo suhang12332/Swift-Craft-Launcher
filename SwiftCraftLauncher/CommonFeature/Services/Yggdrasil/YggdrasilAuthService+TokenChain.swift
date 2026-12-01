@@ -19,7 +19,7 @@ extension YggdrasilAuthService {
             code: code,
             tokenURL: server.tokenURL,
             clientId: server.clientId ?? "",
-            redirectURI: server.redirectURI,
+            redirectURI: server.redirectURI.absoluteString,
             scope: server.scope.isEmpty ? nil : server.scope,
             additionalParameters: additionalParams,
         )

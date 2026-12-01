@@ -77,14 +77,3 @@
 - 第 7 條(c)款：禁止歪曲材料來源
 - 第 7 條(e)款：拒絕授予商標權
 
-## 聯絡資訊
-
-如有關於本附加條款的疑問，請透過以下方式聯絡：
-
-- GitHub Issues: https://github.com/suhang12332/Swift-Craft-Launcher/issues
-- QQ 群: 1057517524
-
----
-
-**最後更新**: 2025年
-
