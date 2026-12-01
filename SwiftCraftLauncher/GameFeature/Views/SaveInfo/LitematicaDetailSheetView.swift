@@ -154,9 +154,9 @@ struct LitematicaDetailSheetView: View {
             Text(filePath.lastPathComponent)
                 .lineLimit(1)
                 .truncationMode(.middle)
-            .font(.caption)
-            .foregroundColor(.secondary)
-            .frame(maxWidth: 300, alignment: .leading)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .frame(maxWidth: 300, alignment: .leading)
 
             Spacer()
 

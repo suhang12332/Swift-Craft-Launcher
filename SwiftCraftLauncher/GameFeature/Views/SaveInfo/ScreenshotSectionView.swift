@@ -84,8 +84,8 @@ struct ScreenshotDetailView: View {
         HStack {
             if let createdDate = screenshot.createdDate {
                 Text(createdDate.formatted(.relative(presentation: .named)))
-                .font(.caption)
-                .foregroundColor(.secondary)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
 
             Spacer()
