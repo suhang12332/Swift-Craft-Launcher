@@ -83,11 +83,7 @@ struct ScreenshotDetailView: View {
     private var footerView: some View {
         HStack {
             if let createdDate = screenshot.createdDate {
-                Label {
-                    Text(createdDate.formatted(date: .abbreviated, time: .standard))
-                } icon: {
-                    Image(systemName: "clock")
-                }
+                Text(createdDate.formatted(.relative(presentation: .named)))
                 .font(.caption)
                 .foregroundColor(.secondary)
             }
