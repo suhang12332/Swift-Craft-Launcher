@@ -18,8 +18,6 @@
   [English](../README.md) | [简体中文](README_zh-CN.md) | **繁體中文**
 </div>
 
----
-
 ## 專案概述
 
 Swift Craft Launcher 是一款採用 SwiftUI 構建的原生 macOS Minecraft 啟動器，提供流暢高效的遊戲體驗。專為現代 macOS 系統設計，整合全面的模組載入器支援、Microsoft 帳戶認證和直觀的遊戲管理功能。
