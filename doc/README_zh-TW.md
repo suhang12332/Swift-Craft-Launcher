@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac512pt2x.png" alt="SwiftCraftLauncher" width="128" height="128">
   
-  # 🚀 Swift Craft Launcher
+  # Swift Craft Launcher
   
   **一款輕量、原生的 macOS Minecraft 啟動器，基於 Swift 與 SwiftUI 構建。**
   

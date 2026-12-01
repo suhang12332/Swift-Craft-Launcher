@@ -1,7 +1,7 @@
 <div align="center">
   <img src="SwiftCraftLauncher/Assets.xcassets/AppIcon.appiconset/mac512pt2x.png" alt="SwiftCraftLauncher" width="128" height="128">
   
-  # 🚀 Swift Craft Launcher
+  # Swift Craft Launcher
   
   **A lightweight, native Minecraft launcher for macOS, built with Swift and SwiftUI.**
   
