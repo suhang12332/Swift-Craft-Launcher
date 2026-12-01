@@ -27,6 +27,7 @@ struct ResourceToolbarItems: View {
     private var container
     @Environment(PlayerListViewModel.self)
     private var playerListViewModel
+    @State private var isPreparingInstall = false
 
     /// Opens the project page for the currently loaded resource in the default browser.
     private func openCurrentResourceInBrowser() {
@@ -44,11 +45,13 @@ struct ResourceToolbarItems: View {
     }
 
     /// Loads the full project detail and presents the install sheet.
-    private func openInstallSheet() {
-        guard let projectId = detailState.selectedProjectId else { return }
+    private func openInstallSheet() -> Task<Void, Never> {
+        let projectId = detailState.selectedProjectId
         let resourceType = detailState.gameResourcesType
 
-        Task {
+        return Task {
+            guard let projectId else { return }
+
             if resourceType == ResourceType.modpack.rawValue {
                 guard let detail = await ResourceDetailLoader.loadModPackDetail(
                     projectId: projectId,
@@ -141,12 +144,23 @@ struct ResourceToolbarItems: View {
                    playerListViewModel.currentPlayer == nil {
                     container.ui.gameDialogsPresenter.installAlert = .noPlayer
                 } else {
-                    openInstallSheet()
+                    isPreparingInstall = true
+                    let task = openInstallSheet()
+                    Task { @MainActor in
+                        defer { isPreparingInstall = false }
+                        await task.value
+                    }
                 }
             } label: {
-                Label("resource.add".localized(), systemImage: "arrow.down.circle")
+                if isPreparingInstall {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Label("resource.add".localized(), systemImage: "arrow.down.circle")
+                }
             }
             .help("resource.add".localized())
+            .disabled(isPreparingInstall)
             .sheet(isPresented: $detailState.showInstallSheet) {
                 if let detail = detailState.loadedProjectDetail {
                     if detailState.gameResourcesType == ResourceType.modpack.rawValue {
