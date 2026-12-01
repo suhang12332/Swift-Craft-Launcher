@@ -4,6 +4,8 @@
   # Swift Craft Launcher
   
   **一款輕量、原生的 macOS Minecraft 啟動器，基於 Swift 與 SwiftUI 構建。**
+
+  ![模組列表](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
   
   [![latest-release](https://img.shields.io/github/v/release/suhang12332/Swift-Craft-Launcher?label=latest-release&logo=github)](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest)
   [![Downloads](https://img.shields.io/github/downloads/suhang12332/Swift-Craft-Launcher/total?label=Downloads&logo=github)](https://github.com/suhang12332/Swift-Craft-Launcher/releases)
@@ -13,7 +15,7 @@
   [![Discord](https://img.shields.io/badge/Discord-7289DA.svg?logo=discord)](https://discord.gg/gYESVa3CZd)
 
   
-  [官網](https://web.scl.isiah.top) • [下載](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [文檔](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread 文檔](https://zread.ai/suhang12332/Swift-Craft-Launcher)
+  [官網](https://swift-craft-launcher-web.pages.dev) • [下載](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [文檔](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread 文檔](https://zread.ai/suhang12332/Swift-Craft-Launcher)
   
   [English](../README.md) | [简体中文](README_zh-CN.md) | **繁體中文**
 </div>
@@ -21,8 +23,6 @@
 ## 專案概述
 
 Swift Craft Launcher 是一款採用 SwiftUI 構建的原生 macOS Minecraft 啟動器，提供流暢高效的遊戲體驗。專為現代 macOS 系統設計，整合全面的模組載入器支援、Microsoft 帳戶認證和直觀的遊戲管理功能。
-
-![模組列表](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
 | **新增實例** | **安裝模組（全域資源）** |
 | :---: | :---: |
@@ -56,7 +56,7 @@ brew install --cask swift-craft-launcher
 
 ## 更新日誌
 
-查看 [版本歷史](https://web.scl.isiah.top/history) 了解各版本的詳細更新內容。
+查看 [版本歷史](https://github.com/suhang12332/Swift-Craft-Launcher/releases) 了解各版本的詳細更新內容。
 
 ## 開源協議
 

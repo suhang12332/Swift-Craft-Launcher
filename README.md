@@ -4,6 +4,8 @@
   # Swift Craft Launcher
   
   **A lightweight, native Minecraft launcher for macOS, built with Swift and SwiftUI.**
+
+  ![Mod List](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
   
   [![latest-release](https://img.shields.io/github/v/release/suhang12332/Swift-Craft-Launcher?label=latest-release&logo=github)](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest)
   [![Downloads](https://img.shields.io/github/downloads/suhang12332/Swift-Craft-Launcher/total?label=Downloads&logo=github)](https://github.com/suhang12332/Swift-Craft-Launcher/releases)
@@ -13,7 +15,7 @@
   [![Discord](https://img.shields.io/badge/Discord-7289DA.svg?logo=discord)](https://discord.gg/gYESVa3CZd)
 
   
-  [Website](https://web.scl.isiah.top) • [Download](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [Documentation](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread Documentation](https://zread.ai/suhang12332/Swift-Craft-Launcher)
+  [Website](https://swift-craft-launcher-web.pages.dev) • [Download](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [Documentation](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread Documentation](https://zread.ai/suhang12332/Swift-Craft-Launcher)
   
   **English** | [简体中文](doc/README_zh-CN.md) | [繁體中文](doc/README_zh-TW.md)
 </div>
@@ -21,8 +23,6 @@
 ## Overview
 
 Swift Craft Launcher is a native macOS Minecraft launcher built with SwiftUI, offering a streamlined and efficient gaming experience. Designed for modern macOS systems, it provides comprehensive mod loader support, Microsoft account authentication, and intuitive game management.
-
-![Mod List](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
 | **Create Instance** | **Install Mod (Global Resource)** |
 | :---: | :---: |
@@ -56,7 +56,7 @@ Download the latest version from [GitHub Releases](https://github.com/suhang1233
 
 ## Changelog
 
-See the [Version History](https://web.scl.isiah.top/history) for a detailed list of changes in each release.
+See the [Version History](https://github.com/suhang12332/Swift-Craft-Launcher/releases) for a detailed list of changes in each release.
 
 ## License
 
