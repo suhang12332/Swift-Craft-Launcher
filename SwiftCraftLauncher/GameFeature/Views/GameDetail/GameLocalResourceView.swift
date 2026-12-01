@@ -30,6 +30,9 @@ struct GameLocalResourceView: View {
                 header
                     .listRowSeparator(.hidden)
             }
+            if viewModel.isLoadingResources, viewModel.displayedResources.isEmpty {
+                ModrinthDetailListSkeletonRows(showsTags: false)
+            }
             GameLocalResourceListContent(
                 game: game,
                 query: query,

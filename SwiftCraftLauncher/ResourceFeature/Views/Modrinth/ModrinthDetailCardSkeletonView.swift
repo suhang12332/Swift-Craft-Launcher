@@ -9,12 +9,18 @@ import SwiftUI
 
 /// A skeleton placeholder for loading Modrinth list cards.
 private struct ModrinthDetailCardSkeletonView: View {
+    let showsTags: Bool
+
     var body: some View {
         ModrinthDetailCardLayout(
             icon: { ModrinthDetailCardPlaceholderIcon() },
             title: { titlePlaceholder },
             description: { descriptionPlaceholder },
-            tags: { tagsPlaceholder },
+            tags: {
+                if showsTags {
+                    tagsPlaceholder
+                }
+            },
             trailing: { trailingPlaceholder },
         )
         .redacted(reason: .placeholder)
@@ -90,16 +96,19 @@ private extension ModrinthDetailCardSkeletonView {
 /// A list of skeleton rows for loading state.
 struct ModrinthDetailListSkeletonRows: View {
     let count: Int
+    let showsTags: Bool
 
     init(
         count: Int = ModrinthConstants.UIConstants.skeletonPlaceholderCount,
+        showsTags: Bool = true,
     ) {
         self.count = count
+        self.showsTags = showsTags
     }
 
     var body: some View {
         ForEach(0 ..< count, id: \.self) { _ in
-            ModrinthDetailCardSkeletonView()
+            ModrinthDetailCardSkeletonView(showsTags: showsTags)
                 .padding(.vertical, ModrinthConstants.UIConstants.verticalPadding)
                 .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
                 .listRowSeparator(.hidden)
