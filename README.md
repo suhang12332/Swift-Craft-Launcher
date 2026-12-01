@@ -67,13 +67,6 @@ This project is licensed under the GNU Affero General Public License v3.0. See [
 - [繁體中文](doc/ADDITIONAL_TERMS_zh-TW.md)
 - [English](doc/ADDITIONAL_TERMS_en.md)
 
-## Community & Support
-
-- **Official QQ Group**: [1057517524](https://qm.qq.com/cgi-bin/qm/qr?k=1057517524)
-- **Discord**: [Discord](https://discord.gg/gYESVa3CZd)
-- **Issue Reports**: [GitHub Issues](https://github.com/suhang12332/Swift-Craft-Launcher/issues)
-- **Feature Suggestions**: [GitHub Discussions](https://github.com/suhang12332/Swift-Craft-Launcher/discussions)
-
 ## Acknowledgments
 
 Special thanks to the following projects that have contributed to this launcher:

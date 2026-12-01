@@ -77,14 +77,3 @@ These additional terms are established pursuant to the following provisions of S
 - Section 7(c): Prohibiting misrepresentation of the origin of the material
 - Section 7(e): Declining to grant rights under trademark law
 
-## Contact Information
-
-If you have questions about these additional terms, please contact us through:
-
-- GitHub Issues: https://github.com/suhang12332/Swift-Craft-Launcher/issues
-- QQ Group: 1057517524
-
----
-
-**Last Updated**: 2025
-

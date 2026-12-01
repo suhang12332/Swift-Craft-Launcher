@@ -67,13 +67,6 @@ brew install --cask swift-craft-launcher
 - [繁體中文](ADDITIONAL_TERMS_zh-TW.md)
 - [English](ADDITIONAL_TERMS_en.md)
 
-## 社群與支援
-
-- **官方 QQ 群**: [1057517524](https://qm.qq.com/cgi-bin/qm/qr?k=1057517524)
-- **Discord**: [Discord](https://discord.gg/gYESVa3CZd)
-- **問題回報**: [GitHub Issues](https://github.com/suhang12332/Swift-Craft-Launcher/issues)
-- **功能建議**: [GitHub Discussions](https://github.com/suhang12332/Swift-Craft-Launcher/discussions)
-
 ## 致謝
 
 特別感謝以下專案對本啟動器的貢獻：
