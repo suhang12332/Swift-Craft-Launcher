@@ -24,23 +24,21 @@
 
 Swift Craft Launcher 是一款采用 SwiftUI 构建的原生 macOS Minecraft 启动器，提供流畅高效的游戏体验。专为现代 macOS 系统设计，集成全面的模组加载器支持、Microsoft 账户认证和直观的游戏管理功能。
 
-![新建实例](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/new-instance-dialog.png)
+## 界面截图
+
+**模组列表**
 
 ![模组列表](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
-![安装模组（小地图）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-minimap.png)
-
-![安装模组（世界地图）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-world-map.png)
-
-![下载整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/download-modpack-fabulously-optimized.png)
-
-![导入整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/import-modpack-dialog.png)
-
-![导出整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/export-modpack-dialog.png)
-
-![微软账号登录](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-microsoft-account-login.png)
-
-![皮肤管理](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/skin-manager.png)
+| **新建实例** | **安装模组（全局资源）** |
+| :---: | :---: |
+| ![新建实例](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/new-instance-dialog.png) | ![安装模组（全局资源）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-world-map.png) |
+| **安装模组（指定游戏）** | **下载整合包** |
+| ![安装模组（指定游戏）](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-mod-xaeros-minimap.png) | ![下载整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/download-modpack-fabulously-optimized.png) |
+| **导入整合包** | **导出整合包** |
+| ![导入整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/import-modpack-dialog.png) | ![导出整合包](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/export-modpack-dialog.png) |
+| **微软账号登录** | **皮肤管理** |
+| ![微软账号登录](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/add-microsoft-account-login.png) | ![皮肤管理](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/skin-manager.png) |
 
 
 ## 系统要求
