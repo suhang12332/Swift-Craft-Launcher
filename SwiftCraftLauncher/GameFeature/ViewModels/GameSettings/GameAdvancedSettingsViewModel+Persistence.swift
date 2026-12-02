@@ -30,7 +30,9 @@ extension GameAdvancedSettingsViewModel {
                 var updatedGame = game
                 updatedGame.xms = xms
                 updatedGame.xmx = xmx
-                updatedGame.jvmArguments = self.generateJvmArguments()
+                updatedGame.customJvmArguments = self.customJvmArguments
+                updatedGame.garbageCollector = self.selectedGarbageCollector.rawValue
+                updatedGame.optimizationPreset = self.optimizationPreset.rawValue
                 updatedGame.environmentVariables = self.environmentVariables
                     .replacingOccurrences(of: "\\n", with: "\n")
                 updatedGame.javaPath = self.javaPath

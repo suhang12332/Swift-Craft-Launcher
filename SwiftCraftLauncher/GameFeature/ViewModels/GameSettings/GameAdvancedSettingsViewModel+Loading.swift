@@ -21,19 +21,19 @@ extension GameAdvancedSettingsViewModel {
             .replacingOccurrences(of: "\n", with: "\\n")
         javaPath = game.javaPath
 
-        let jvmArgs = game.jvmArguments.trimmingCharacters(in: .whitespacesAndNewlines)
-        if jvmArgs.isEmpty {
-            customJvmArguments = ""
-            selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
-            optimizationPreset = .balanced
-            applyOptimizationPreset(.balanced)
+        customJvmArguments = game.customJvmArguments ?? ""
+
+        if let savedGC = game.garbageCollector.flatMap(GarbageCollector.init(rawValue:)),
+           savedGC.isSupported(by: currentJavaVersion) {
+            selectedGarbageCollector = savedGC
         } else {
-            customJvmArguments = parseExistingJvmArguments(jvmArgs) ? "" : jvmArgs
-            if !selectedGarbageCollector.isSupported(by: currentJavaVersion) {
-                selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
-                applyOptimizationPreset(.balanced)
-            }
+            selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
         }
+
+        let savedPreset = game.optimizationPreset.flatMap(OptimizationPreset.init(rawValue:)) ?? .balanced
+        optimizationPreset = savedPreset == .maximum && selectedGarbageCollector != .g1gc
+            ? .balanced
+            : savedPreset
     }
 
     /// Loads the `java --version` output for the currently effective Java path.

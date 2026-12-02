@@ -21,7 +21,9 @@ final class GameVersionInfoExtendedTests: XCTestCase {
             assetIndex: "17",
             modLoader: "fabric",
             javaPath: "/usr/bin/java",
-            jvmArguments: "-XX:+UseG1GC",
+            customJvmArguments: "-Dfoo=bar",
+            garbageCollector: "g1gc",
+            optimizationPreset: "balanced",
             launchCommand: ["--launch"],
             xms: 1024,
             xmx: 4096,
@@ -41,7 +43,9 @@ final class GameVersionInfoExtendedTests: XCTestCase {
         XCTAssertEqual(decoded.modClassPath, "/path/to/libs")
         XCTAssertEqual(decoded.modLoader, "fabric")
         XCTAssertEqual(decoded.javaPath, "/usr/bin/java")
-        XCTAssertEqual(decoded.jvmArguments, "-XX:+UseG1GC")
+        XCTAssertEqual(decoded.customJvmArguments, "-Dfoo=bar")
+        XCTAssertEqual(decoded.garbageCollector, "g1gc")
+        XCTAssertEqual(decoded.optimizationPreset, "balanced")
         XCTAssertEqual(decoded.launchCommand, ["--launch"])
         XCTAssertEqual(decoded.xms, 1024)
         XCTAssertEqual(decoded.xmx, 4096)

@@ -54,12 +54,10 @@ struct GameAdvancedSettingsGarbageCollectorSection: View {
             }
             .labelsHidden()
             .fixedSize()
-            .disabled(viewModel.isUsingCustomArguments)
             .onChange(of: viewModel.selectedGarbageCollector) { _, _ in
                 viewModel.didSelectGarbageCollector()
             }
         }
-        .opacity(viewModel.isUsingCustomArguments ? 0.5 : 1.0)
         CommonDescriptionText(text: viewModel.selectedGarbageCollector.description)
     }
 }
@@ -77,12 +75,10 @@ struct GameAdvancedSettingsPerformanceOptimizationSection: View {
             }
             .labelsHidden()
             .fixedSize()
-            .disabled(viewModel.isUsingCustomArguments)
             .onChange(of: viewModel.optimizationPreset) { _, newValue in
                 viewModel.didSelectOptimizationPreset(newValue)
             }
         }
-        .opacity(viewModel.isUsingCustomArguments ? 0.5 : 1.0)
         CommonDescriptionText(text: viewModel.optimizationPreset.description)
     }
 }

@@ -23,12 +23,6 @@ final class GameAdvancedSettingsViewModel {
     var javaVersionInfo: String
     var isLoadingSettings: Bool
 
-    var enableOptimizations: Bool = true
-    var enableAikarFlags: Bool = false
-    var enableMemoryOptimizations: Bool = true
-    var enableThreadOptimizations: Bool = true
-    var enableNetworkOptimizations: Bool = false
-
     var saveTask: Task<Void, Never>?
 
     init() {
@@ -45,11 +39,6 @@ final class GameAdvancedSettingsViewModel {
     var currentGame: GameVersionInfo? {
         guard let gameId = DIContainer.shared.core.selectedGameManager.selectedGameId else { return nil }
         return gameRepository?.getGame(by: gameId)
-    }
-
-    /// A Boolean value indicating whether custom JVM arguments are in use, which mutually excludes garbage collector and optimization settings.
-    var isUsingCustomArguments: Bool {
-        !customJvmArguments.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// The effective Java executable path, preferring the local override over the stored game configuration.
@@ -100,23 +89,18 @@ final class GameAdvancedSettingsViewModel {
     }
 
     func didSelectGarbageCollector() {
-        guard !isUsingCustomArguments else { return }
-
         if !selectedGarbageCollector.isSupported(by: currentJavaVersion) {
             selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
         }
 
         if optimizationPreset == .maximum, selectedGarbageCollector != .g1gc {
             optimizationPreset = .balanced
-            applyOptimizationPreset(.balanced)
         }
 
         autoSave()
     }
 
-    func didSelectOptimizationPreset(_ newValue: OptimizationPreset) {
-        guard !isUsingCustomArguments else { return }
-        applyOptimizationPreset(newValue)
+    func didSelectOptimizationPreset(_: OptimizationPreset) {
         autoSave()
     }
 

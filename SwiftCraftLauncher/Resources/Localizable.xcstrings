@@ -62347,133 +62347,133 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معاملات مخصصة:"
+            "value" : "معاملات JVM المخصصة:"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brugerdefinerede Parametre:"
+            "value" : "Brugerdefinerede JVM-parametre:"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benutzerdefinierte Parameter:"
+            "value" : "Benutzerdefinierte JVM-Parameter:"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Custom Parameters:"
+            "value" : "Custom JVM Parameters:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parámetros Personalizados:"
+            "value" : "Parámetros JVM Personalizados:"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mukautetut Parametrit:"
+            "value" : "Mukautetut JVM-parametrit:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paramètres Personnalisés:"
+            "value" : "Paramètres JVM personnalisés :"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कस्टम पैरामीटर:"
+            "value" : "कस्टम JVM पैरामीटर:"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parametri Personalizzati:"
+            "value" : "Parametri JVM Personalizzati:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カスタムパラメータ："
+            "value" : "カスタムJVMパラメータ："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용자 정의 매개변수："
+            "value" : "사용자 정의 JVM 매개변수："
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egendefinerte Parametere:"
+            "value" : "Egendefinerte JVM-parametere:"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aangepaste Parameters:"
+            "value" : "Aangepaste JVM-parameters:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parametry Niestandardowe:"
+            "value" : "Niestandardowe parametry JVM:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parâmetros Personalizados:"
+            "value" : "Parâmetros JVM Personalizados:"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пользовательские Параметры:"
+            "value" : "Пользовательские параметры JVM:"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anpassade Parametrar:"
+            "value" : "Anpassade JVM-parametrar:"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "พารามิเตอร์กำหนดเอง:"
+            "value" : "พารามิเตอร์ JVM กำหนดเอง:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Özel Parametreler:"
+            "value" : "Özel JVM Parametreleri:"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tham Số Tùy Chỉnh:"
+            "value" : "Tham số JVM tùy chỉnh:"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自定义参数："
+            "value" : "自定义 JVM 参数："
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自定義參數："
+            "value" : "自定義 JVM 參數："
           }
         }
       }
@@ -62484,133 +62484,133 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ملاحظة: المعاملات المخصصة ستتجاوز إعدادات التحسين أعلاه"
+            "value" : "ملاحظة: تُضاف معاملات JVM المخصصة بعد معاملات جامع القمامة والتحسين المُنشأة"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bemærk: Brugerdefinerede parametre vil tilsidesætte optimaliseringsindstillingerne ovenfor"
+            "value" : "Bemærk: Brugerdefinerede JVM-parametre tilføjes efter de genererede garbage collector- og optimeringsparametre"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hinweis: Benutzerdefinierte Parameter überschreiben die obigen Optimierungseinstellungen"
+            "value" : "Hinweis: Benutzerdefinierte JVM-Parameter werden nach den generierten Garbage-Collector- und Optimierungsparametern angehängt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note: Custom parameters will override the optimization settings above"
+            "value" : "Note: Custom JVM parameters are appended after the generated garbage collector and optimization parameters"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota: Los parámetros personalizados anularán la configuración de optimización anterior"
+            "value" : "Nota: Los parámetros JVM personalizados se añaden después de los parámetros generados del recolector de basura y de optimización"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Huomaa: Mukautetut parametrit korvaavat yllä olevat optimointiasetukset"
+            "value" : "Huomaa: Mukautetut JVM-parametrit lisätään luotujen roskienkerääjä- ja optimointiparametrien jälkeen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note: Les paramètres personnalisés remplaceront les paramètres d'optimisation ci-dessus"
+            "value" : "Remarque : les paramètres JVM personnalisés sont ajoutés après les paramètres générés du ramasse-miettes et d'optimisation"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नोट: कस्टम पैरामीटर ऊपरी अनुकूलन सेटिंग्स को ओवरराइड करेंगे"
+            "value" : "नोट: कस्टम JVM पैरामीटर जनरेट किए गए गार्बेज कलेक्टर और ऑप्टिमाइज़ेशन पैरामीटर के बाद जोड़े जाएंगे"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota: I parametri personalizzati sostituiranno le impostazioni di ottimizzazione sopra"
+            "value" : "Nota: i parametri JVM personalizzati vengono aggiunti dopo i parametri generati del garbage collector e di ottimizzazione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "注意：カスタムパラメータは上記の最適化設定を上書きします"
+            "value" : "注意：カスタムJVMパラメータは、生成されたガベージコレクタと最適化パラメータの後に追加されます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "참고： 사용자 정의 매개변수는 위의 최적화 설정을 덮어씁니다"
+            "value" : "참고: 사용자 정의 JVM 매개변수는 생성된 가비지 컬렉터 및 최적화 매개변수 뒤에 추가됩니다"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merk: Egendefinerte parametere vil overstyre optimaliseringsinnstillingene ovenfor"
+            "value" : "Merk: Egendefinerte JVM-parametere legges til etter de genererte søppelsamler- og optimaliseringsparametrene"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opmerking: Aangepaste parameters zullen de bovenstaande optimalisatie-instellingen overschrijven"
+            "value" : "Opmerking: Aangepaste JVM-parameters worden toegevoegd na de gegenereerde garbage collector- en optimalisatieparameters"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uwaga: Parametry niestandardowe zastąpią powyższe ustawienia optymalizacji"
+            "value" : "Uwaga: niestandardowe parametry JVM są dodawane po wygenerowanych parametrach kolektora śmieci i optymalizacji"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota: Parâmetros personalizados substituirão as configurações de otimização acima"
+            "value" : "Nota: Os parâmetros JVM personalizados são adicionados após os parâmetros gerados do coletor de lixo e de otimização"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Примечание: Пользовательские параметры переопределят настройки оптимизации выше"
+            "value" : "Примечание: пользовательские параметры JVM добавляются после сгенерированных параметров сборщика мусора и оптимизации"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obs: Anpassade parametrar kommer att åsidosätta optimeringsinställningarna ovan"
+            "value" : "Obs: Anpassade JVM-parametrar läggs till efter de genererade skräpsamlarens och optimeringens parametrar"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หมายเหตุ: พารามิเตอร์กำหนดเองจะแทนที่การตั้งค่าการปรับปรุงประสิทธิภาพข้างต้น"
+            "value" : "หมายเหตุ: พารามิเตอร์ JVM กำหนดเองจะถูกเพิ่มต่อจากพารามิเตอร์ตัวเก็บขยะและปรับแต่งประสิทธิภาพที่สร้างขึ้น"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not: Özel parametreler yukarıdaki optimizasyon ayarlarını geçersiz kılacaktır"
+            "value" : "Not: Özel JVM parametreleri, oluşturulan çöp toplayıcı ve optimizasyon parametrelerinden sonra eklenir"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lưu ý: Tham số tùy chỉnh sẽ ghi đè các cài đặt tối ưu hóa ở trên"
+            "value" : "Lưu ý: Tham số JVM tùy chỉnh được thêm sau các tham số trình thu gom rác và tối ưu hóa đã tạo"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "注意： 自定义参数会覆盖上面的优化设置"
+            "value" : "注意：自定义 JVM 参数会追加在生成的垃圾回收器与优化参数之后"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "注意：自定義參數會覆蓋上面的優化設置"
+            "value" : "注意：自定義 JVM 參數會追加在生成的垃圾回收器與優化參數之後"
           }
         }
       }

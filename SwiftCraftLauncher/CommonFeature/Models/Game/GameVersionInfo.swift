@@ -42,8 +42,14 @@ struct GameVersionInfo: Codable, Identifiable, Hashable, Sendable {
     /// The file path to the Java runtime.
     var javaPath: String
 
-    /// Custom JVM startup arguments.
-    var jvmArguments: String
+    /// Custom JVM startup arguments appended after the generated arguments.
+    var customJvmArguments: String?
+
+    /// The raw value of the selected garbage collector.
+    var garbageCollector: String?
+
+    /// The raw value of the selected optimization preset.
+    var optimizationPreset: String?
 
     /// The launch command array.
     var launchCommand: [String]
@@ -78,7 +84,9 @@ struct GameVersionInfo: Codable, Identifiable, Hashable, Sendable {
     ///   - modLoader: The mod loader type.
     ///   - lastPlayed: The last played date. Defaults to the current date.
     ///   - javaPath: The file path to the Java runtime.
-    ///   - jvmArguments: Custom JVM startup arguments.
+    ///   - customJvmArguments: Custom JVM startup arguments appended to the generated arguments.
+    ///   - garbageCollector: The raw value of the selected garbage collector.
+    ///   - optimizationPreset: The raw value of the selected optimization preset.
     ///   - launchCommand: The launch command array.
     ///   - xms: The minimum memory allocation in megabytes.
     ///   - xmx: The maximum memory allocation in megabytes.
@@ -98,7 +106,9 @@ struct GameVersionInfo: Codable, Identifiable, Hashable, Sendable {
         modLoader: String,
         lastPlayed: Date = Date(),
         javaPath: String = "",
-        jvmArguments: String = "",
+        customJvmArguments: String? = nil,
+        garbageCollector: String? = nil,
+        optimizationPreset: String? = nil,
         launchCommand: [String] = [],
         xms: Int = 0,
         xmx: Int = 0,
@@ -119,7 +129,9 @@ struct GameVersionInfo: Codable, Identifiable, Hashable, Sendable {
             modLoader: modLoader,
             lastPlayed: lastPlayed,
             javaPath: javaPath,
-            jvmArguments: jvmArguments,
+            customJvmArguments: customJvmArguments,
+            garbageCollector: garbageCollector,
+            optimizationPreset: optimizationPreset,
             launchCommand: launchCommand,
             xms: xms,
             xmx: xmx,
@@ -142,7 +154,9 @@ struct GameVersionInfo: Codable, Identifiable, Hashable, Sendable {
         modLoader: String,
         lastPlayed: Date = Date(),
         javaPath: String = "",
-        jvmArguments: String = "",
+        customJvmArguments: String? = nil,
+        garbageCollector: String? = nil,
+        optimizationPreset: String? = nil,
         launchCommand: [String] = [],
         xms: Int = 0,
         xmx: Int = 0,
@@ -162,7 +176,9 @@ struct GameVersionInfo: Codable, Identifiable, Hashable, Sendable {
         self.modLoader = modLoader
         self.lastPlayed = lastPlayed
         self.javaPath = javaPath
-        self.jvmArguments = jvmArguments
+        self.customJvmArguments = customJvmArguments
+        self.garbageCollector = garbageCollector
+        self.optimizationPreset = optimizationPreset
         self.launchCommand = launchCommand
         self.xms = xms
         self.xmx = xmx

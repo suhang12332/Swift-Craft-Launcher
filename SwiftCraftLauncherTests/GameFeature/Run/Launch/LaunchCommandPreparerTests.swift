@@ -95,7 +95,13 @@ final class LaunchCommandPreparerTests: XCTestCase {
     }
 
     func testPrepareReplacesGameParametersAndDeduplicatesJvmArguments() throws {
-        let game = makeGame(xms: 1024, xmx: 4096, jvmArguments: "-Dfoo=bar -Dfoo=bar -Dbaz=qux")
+        let game = makeGame(
+            xms: 1024,
+            xmx: 4096,
+            garbageCollector: "serial",
+            optimizationPreset: "basic",
+            customJvmArguments: "-Dfoo=bar -Dfoo=bar -Dbaz=qux",
+        )
         let player = try Player(name: "Steve")
         let credentials = LaunchCredentials(
             player: player,
@@ -116,6 +122,7 @@ final class LaunchCommandPreparerTests: XCTestCase {
         )
 
         XCTAssertEqual(result, [
+            "-XX:+UseSerialGC",
             "-Dfoo=bar",
             "-Dbaz=qux",
             "-Xms1024M",
@@ -125,10 +132,44 @@ final class LaunchCommandPreparerTests: XCTestCase {
         ])
     }
 
+    func testPrepareAppendsCustomJvmArgumentsToGeneratedArguments() throws {
+        let game = makeGame(
+            xms: 1024,
+            xmx: 4096,
+            garbageCollector: "serial",
+            optimizationPreset: "balanced",
+            customJvmArguments: "-Dfoo=bar -Dfoo=bar",
+        )
+        let credentials = LaunchCredentials(
+            player: try Player(name: "Steve"),
+            accessToken: "",
+            authlibAgentArgument: nil,
+        )
+
+        let result = LaunchCommandPreparer().prepare(
+            command: ["-Xms${xms}M", "-Xmx${xmx}M"],
+            game: game,
+            credentials: credentials,
+        )
+
+        XCTAssertEqual(result, [
+            "-XX:+UseSerialGC",
+            "-XX:+OptimizeStringConcat",
+            "-XX:+OmitStackTraceInFastThrow",
+            "-XX:+UseCompressedOops",
+            "-Dfoo=bar",
+            "-Xms1024M",
+            "-Xmx4096M",
+        ])
+    }
+
     private func makeGame(
         xms: Int = 0,
         xmx: Int = 0,
-        jvmArguments: String = "",
+        garbageCollector: String? = nil,
+        optimizationPreset: String? = nil,
+        customJvmArguments: String? = nil,
+        javaVersion: Int = 8,
     ) -> GameVersionInfo {
         GameVersionInfo(
             gameName: "TestGame",
@@ -136,9 +177,12 @@ final class LaunchCommandPreparerTests: XCTestCase {
             gameVersion: "1.20.1",
             assetIndex: "17",
             modLoader: "vanilla",
-            jvmArguments: jvmArguments,
+            customJvmArguments: customJvmArguments,
+            garbageCollector: garbageCollector,
+            optimizationPreset: optimizationPreset,
             xms: xms,
             xmx: xmx,
+            javaVersion: javaVersion,
         )
     }
 }

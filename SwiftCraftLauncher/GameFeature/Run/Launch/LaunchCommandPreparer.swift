@@ -50,17 +50,8 @@ struct LaunchCommandPreparer {
             }
         }
 
-        if !game.jvmArguments.isEmpty {
-            let advancedArguments = game.jvmArguments
-                .components(separatedBy: " ")
-                .filter { !$0.isEmpty }
-            var seen = Set<String>()
-            let uniqueArguments = advancedArguments.filter { argument in
-                guard seen.insert(argument).inserted else { return false }
-                return true
-            }
-            replacedCommand.insert(contentsOf: uniqueArguments, at: 0)
-        }
+        let advancedArguments = JvmArgumentsBuilder.build(for: game)
+        replacedCommand.insert(contentsOf: advancedArguments, at: 0)
 
         return replacedCommand
     }
