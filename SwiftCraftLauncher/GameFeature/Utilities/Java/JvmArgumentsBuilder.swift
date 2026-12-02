@@ -5,9 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import Foundation
-
-/// Builds the generated JVM arguments from a game's saved settings at launch time.
+/// Builds the advanced JVM arguments from a game's saved settings at launch time.
 enum JvmArgumentsBuilder {
     /// Builds the final advanced JVM arguments for the given game.
     ///
@@ -16,11 +14,11 @@ enum JvmArgumentsBuilder {
         let generatedArguments: [String]
         if game.garbageCollector != nil || game.optimizationPreset != nil {
             let javaVersion = game.javaVersion
-            let garbageCollector = resolvedGarbageCollector(
+            let garbageCollector = GarbageCollector.resolved(
                 rawValue: game.garbageCollector,
                 javaVersion: javaVersion,
             )
-            let preset = resolvedPreset(
+            let preset = OptimizationPreset.resolved(
                 rawValue: game.optimizationPreset,
                 garbageCollector: garbageCollector,
             )
@@ -102,25 +100,5 @@ enum JvmArgumentsBuilder {
         }
 
         return arguments
-    }
-
-    private static func resolvedGarbageCollector(
-        rawValue: String?,
-        javaVersion: Int,
-    ) -> GarbageCollector {
-        if let rawValue,
-           let garbageCollector = GarbageCollector(rawValue: rawValue),
-           garbageCollector.isSupported(by: javaVersion) {
-            return garbageCollector
-        }
-        return GarbageCollector.allCases.first { $0.isSupported(by: javaVersion) } ?? .g1gc
-    }
-
-    private static func resolvedPreset(
-        rawValue: String?,
-        garbageCollector: GarbageCollector,
-    ) -> OptimizationPreset {
-        let preset = rawValue.flatMap(OptimizationPreset.init(rawValue:)) ?? .balanced
-        return preset == .maximum && garbageCollector != .g1gc ? .balanced : preset
     }
 }

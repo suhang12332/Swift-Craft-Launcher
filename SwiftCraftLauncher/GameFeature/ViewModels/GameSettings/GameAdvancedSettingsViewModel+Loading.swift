@@ -11,8 +11,6 @@ import Foundation
 extension GameAdvancedSettingsViewModel {
     func loadCurrentSettings() {
         guard let game = currentGame else { return }
-        isLoadingSettings = true
-        defer { isLoadingSettings = false }
 
         let xms = game.xms == 0 ? DIContainer.shared.ui.gameSettingsManager.globalXms : game.xms
         let xmx = game.xmx == 0 ? DIContainer.shared.ui.gameSettingsManager.globalXmx : game.xmx
@@ -23,17 +21,14 @@ extension GameAdvancedSettingsViewModel {
 
         customJvmArguments = game.customJvmArguments ?? ""
 
-        if let savedGC = game.garbageCollector.flatMap(GarbageCollector.init(rawValue:)),
-           savedGC.isSupported(by: currentJavaVersion) {
-            selectedGarbageCollector = savedGC
-        } else {
-            selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
-        }
-
-        let savedPreset = game.optimizationPreset.flatMap(OptimizationPreset.init(rawValue:)) ?? .balanced
-        optimizationPreset = savedPreset == .maximum && selectedGarbageCollector != .g1gc
-            ? .balanced
-            : savedPreset
+        selectedGarbageCollector = GarbageCollector.resolved(
+            rawValue: game.garbageCollector,
+            javaVersion: currentJavaVersion,
+        )
+        optimizationPreset = OptimizationPreset.resolved(
+            rawValue: game.optimizationPreset,
+            garbageCollector: selectedGarbageCollector,
+        )
     }
 
     /// Loads the `java --version` output for the currently effective Java path.

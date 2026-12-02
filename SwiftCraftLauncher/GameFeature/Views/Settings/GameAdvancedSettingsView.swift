@@ -16,7 +16,6 @@ struct GameAdvancedSettingsView: View {
     @State private var viewModel = GameAdvancedSettingsViewModel()
 
     var body: some View {
-        @Bindable var viewModel = viewModel
         Form {
             GameAdvancedSettingsGarbageCollectorSection(viewModel: viewModel)
             GameAdvancedSettingsJavaPathSection(viewModel: viewModel)
@@ -33,9 +32,6 @@ struct GameAdvancedSettingsView: View {
         .onChange(of: container.core.selectedGameManager.selectedGameId) { _, _ in
             viewModel.setRepository(gameRepository)
             viewModel.onAppearOrGameChanged()
-        }
-        .onChange(of: viewModel.javaPath) { _, _ in
-            viewModel.onJavaPathChanged()
         }
         .errorHandler(container.core.errorHandler)
     }

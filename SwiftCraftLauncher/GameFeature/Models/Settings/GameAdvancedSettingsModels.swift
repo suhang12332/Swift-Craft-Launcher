@@ -89,3 +89,28 @@ enum OptimizationPreset: String, CaseIterable {
         }
     }
 }
+
+extension GarbageCollector {
+    /// Resolves a raw value to a garbage collector supported by the given Java version.
+    static func resolved(rawValue: String?, javaVersion: Int) -> GarbageCollector {
+        if let rawValue,
+           let garbageCollector = GarbageCollector(rawValue: rawValue),
+           garbageCollector.isSupported(by: javaVersion) {
+            return garbageCollector
+        }
+        return Self.allCases.first { $0.isSupported(by: javaVersion) } ?? .g1gc
+    }
+}
+
+extension OptimizationPreset {
+    /// Returns the preset normalized for the given garbage collector.
+    func normalized(for garbageCollector: GarbageCollector) -> OptimizationPreset {
+        self == .maximum && garbageCollector != .g1gc ? .balanced : self
+    }
+
+    /// Resolves a raw value to an optimization preset normalized for the given garbage collector.
+    static func resolved(rawValue: String?, garbageCollector: GarbageCollector) -> OptimizationPreset {
+        let preset = rawValue.flatMap(Self.init(rawValue:)) ?? .balanced
+        return preset.normalized(for: garbageCollector)
+    }
+}
