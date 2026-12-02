@@ -27,12 +27,6 @@ struct Player: Identifiable, Equatable, Codable {
     /// The avatar image name or URL.
     var avatarName: String { profile.avatar }
 
-    /// The last time this player was active.
-    var lastPlayed: Date {
-        get { profile.lastPlayed }
-        set { profile.lastPlayed = newValue }
-    }
-
     /// A Boolean value indicating whether this is the currently selected player.
     var isCurrent: Bool {
         get { profile.isCurrent }
@@ -90,7 +84,6 @@ struct Player: Identifiable, Equatable, Codable {
     ///   - uuid: A unique identifier for the player. A UUID is generated when this is `nil`.
     ///   - avatar: An avatar name or URL. A default is used when this is `nil`.
     ///   - credential: An authentication credential for online accounts.
-    ///   - lastPlayed: The last active date. Defaults to the current date.
     ///   - isCurrent: A Boolean value indicating whether this is the current player.
     /// - Throws: ``PlayerError`` if the player ID cannot be generated.
     init(
@@ -98,7 +91,6 @@ struct Player: Identifiable, Equatable, Codable {
         uuid: String? = nil,
         avatar: String? = nil,
         credential: AuthCredential? = nil,
-        lastPlayed: Date = Date(),
         isCurrent: Bool = false,
     ) throws {
         let playerId: String
@@ -121,7 +113,6 @@ struct Player: Identifiable, Equatable, Codable {
             id: playerId,
             name: name,
             avatar: avatarName,
-            lastPlayed: lastPlayed,
             isCurrent: isCurrent,
         )
 

@@ -18,9 +18,6 @@ struct UserProfile: Identifiable, Codable, Equatable {
     /// The avatar image name or path.
     let avatar: String
 
-    /// The last time the user played.
-    var lastPlayed: Date
-
     /// Whether this is the currently selected user.
     var isCurrent: Bool
 
@@ -29,19 +26,16 @@ struct UserProfile: Identifiable, Codable, Equatable {
     ///   - id: The unique user identifier.
     ///   - name: The display name.
     ///   - avatar: The avatar image name or path.
-    ///   - lastPlayed: The last play time. Defaults to the current date.
     ///   - isCurrent: Whether this is the current user. Defaults to `false`.
     init(
         id: String,
         name: String,
         avatar: String,
-        lastPlayed: Date = Date(),
         isCurrent: Bool = false,
     ) {
         self.id = id
         self.name = name
         self.avatar = avatar
-        self.lastPlayed = lastPlayed
         self.isCurrent = isCurrent
     }
 }
