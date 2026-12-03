@@ -78,12 +78,6 @@ enum AppConstants {
 
     /// The MUA OAuth client secret, decrypted at launch.
     static let muaClientSecret: String? = {
-        let encrypted = "$(MUA_CLIENT_SECRET)"
-        return Obfuscator.decryptAPIKey(encrypted)
-    }()
-
-    /// The Ely.by OAuth client secret, decrypted at launch.
-    static let elyClientSecret: String? = {
         let encrypted = "$(ELYBY_CLIENT_SECRET)"
         return Obfuscator.decryptAPIKey(encrypted)
     }()
