@@ -58,9 +58,17 @@ struct DetailView: View {
         @Bindable var detailState = detailState
         if detailState.selectedProjectId != nil {
             List {
-                ModrinthProjectDetailView(
-                    projectDetail: detailState.loadedProjectDetail,
-                )
+                if let projectDetail = detailState.loadedProjectDetail {
+                    ModrinthProjectDetailView(
+                        projectDetail: projectDetail,
+                    )
+                }
+            }
+            .overlay {
+                if detailState.loadedProjectDetail == nil {
+                    ProgressView()
+                        .controlSize(.small)
+                }
             }
         } else {
             ModrinthDetailView(
