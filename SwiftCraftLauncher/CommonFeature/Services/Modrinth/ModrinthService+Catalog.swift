@@ -19,6 +19,7 @@ extension ModrinthService {
         return try JSONDecoder().decode([Category].self, from: data)
     }
 
+    /// Fetches Modrinth's Minecraft version catalog and refreshes the release-date snapshot.
     static func fetchGameVersionsThrowing(
         includeSnapshots: Bool = false,
     ) async throws -> [GameVersion] {

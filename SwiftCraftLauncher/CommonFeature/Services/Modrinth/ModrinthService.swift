@@ -36,31 +36,24 @@ enum ModrinthService {
         return versionInfo
     }
 
+    /// Returns a relative release time for a version.
+    ///
+    /// Only the immutable release date is cached; the relative text is formatted
+    /// on every call so it stays current.
     static func queryVersionTime(from version: String) async -> String {
-        let cacheKey = "version_time_\(version)"
-
-        if let cachedTime: String = DIContainer.shared.core.appCacheManager.get(
-            namespace: "version_time",
-            key: cacheKey,
-            as: String.self,
-        ) {
-            return cachedTime
+        if let date = DIContainer.shared.core.versionDatesCache.date(for: version) {
+            return CommonUtil.formatRelativeTime(date)
         }
 
         do {
             let versionInfo = try await Self.fetchVersionInfo(from: version)
-            let formattedTime = CommonUtil.formatRelativeTime(versionInfo.releaseTime)
-
-            do {
-                try DIContainer.shared.core.appCacheManager.set(
-                    namespace: "version_time",
-                    key: cacheKey,
-                    value: formattedTime,
+            if !versionInfo.releaseTime.isEmpty {
+                DIContainer.shared.core.versionDatesCache.update(
+                    version: version,
+                    date: versionInfo.releaseTime,
                 )
-            } catch {
-                DIContainer.shared.core.errorHandler.handle(error)
             }
-            return formattedTime
+            return CommonUtil.formatRelativeTime(versionInfo.releaseTime)
         } catch {
             return ""
         }

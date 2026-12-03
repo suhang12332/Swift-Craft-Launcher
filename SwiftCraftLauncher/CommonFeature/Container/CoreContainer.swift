@@ -17,6 +17,7 @@ final class CoreContainer: @unchecked Sendable {
     // Cache
 
     @Lazy var appCacheManager: AppCacheManager = .init()
+    @Lazy var versionDatesCache: MinecraftVersionDatesCache = .init()
 
     // Profile storage
 
