@@ -31,9 +31,7 @@ enum JvmArgumentsBuilder {
             generatedArguments = []
         }
 
-        let customArguments = (game.customJvmArguments ?? "")
-            .split(whereSeparator: \.isWhitespace)
-            .map(String.init)
+        let customArguments = CommandLineArgumentSplitter.split(game.customJvmArguments ?? "")
 
         var seen = Set<String>()
         return (generatedArguments + customArguments).filter { seen.insert($0).inserted }
