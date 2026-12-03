@@ -104,5 +104,4 @@ final class CommonUtilTests: XCTestCase {
         XCTAssertEqual(parsed.address, "")
         XCTAssertNil(parsed.playersText)
     }
-
 }

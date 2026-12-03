@@ -27,5 +27,4 @@ final class CurseForgeServiceTests: XCTestCase {
             XCTAssertEqual(globalError?.i18nKey, "error.validation.invalid_project_id")
         }
     }
-
 }

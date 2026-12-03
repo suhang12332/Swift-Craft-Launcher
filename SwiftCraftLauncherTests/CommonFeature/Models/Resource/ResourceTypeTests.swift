@@ -40,5 +40,4 @@ final class ResourceTypeTests: XCTestCase {
         XCTAssertEqual(ResourceType.modpack.systemImage, "cube.box")
         XCTAssertEqual(ResourceType.minecraftJavaServer.systemImage, "tv.badge.wifi")
     }
-
 }

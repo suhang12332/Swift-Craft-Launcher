@@ -174,5 +174,4 @@ final class GameNameValidatorTests: XCTestCase {
         validator.setDefaultName("")
         XCTAssertEqual(validator.gameName, "")
     }
-
 }

@@ -128,5 +128,4 @@ final class AppConstantsTests: XCTestCase {
         let identifier = Bundle.main.identifier
         XCTAssertFalse(identifier.isEmpty)
     }
-
 }
