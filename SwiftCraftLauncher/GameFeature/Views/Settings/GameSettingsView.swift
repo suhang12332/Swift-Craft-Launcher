@@ -17,10 +17,8 @@ public struct GameSettingsView: View {
 
     @State private var viewModel: GameSettingsJavaRuntimeViewModel
 
-    // periphery:ignore - used indirectly through $ binding
     @State private var globalMemoryRange: ClosedRange<Double> = Double(AppConstants.MemoryDefaults.xms) ... Double(AppConstants.MemoryDefaults.xmx)
 
-    // periphery:ignore - used indirectly through $ binding
     @State private var concurrentDownloadsDraft: Double = 64
 
     public init() {

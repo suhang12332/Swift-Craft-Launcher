@@ -11,7 +11,6 @@ import SwiftUI
 struct PlayerListView: View {
     @Environment(PlayerListViewModel.self)
     private var playerListViewModel
-    // periphery:ignore - used indirectly through $ binding
     @State private var playerToDelete: Player?
     @State private var showingPlayerListPopover = false
 
@@ -43,7 +42,6 @@ struct PlayerListView: View {
 }
 
 private struct PlayerSelectorLabel: View {
-    // periphery:ignore - read through SwiftUI's ViewBuilder
     let selectedPlayer: Player?
 
     var body: some View {

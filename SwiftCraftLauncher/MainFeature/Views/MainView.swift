@@ -12,7 +12,6 @@ import TouchBarSupport
 struct MainView: View {
     @Environment(DIContainer.self)
     var container
-    // periphery:ignore - used indirectly through $ binding
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var filterState = ResourceFilterState()
     @State private var detailState = ResourceDetailState()

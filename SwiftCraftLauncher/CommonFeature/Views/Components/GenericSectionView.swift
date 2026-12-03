@@ -22,7 +22,6 @@ struct GenericSectionView<Item: Identifiable, ChipContent: View, OverflowContent
     let customVisibleItems: [Item]?
     let customOverflowItems: [Item]?
 
-    // periphery:ignore - used indirectly through $ binding
     @State private var showOverflowPopover = false
 
     init(
