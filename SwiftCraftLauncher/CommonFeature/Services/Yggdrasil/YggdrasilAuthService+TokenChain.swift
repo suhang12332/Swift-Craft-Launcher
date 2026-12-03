@@ -9,10 +9,17 @@ import Foundation
 
 /// Performs Yggdrasil OAuth2 token exchange and profile retrieval.
 extension YggdrasilAuthService {
-    func exchangeCodeForToken(code: String, server: YggdrasilServerConfig) async throws -> TokenResponse {
+    func exchangeCodeForToken(
+        code: String,
+        server: YggdrasilServerConfig,
+        codeVerifier: String? = nil,
+    ) async throws -> TokenResponse {
         var additionalParams: [String: String] = [:]
         if let clientSecret = server.clientSecret {
             additionalParams["client_secret"] = clientSecret
+        }
+        if let codeVerifier {
+            additionalParams["code_verifier"] = codeVerifier
         }
 
         return try await OAuth2TokenOperations.exchangeCode(
