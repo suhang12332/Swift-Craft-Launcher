@@ -89,8 +89,6 @@ enum AppConstants {
         DirectoryNames.versions,
     ]
 
-    static let logTag = Bundle.main.identifier + ".logger"
-
     /// Minecraft directory name constants.
     enum DirectoryNames {
         static let mods = "mods"
