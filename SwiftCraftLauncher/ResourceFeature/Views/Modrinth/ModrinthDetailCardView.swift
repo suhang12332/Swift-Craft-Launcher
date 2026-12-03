@@ -9,27 +9,47 @@ import Foundation
 import SwiftUI
 
 /// A layout container for a Modrinth project detail card.
+///
+/// The builders run once in `init` and the resulting views are stored by value, like `HStack`.
+/// Storing the builder closures instead would keep a copy of the caller's whole view struct
+/// alive per closure, per row, for as long as the row's data stays in a `List`.
 struct ModrinthDetailCardLayout<Icon: View, Title: View, Description: View, Tags: View, Trailing: View>: View {
-    var contentOpacity: CGFloat = 1
-    @ViewBuilder let icon: () -> Icon
-    @ViewBuilder let title: () -> Title
-    @ViewBuilder let description: () -> Description
-    @ViewBuilder let tags: () -> Tags
-    @ViewBuilder let trailing: () -> Trailing
+    var contentOpacity: CGFloat
+    private let icon: Icon
+    private let title: Title
+    private let description: Description
+    private let tags: Tags
+    private let trailing: Trailing
+
+    init(
+        contentOpacity: CGFloat = 1,
+        @ViewBuilder icon: () -> Icon,
+        @ViewBuilder title: () -> Title,
+        @ViewBuilder description: () -> Description,
+        @ViewBuilder tags: () -> Tags,
+        @ViewBuilder trailing: () -> Trailing,
+    ) {
+        self.contentOpacity = contentOpacity
+        self.icon = icon()
+        self.title = title()
+        self.description = description()
+        self.tags = tags()
+        self.trailing = trailing()
+    }
 
     var body: some View {
         HStack(spacing: ModrinthConstants.UIConstants.contentSpacing) {
             Group {
-                icon()
+                icon
                 VStack(alignment: .leading, spacing: ModrinthConstants.UIConstants.spacing) {
-                    title()
-                    description()
-                    tags()
+                    title
+                    description
+                    tags
                 }
             }
             .opacity(contentOpacity)
             Spacer(minLength: 8)
-            trailing()
+            trailing
         }
         .frame(maxWidth: .infinity)
     }
@@ -202,11 +222,17 @@ struct ModrinthDetailCardView: View {
                     onScannedHashAdded: onScannedHashAdded,
                     isResourceDisabled: $isResourceDisabled,
                     onResourceUpdated: onResourceUpdated,
-                ) { isDisabled in
-                    onLocalDisableStateChanged?(project, isDisabled)
-                }
+                    onToggleDisableState: disableStateHandler,
+                )
             }
         }
+    }
+
+    /// Captures only the callback and project, not the whole card, and is `nil` when nobody listens.
+    private var disableStateHandler: ((Bool) -> Void)? {
+        guard let onLocalDisableStateChanged else { return nil }
+        let project = project
+        return { isDisabled in onLocalDisableStateChanged(project, isDisabled) }
     }
 
     private var serverPlayersInfoView: some View {

@@ -70,6 +70,39 @@ class AppCacheManager: @unchecked Sendable {
         }
     }
 
+    /// Stores several codable values in one namespace with a single read and write of its file.
+    ///
+    /// Prefer this over calling `set` in a loop: each `set` call reloads and rewrites the whole namespace file.
+    /// - Parameters:
+    ///   - namespace: The cache namespace.
+    ///   - entries: The key/value pairs to store. Existing keys are overwritten.
+    ///   - directory: The cache directory.
+    /// - Throws: A `GlobalError` when encoding or persistence fails.
+    func setBatch(
+        namespace: String,
+        entries: [String: some Codable],
+        directory: URL = AppPaths.appCache,
+    ) throws {
+        guard !entries.isEmpty else { return }
+        try lock.withLock {
+            var nsDict = try loadNamespace(namespace, directory: directory)
+
+            do {
+                let encoder = JSONEncoder()
+                for (key, value) in entries {
+                    nsDict[key] = try encoder.encode(value)
+                }
+            } catch {
+                throw GlobalError.validation(
+                    i18nKey: "error.validation.cache_data_encode_failed",
+                    level: .notification,
+                    message: "Failed to encode cache data for namespace \(namespace): \(error.localizedDescription)",
+                )
+            }
+            try saveNamespace(namespace, dict: nsDict, directory: directory)
+        }
+    }
+
     /// Retrieves a cached value for the given key and namespace.
     /// - Parameters:
     ///   - namespace: The cache namespace.
