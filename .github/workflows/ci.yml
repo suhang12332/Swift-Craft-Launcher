@@ -162,12 +162,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Install Periphery 3.8.0
-        run: |
-          curl -sL https://github.com/peripheryapp/periphery/releases/download/3.8.0/periphery-3.8.0.zip -o periphery.zip
-          unzip -o periphery.zip -d periphery-bin
-          chmod +x periphery-bin/periphery
-          echo "$PWD/periphery-bin" >> "$GITHUB_PATH"
+      - name: Install Periphery
+        run: brew install periphery
 
       - name: Run Periphery scan
         run: |
