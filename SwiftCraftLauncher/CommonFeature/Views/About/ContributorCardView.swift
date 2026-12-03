@@ -11,7 +11,6 @@ import SwiftUI
 struct ContributorCardView: View {
     let contributor: GitHubContributor
     let isTopContributor: Bool
-    let rank: Int
     let contributionsText: String
 
     var body: some View {
@@ -39,10 +38,6 @@ struct ContributorCardView: View {
                             ),
                         )
                         .foregroundColor(.primary)
-
-                    if isTopContributor {
-                        ContributorRankBadgeView(rank: rank)
-                    }
                 }
 
                 HStack(spacing: 4) {

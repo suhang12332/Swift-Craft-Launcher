@@ -92,7 +92,6 @@ public struct ContributorsView: View {
                     ContributorCardView(
                         contributor: contributor,
                         isTopContributor: true,
-                        rank: index + 1,
                         contributionsText: String(
                             format: "contributors.contributions.format"
                                 .localized(),
@@ -122,7 +121,6 @@ public struct ContributorsView: View {
                 ContributorCardView(
                     contributor: contributor,
                     isTopContributor: false,
-                    rank: index + viewModel.topContributors.count + 1,
                     contributionsText: String(
                         format: "contributors.contributions.format"
                             .localized(),
