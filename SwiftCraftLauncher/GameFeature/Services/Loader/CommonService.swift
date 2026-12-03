@@ -25,23 +25,20 @@ enum CommonService {
         let gameVersions = try await ModrinthService.fetchGameVersionsThrowing(
             includeSnapshots: includeSnapshots,
         )
-        let versionNames = gameVersions
-            .map { version in
-                let cacheKey = "version_time_\(version.version)"
-                let formattedTime = CommonUtil.formatRelativeTime(
-                    version.date,
-                )
-                do {
-                    try DIContainer.shared.core.appCacheManager.set(
-                        namespace: "version_time",
-                        key: cacheKey,
-                        value: formattedTime,
-                    )
-                } catch {
-                    DIContainer.shared.core.errorHandler.handle(error)
-                }
-                return version.version
-            }
+        var versionTimes: [String: String] = [:]
+        versionTimes.reserveCapacity(gameVersions.count)
+        let versionNames = gameVersions.map { version in
+            versionTimes["version_time_\(version.version)"] = CommonUtil.formatRelativeTime(version.date)
+            return version.version
+        }
+        do {
+            try DIContainer.shared.core.appCacheManager.setBatch(
+                namespace: "version_time",
+                entries: versionTimes,
+            )
+        } catch {
+            DIContainer.shared.core.errorHandler.handle(error)
+        }
         return CommonUtil.versionsAtLeast(versionNames)
     }
 
