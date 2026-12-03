@@ -29,11 +29,6 @@ final class GameLaunchUseCase {
         DIContainer.shared.core.gameSessionStore
     }
 
-    /// Whether the game is currently launching for the given player.
-    func isLaunching(gameId: String, userId: String) -> Bool {
-        sessionStore.isGameLaunching(gameId: gameId, userId: userId)
-    }
-
     /// Launches the game when it is stopped, or stops it when it is running.
     /// Presents an error when no player is available and ignores re-entrant
     /// launches while another launch is in progress.

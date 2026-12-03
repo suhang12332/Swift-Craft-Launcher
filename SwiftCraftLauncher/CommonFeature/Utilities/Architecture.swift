@@ -21,14 +21,6 @@ enum Architecture {
         #endif
     }()
 
-    /// The architecture identifier used by Java.
-    var javaArch: String {
-        switch self {
-        case .arm64: return "aarch64"
-        case .x86_64: return "x86_64"
-        }
-    }
-
     /// The architecture identifier used by Sparkle and other general-purpose APIs.
     var sparkleArch: String {
         switch self {

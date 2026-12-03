@@ -21,7 +21,6 @@ struct JavaDownloadProgressWindow: View {
                 DownloadItemView(
                     icon: "exclamationmark.triangle.fill",
                     title: downloadState.version,
-                    subtitle: downloadState.errorMessage,
                     status: .error,
                     onCancel: {
                         container.system.javaDownloadManager.retryDownload()
@@ -32,7 +31,6 @@ struct JavaDownloadProgressWindow: View {
                 DownloadItemView(
                     icon: "cup.and.saucer.fill",
                     title: downloadState.version,
-                    subtitle: downloadState.currentFile.isEmpty ? "Preparing..." : downloadState.currentFile,
                     status: .downloading(progress: downloadState.progress),
                     onCancel: {
                         container.system.javaDownloadManager.cancelDownload()
@@ -55,7 +53,6 @@ struct JavaDownloadProgressWindow: View {
 private struct DownloadItemView: View {
     let icon: String
     let title: String
-    let subtitle: String
     let status: DownloadStatus
     let onCancel: () -> Void
     let downloadState: JavaDownloadState?

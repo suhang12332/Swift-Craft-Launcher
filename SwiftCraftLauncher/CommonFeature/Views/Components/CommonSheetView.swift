@@ -50,35 +50,3 @@ struct CommonSheetView<Header: View, BodyContent: View, Footer: View>: View {
         }
     }
 }
-
-extension CommonSheetView where Header == EmptyView, Footer == EmptyView {
-    init(
-        @ViewBuilder body: @escaping () -> BodyContent,
-    ) {
-        header = { EmptyView() }
-        bodyContent = body
-        footer = { EmptyView() }
-    }
-}
-
-extension CommonSheetView where Footer == EmptyView {
-    init(
-        @ViewBuilder header: @escaping () -> Header,
-        @ViewBuilder body: @escaping () -> BodyContent,
-    ) {
-        self.header = header
-        bodyContent = body
-        footer = { EmptyView() }
-    }
-}
-
-extension CommonSheetView where Header == EmptyView {
-    init(
-        @ViewBuilder body: @escaping () -> BodyContent,
-        @ViewBuilder footer: @escaping () -> Footer,
-    ) {
-        header = { EmptyView() }
-        bodyContent = body
-        self.footer = footer
-    }
-}

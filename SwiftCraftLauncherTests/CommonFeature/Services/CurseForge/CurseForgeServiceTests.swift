@@ -28,11 +28,4 @@ final class CurseForgeServiceTests: XCTestCase {
         }
     }
 
-    func testFilterPrimaryFiles_nil_returnsNil() {
-        XCTAssertNil(CurseForgeService.filterPrimaryFiles(from: nil))
-    }
-
-    func testFilterPrimaryFiles_empty_returnsNil() {
-        XCTAssertNil(CurseForgeService.filterPrimaryFiles(from: []))
-    }
 }

@@ -16,8 +16,6 @@ struct ContentView: View {
     private var detailState
     @Environment(GameRepository.self)
     private var gameRepository
-    @Environment(PlayerListViewModel.self)
-    private var playerListViewModel
 
     var body: some View {
         List {

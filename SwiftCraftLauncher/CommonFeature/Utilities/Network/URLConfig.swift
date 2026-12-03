@@ -357,10 +357,6 @@ enum URLConfig {
                 mirrorBaseURL.appendingPathComponent("mods/search")
             }
 
-            static var categories: URL {
-                mirrorBaseURL.appendingPathComponent("categories")
-            }
-
             static var fingerprints: URL {
                 mirrorBaseURL.appendingPathComponent("fingerprints/432")
             }
@@ -380,10 +376,6 @@ enum URLConfig {
             private static let baseURL = URLConfig.url("https://swift-craft-launcher-imagebed.pages.dev/skins")
             var url: URL {
                 Self.baseURL.appendingPathComponent("\(rawValue).png")
-            }
-
-            static var all: [URL] {
-                allCases.map(\.url)
             }
         }
 

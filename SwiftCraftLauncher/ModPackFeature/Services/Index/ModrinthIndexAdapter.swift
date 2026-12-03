@@ -9,8 +9,6 @@ import Foundation
 
 /// Parses mod packs that contain a `modrinth.index.json` file.
 struct ModrinthIndexAdapter: ModPackIndexAdapter {
-    let id: String = "modrinth"
-
     private enum ModrinthIndexError: Error {
         case emptyIndex
     }

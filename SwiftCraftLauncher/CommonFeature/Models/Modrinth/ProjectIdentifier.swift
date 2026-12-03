@@ -17,17 +17,6 @@ struct ProjectIdentifier: Equatable, Hashable {
     /// Whether this identifier refers to a CurseForge project.
     var isCurseForge: Bool { raw.hasPrefix("cf-") }
 
-    /// The normalized form: always `"cf-<numericId>"` for CurseForge, unchanged for Modrinth.
-    var normalized: String {
-        if isCurseForge {
-            return raw
-        }
-        if Int(raw) != nil {
-            return "cf-\(raw)"
-        }
-        return raw
-    }
-
     /// Parses the identifier into its CurseForge numeric ID and normalized string.
     /// Accepts both `"cf-12345"` and plain `"12345"` forms.
     func parseCurseForgeId() throws -> (modId: Int, normalized: String) {

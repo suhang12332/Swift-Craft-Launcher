@@ -15,8 +15,6 @@ enum GameFormMode {
 }
 
 struct GameFormView: View {
-    @Environment(GameRepository.self)
-    private var gameRepository
     @Environment(\.dismiss)
     private var dismiss
 

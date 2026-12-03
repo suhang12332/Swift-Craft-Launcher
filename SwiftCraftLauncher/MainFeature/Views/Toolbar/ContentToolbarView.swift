@@ -10,12 +10,8 @@ import SwiftUI
 
 /// Provides the primary toolbar content for the main content area.
 public struct ContentToolbarView: ToolbarContent {
-    @Environment(DIContainer.self)
-    private var container
     @Environment(PlayerListViewModel.self)
     private var playerListViewModel
-    @Environment(GameRepository.self)
-    private var gameRepository
 
     @State private var viewModel = ContentToolbarViewModel()
     @State private var minecraftFriendsSheetViewModel = MinecraftFriendsSheetViewModel(

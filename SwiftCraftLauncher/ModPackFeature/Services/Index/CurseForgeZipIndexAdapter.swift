@@ -9,8 +9,6 @@ import Foundation
 
 /// Parses CurseForge mod pack archives into a normalized index representation.
 struct CurseForgeZipIndexAdapter: ModPackIndexAdapter {
-    let id: String = "curseforge"
-
     /// Determines whether the extracted directory contains a CurseForge manifest.
     ///
     /// - Parameter extractedPath: The root directory of the extracted archive.

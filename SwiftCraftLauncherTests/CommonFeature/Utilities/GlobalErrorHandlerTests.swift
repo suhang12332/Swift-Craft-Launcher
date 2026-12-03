@@ -227,7 +227,7 @@ final class GlobalErrorHandlerTests: XCTestCase {
     }
 
     func testHandle_rateLimitResetsAfterWindow() {
-        let handler = GlobalErrorHandler()
+        var handler = GlobalErrorHandler()
 
         for i in 0 ..< 5 {
             handler.handle(GlobalError.network(i18nKey: "error.rl.reset.\(i)"))
@@ -236,7 +236,7 @@ final class GlobalErrorHandlerTests: XCTestCase {
         handler.clearCurrentError()
         flushMainQueue()
 
-        handler.cleanup()
+        handler = GlobalErrorHandler()
         handler.handle(GlobalError.fileSystem(i18nKey: "error.rl.reset.new"))
         flushMainQueue()
         XCTAssertEqual(handler.currentError?.id, "filesystem_error.rl.reset.new")
@@ -294,17 +294,6 @@ final class GlobalErrorHandlerTests: XCTestCase {
         XCTAssertEqual(handler.errorHistory.count, 4)
         let mappedLevels = handler.errorHistory.map(\.level)
         XCTAssertEqual(mappedLevels, levels)
-    }
-
-    func testCleanup_resetsAllState() {
-        let handler = GlobalErrorHandler()
-        handler.handle(GlobalError.network(i18nKey: "error.cleanup"))
-        flushMainQueue()
-        handler.cleanup()
-        flushMainQueue()
-
-        XCTAssertNil(handler.currentError)
-        XCTAssertTrue(handler.errorHistory.isEmpty)
     }
 
     func testHandle_errorRecordsSource() {

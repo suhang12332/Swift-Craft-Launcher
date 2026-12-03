@@ -393,13 +393,6 @@ final class GlobalErrorHandler {
         }
     }
 
-    func cleanup() {
-        currentError = nil
-        errorHistory.removeAll(keepingCapacity: false)
-        lastErrorId = nil
-        recentErrorTimestamps.removeAll(keepingCapacity: false)
-    }
-
     private func logError(_ error: GlobalError) {
         AppLog.common.error("[GlobalError] \(error.description) | Key: \(error.i18nKey) | Level: \(error.level.rawValue)")
     }

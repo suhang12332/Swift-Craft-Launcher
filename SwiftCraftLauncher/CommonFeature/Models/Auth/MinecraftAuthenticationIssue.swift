@@ -10,15 +10,6 @@ import Foundation
 enum MinecraftEntitlement: String, CaseIterable {
     case productMinecraft = "product_minecraft"
     case gameMinecraft = "game_minecraft"
-
-    var displayName: String {
-        switch self {
-        case .productMinecraft:
-            return "Minecraft Product License"
-        case .gameMinecraft:
-            return "Minecraft Game License"
-        }
-    }
 }
 
 enum MinecraftAuthenticationIssue: Equatable {

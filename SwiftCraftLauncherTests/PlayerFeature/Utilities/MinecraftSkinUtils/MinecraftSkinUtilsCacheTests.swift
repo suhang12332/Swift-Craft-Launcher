@@ -10,39 +10,6 @@ import XCTest
 
 @MainActor
 final class MinecraftSkinUtilsCacheTests: XCTestCase {
-    override func setUp() async throws {
-        MinecraftSkinUtils.clearCache()
-    }
-
-    override func tearDown() async throws {
-        MinecraftSkinUtils.clearCache()
-    }
-
-    func testClearCache_removesAllObjects() {
-        let headSize = CGSize(width: 8, height: 8)
-        let layerSize = CGSize(width: 8, height: 8)
-        guard let headImage = createTestCGImage(size: headSize),
-              let layerImage = createTestCGImage(size: layerSize) else {
-            XCTFail("Failed to create test images")
-            return
-        }
-        let cacheEntry = RenderedImageCache(
-            headImage: headImage,
-            layerImage: layerImage,
-            hasLayerContent: false,
-        )
-        let key = "test-clear-key"
-        MinecraftSkinUtils.imageCache.setObject(
-            cacheEntry,
-            forKey: key as NSString,
-            cost: cacheEntry.cost,
-        )
-
-        XCTAssertNotNil(MinecraftSkinUtils.getCachedRenderedImage(for: key))
-        MinecraftSkinUtils.clearCache()
-        XCTAssertNil(MinecraftSkinUtils.getCachedRenderedImage(for: key))
-    }
-
     func testGetCachedRenderedImage_missReturnsNil() {
         let result = MinecraftSkinUtils.getCachedRenderedImage(for: "nonexistent-key")
         XCTAssertNil(result)

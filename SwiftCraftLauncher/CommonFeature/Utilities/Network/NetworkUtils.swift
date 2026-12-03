@@ -60,13 +60,6 @@ struct ResolvedServerAddress {
 
 /// Provides network utilities for Minecraft server address resolution and connectivity checks.
 enum NetworkUtils {
-    /// Resolves a server address using the default Minecraft port.
-    /// - Parameter input: The user-provided address string, optionally including a port.
-    /// - Returns: The resolved address and port information.
-    static func resolveServerAddress(_ input: String) async -> ResolvedServerAddress {
-        await resolveServerAddress(input, explicitPort: AppConstants.defaultPort)
-    }
-
     /// Resolves a server address, preferring an explicit port over SRV record lookup.
     /// - Parameters:
     ///   - input: The user-provided address string, optionally including a port.

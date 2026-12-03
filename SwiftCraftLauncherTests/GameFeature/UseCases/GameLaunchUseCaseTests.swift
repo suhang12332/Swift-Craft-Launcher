@@ -12,7 +12,8 @@ import XCTest
 final class GameLaunchUseCaseTests: XCTestCase {
     func testToggleWithMissingPlayerPresentsLaunchError() async {
         let errorHandler = DIContainer.shared.core.errorHandler
-        errorHandler.cleanup()
+        errorHandler.clearCurrentError()
+        errorHandler.errorHistory.removeAll()
 
         let useCase = GameLaunchUseCase(gameRepository: GameRepository())
         await useCase.toggleGameState(player: nil, game: makeGame())
@@ -20,7 +21,8 @@ final class GameLaunchUseCaseTests: XCTestCase {
 
         XCTAssertEqual(errorHandler.currentError?.i18nKey, "sidebar.alert.no_player_for_launch.message")
         XCTAssertEqual(errorHandler.currentError?.titleKey, "sidebar.alert.no_player.title")
-        errorHandler.cleanup()
+        errorHandler.clearCurrentError()
+        errorHandler.errorHistory.removeAll()
     }
 
     func testToggleIgnoresLaunchWhileAlreadyLaunching() async throws {
@@ -35,7 +37,7 @@ final class GameLaunchUseCaseTests: XCTestCase {
         let useCase = GameLaunchUseCase(gameRepository: GameRepository())
         await useCase.toggleGameState(player: player, game: game)
 
-        XCTAssertTrue(useCase.isLaunching(gameId: game.id, userId: player.id))
+        XCTAssertTrue(sessionStore.isGameLaunching(gameId: game.id, userId: player.id))
     }
 
     private func makeGame() -> GameVersionInfo {

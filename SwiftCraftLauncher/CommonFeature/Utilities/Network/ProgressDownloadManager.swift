@@ -240,11 +240,6 @@ private final class ProgressDownloadSession: NSObject, URLSessionDownloadDelegat
         return (data, httpResponse)
     }
 
-    func invalidateAndCancel() {
-        cancelPendingHandlers()
-        takeAndClearSession()?.invalidateAndCancel()
-    }
-
     func finishTasksAndInvalidate() {
         cancelPendingHandlers()
         takeAndClearSession()?.finishTasksAndInvalidate()

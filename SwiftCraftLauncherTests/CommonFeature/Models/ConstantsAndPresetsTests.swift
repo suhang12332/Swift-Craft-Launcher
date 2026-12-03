@@ -99,8 +99,6 @@ final class ConstantsAndPresetsTests: XCTestCase {
     }
 
     func testMinecraftSkinConstants_values() {
-        XCTAssertEqual(MinecraftSkinConstants.padding, 6)
-        XCTAssertEqual(MinecraftSkinConstants.networkTimeout, 10.0)
         XCTAssertEqual(MinecraftSkinConstants.maxCacheSize, 100)
         XCTAssertEqual(MinecraftSkinConstants.maxCacheMemory, 2 * 1024 * 1024)
     }

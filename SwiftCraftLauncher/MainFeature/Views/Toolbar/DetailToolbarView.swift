@@ -9,8 +9,6 @@ import SwiftUI
 
 /// Provides context-sensitive toolbar content for the detail panel.
 public struct DetailToolbarView: ToolbarContent {
-    @Environment(ResourceFilterState.self)
-    private var filterState
     @Environment(ResourceDetailState.self)
     private var detailState
     @Environment(GameRepository.self)

@@ -21,10 +21,6 @@ struct AddPlayerSheetView: View {
     var onLogin: (MinecraftProfileResponse) -> Void
     var onYggdrasilLogin: ((YggdrasilProfile) -> Void)?
 
-    enum PlayerProfile {
-        case minecraft(MinecraftProfileResponse)
-    }
-
     @State private var isPremium: Bool = false
     @State private var authenticatedProfile: MinecraftProfileResponse?
     @State private var viewModel = AddPlayerSheetViewModel()

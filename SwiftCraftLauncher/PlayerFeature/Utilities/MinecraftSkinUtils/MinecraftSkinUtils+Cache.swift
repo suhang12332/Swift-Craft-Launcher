@@ -107,10 +107,4 @@ extension MinecraftSkinUtils {
         imageCache.setObject(cache, forKey: nsKey, cost: cache.cost)
         return cache
     }
-
-    /// Clears the entire skin image cache.
-    static func clearCache() {
-        imageCache.removeAllObjects()
-        AppLog.player.debug("MinecraftSkinUtils cache cleared")
-    }
 }

@@ -99,14 +99,6 @@ class SQLiteDatabase: @unchecked Sendable {
         }
     }
 
-    /// Closes the database connection.
-    ///
-    /// Shared instances ignore this call; the connection is closed only when
-    /// the process exits.
-    func close() {
-        // Shared instances must not close the underlying connection.
-    }
-
     private func enableWALMode() throws {
         guard let db else { return }
 

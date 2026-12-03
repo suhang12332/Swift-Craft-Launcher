@@ -146,11 +146,6 @@ final class MinecraftAuthTests: XCTestCase {
         XCTAssertNotEqual(skin1, skin3)
     }
 
-    func testMinecraftEntitlement_displayName() {
-        XCTAssertEqual(MinecraftEntitlement.productMinecraft.displayName, "Minecraft Product License")
-        XCTAssertEqual(MinecraftEntitlement.gameMinecraft.displayName, "Minecraft Game License")
-    }
-
     func testAuthenticationState_equatable() {
         XCTAssertEqual(AuthenticationState.idle, AuthenticationState.idle)
         XCTAssertEqual(AuthenticationState.waitingForBrowser, AuthenticationState.waitingForBrowser)

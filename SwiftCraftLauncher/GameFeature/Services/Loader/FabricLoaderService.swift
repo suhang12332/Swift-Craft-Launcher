@@ -15,10 +15,6 @@ enum FabricLoaderService {
         missingVersionErrorKey: "error.validation.fabric_loader_version_missing",
     )
 
-    static func fetchSpecificLoaderVersion(for minecraftVersion: String, loaderVersion: String) async throws -> ModrinthLoader {
-        try await FabricLikeLoaderService.fetchSpecificLoaderVersion(config: config, for: minecraftVersion, loaderVersion: loaderVersion)
-    }
-
     static func setupWithSpecificVersionThrowing(
         for gameVersion: String,
         loaderVersion: String,

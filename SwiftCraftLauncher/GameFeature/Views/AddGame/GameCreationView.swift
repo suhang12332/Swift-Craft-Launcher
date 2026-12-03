@@ -14,20 +14,12 @@ private enum Constants {
     static let formSpacing: CGFloat = 16
     static let iconSize: CGFloat = 80
     static let cornerRadius: CGFloat = 12
-    static let maxImageSize: CGFloat = 1024
-    static let versionGridColumns = 6
-    static let versionPopoverMinWidth: CGFloat = 320
-    static let versionPopoverMaxHeight: CGFloat = 360
-    static let versionButtonPadding: CGFloat = 6
-    static let versionButtonVerticalPadding: CGFloat = 3
 }
 
 struct GameCreationView: View {
     @State private var viewModel: GameCreationViewModel
     @Environment(GameRepository.self)
     private var gameRepository
-    @Environment(\.dismiss)
-    private var dismiss
 
     private let triggerConfirm: Binding<Bool>
     private let triggerCancel: Binding<Bool>

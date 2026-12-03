@@ -44,8 +44,6 @@ final class RenderedImageCache: NSObject, @unchecked Sendable {
 
 /// Constants used for Minecraft skin rendering and caching.
 enum MinecraftSkinConstants {
-    static let padding: CGFloat = 6
-    static let networkTimeout: TimeInterval = 10.0
     static let maxCacheSize = 100
     static let maxCacheMemory = 2 * 1024 * 1024
 

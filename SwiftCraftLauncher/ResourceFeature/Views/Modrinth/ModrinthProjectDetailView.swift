@@ -8,12 +8,6 @@
 import SwiftMarkDownUI
 import SwiftUI
 
-private enum Constants {
-    static let galleryImageHeight: CGFloat = 160
-    static let galleryImageMinWidth: CGFloat = 160
-    static let galleryImageMaxWidth: CGFloat = 200
-}
-
 /// Displays the full project detail view with icon, title, stats, and description.
 struct ModrinthProjectDetailView: View {
     let projectDetail: ModrinthProjectDetail?

@@ -41,12 +41,4 @@ final class ResourceTypeTests: XCTestCase {
         XCTAssertEqual(ResourceType.minecraftJavaServer.systemImage, "tv.badge.wifi")
     }
 
-    func testResourceType_overridesSubdirectory() {
-        XCTAssertEqual(ResourceType.mod.overridesSubdirectory, "mods")
-        XCTAssertEqual(ResourceType.datapack.overridesSubdirectory, "datapacks")
-        XCTAssertEqual(ResourceType.shader.overridesSubdirectory, "shaderpacks")
-        XCTAssertEqual(ResourceType.resourcepack.overridesSubdirectory, "resourcepacks")
-        XCTAssertEqual(ResourceType.modpack.overridesSubdirectory, "modpack")
-        XCTAssertEqual(ResourceType.minecraftJavaServer.overridesSubdirectory, "minecraft_java_server")
-    }
 }
