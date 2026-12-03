@@ -100,6 +100,7 @@ struct CustomVersionPicker: View {
         ) { version in
             selected = version
             showMenu = false
+            time = ""
             Task {
                 time = await onVersionSelected(version)
             }
