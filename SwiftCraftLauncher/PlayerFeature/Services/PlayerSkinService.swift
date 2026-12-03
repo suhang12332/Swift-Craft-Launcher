@@ -102,7 +102,6 @@ enum PlayerSkinService {
                 id: player.profile.id,
                 name: player.profile.name,
                 avatar: skinInfo.skinURL?.httpToHttps() ?? player.avatarName,
-                lastPlayed: player.lastPlayed,
                 isCurrent: player.isCurrent,
             )
 

@@ -35,9 +35,8 @@ struct LaunchCommandPreparer {
     }
 
     private func applyGameParameters(to command: [String], game: GameVersionInfo) -> [String] {
-        let settings = DIContainer.shared.ui.gameSettingsManager
-        let xms = game.xms > 0 ? game.xms : settings.globalXms
-        let xmx = game.xmx > 0 ? game.xmx : settings.globalXmx
+        let xms = game.xms > 0 ? game.xms : DIContainer.shared.ui.gameSettingsManager.globalXms
+        let xmx = game.xmx > 0 ? game.xmx : DIContainer.shared.ui.gameSettingsManager.globalXmx
 
         let replacements: [String: String] = [
             "${xms}": "\(xms)",
@@ -50,17 +49,8 @@ struct LaunchCommandPreparer {
             }
         }
 
-        if !game.jvmArguments.isEmpty {
-            let advancedArguments = game.jvmArguments
-                .components(separatedBy: " ")
-                .filter { !$0.isEmpty }
-            var seen = Set<String>()
-            let uniqueArguments = advancedArguments.filter { argument in
-                guard seen.insert(argument).inserted else { return false }
-                return true
-            }
-            replacedCommand.insert(contentsOf: uniqueArguments, at: 0)
-        }
+        let advancedArguments = JvmArgumentsBuilder.build(for: game)
+        replacedCommand.insert(contentsOf: advancedArguments, at: 0)
 
         return replacedCommand
     }

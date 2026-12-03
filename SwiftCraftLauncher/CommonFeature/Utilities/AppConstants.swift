@@ -129,6 +129,7 @@ enum AppConstants {
     enum FileNames {
         static let option = "options.txt"
         static let gameVersionDatabase = "data.db"
+        static let versionDates = "release-dates.json"
     }
 
     /// The top-level directories and files selected by default in the file tree.

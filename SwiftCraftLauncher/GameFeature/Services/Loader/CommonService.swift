@@ -25,24 +25,7 @@ enum CommonService {
         let gameVersions = try await ModrinthService.fetchGameVersionsThrowing(
             includeSnapshots: includeSnapshots,
         )
-        let versionNames = gameVersions
-            .map { version in
-                let cacheKey = "version_time_\(version.version)"
-                let formattedTime = CommonUtil.formatRelativeTime(
-                    version.date,
-                )
-                do {
-                    try DIContainer.shared.core.appCacheManager.set(
-                        namespace: "version_time",
-                        key: cacheKey,
-                        value: formattedTime,
-                    )
-                } catch {
-                    DIContainer.shared.core.errorHandler.handle(error)
-                }
-                return version.version
-            }
-        return CommonUtil.versionsAtLeast(versionNames)
+        return CommonUtil.versionsAtLeast(gameVersions.map(\.version))
     }
 
     static func generateClasspath(

@@ -189,17 +189,6 @@ final class PlayerAuthTests: XCTestCase {
         XCTAssertFalse(player.isCurrent)
     }
 
-    func testPlayer_lastPlayed_settable() {
-        let profile = UserProfile(id: "id", name: "P", avatar: "steve")
-        var player = Player(profile: profile)
-        let original = player.lastPlayed
-
-        let newDate = Date(timeIntervalSince1970: 999_999)
-        player.lastPlayed = newDate
-        XCTAssertEqual(player.lastPlayed, newDate)
-        XCTAssertNotEqual(player.lastPlayed, original)
-    }
-
     func testPlayer_convenienceInit_offlineGeneratesUUID() throws {
         let player = try Player(name: "TestAuth")
         XCTAssertNotEqual(player.id, "")

@@ -43,34 +43,4 @@ final class LitematicaModelsTests: XCTestCase {
         )
         XCTAssertEqual(info.id, "MyProject.litematic")
     }
-
-    func testLitematicMetadata_init() {
-        let meta = LitematicMetadata(
-            name: "Castle",
-            author: "Builder",
-            description: "A castle",
-            timeCreated: 1_000_000,
-            timeModified: 2_000_000,
-            totalVolume: 100,
-            totalBlocks: 80,
-            enclosingSize: Size(x: 10, y: 10, z: 1),
-            regionCount: 1,
-        )
-        XCTAssertEqual(meta.name, "Castle")
-        XCTAssertEqual(meta.author, "Builder")
-        XCTAssertEqual(meta.description, "A castle")
-        XCTAssertEqual(meta.timeCreated, 1_000_000)
-        XCTAssertEqual(meta.timeModified, 2_000_000)
-        XCTAssertEqual(meta.totalVolume, 100)
-        XCTAssertEqual(meta.totalBlocks, 80)
-        XCTAssertEqual(meta.enclosingSize.x, 10)
-        XCTAssertEqual(meta.regionCount, 1)
-    }
-
-    func testSize_init() {
-        let size = Size(x: 10, y: 20, z: 30)
-        XCTAssertEqual(size.x, 10)
-        XCTAssertEqual(size.y, 20)
-        XCTAssertEqual(size.z, 30)
-    }
 }

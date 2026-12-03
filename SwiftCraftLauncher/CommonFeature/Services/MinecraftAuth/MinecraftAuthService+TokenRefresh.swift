@@ -72,7 +72,6 @@ extension MinecraftAuthService {
         )
 
         var updatedProfile = player.profile
-        updatedProfile.lastPlayed = player.lastPlayed
         updatedProfile.isCurrent = player.isCurrent
 
         var updatedCredential = player.credential

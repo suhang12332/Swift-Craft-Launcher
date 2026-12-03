@@ -146,7 +146,7 @@ class CommonFileManager: @unchecked Sendable {
         }
 
         let versionInfo = try await ModrinthService.fetchVersionInfo(from: gameVersion)
-        let javaPath = DIContainer.shared.system.javaManager.findJavaExecutable(version: versionInfo.javaVersion.component)
+        let javaPath = await DIContainer.shared.system.javaManager.findJavaExecutable(version: versionInfo.javaVersion.component)
 
         for (index, processor) in clientProcessors.enumerated() {
             let processorName = String(describing: processor.jar)

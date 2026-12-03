@@ -6,9 +6,8 @@
 //
 
 import Foundation
-import UniformTypeIdentifiers
 
-/// View model for the game advanced settings view, managing JVM arguments, memory, garbage collector, and Java path configuration.
+/// View model for the game advanced settings view, managing memory, garbage collector, optimization, custom JVM arguments, and Java path configuration.
 @MainActor
 @Observable
 final class GameAdvancedSettingsViewModel {
@@ -20,14 +19,6 @@ final class GameAdvancedSettingsViewModel {
     var customJvmArguments: String
     var environmentVariables: String
     var javaPath: String
-    var javaVersionInfo: String
-    var isLoadingSettings: Bool
-
-    var enableOptimizations: Bool = true
-    var enableAikarFlags: Bool = false
-    var enableMemoryOptimizations: Bool = true
-    var enableThreadOptimizations: Bool = true
-    var enableNetworkOptimizations: Bool = false
 
     var saveTask: Task<Void, Never>?
 
@@ -38,18 +29,11 @@ final class GameAdvancedSettingsViewModel {
         customJvmArguments = ""
         environmentVariables = ""
         javaPath = ""
-        javaVersionInfo = ""
-        isLoadingSettings = false
     }
 
     var currentGame: GameVersionInfo? {
         guard let gameId = DIContainer.shared.core.selectedGameManager.selectedGameId else { return nil }
         return gameRepository?.getGame(by: gameId)
-    }
-
-    /// A Boolean value indicating whether custom JVM arguments are in use, which mutually excludes garbage collector and optimization settings.
-    var isUsingCustomArguments: Bool {
-        !customJvmArguments.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// The effective Java executable path, preferring the local override over the stored game configuration.
@@ -58,14 +42,6 @@ final class GameAdvancedSettingsViewModel {
             return javaPath
         }
         return currentGame?.javaPath ?? ""
-    }
-
-    /// A description of the Java runtime details for display in an info popover.
-    var javaDetailsDescription: String {
-        JavaDetailsFormatting.description(
-            javaExecutablePath: effectiveJavaPath,
-            versionOutput: javaVersionInfo,
-        )
     }
 
     /// The Java version of the currently selected game.
@@ -92,31 +68,19 @@ final class GameAdvancedSettingsViewModel {
 
     func onAppearOrGameChanged() {
         loadCurrentSettings()
-        loadJavaVersionInfo()
-    }
-
-    func onJavaPathChanged() {
-        loadJavaVersionInfo()
     }
 
     func didSelectGarbageCollector() {
-        guard !isUsingCustomArguments else { return }
-
-        if !selectedGarbageCollector.isSupported(by: currentJavaVersion) {
-            selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
-        }
-
-        if optimizationPreset == .maximum, selectedGarbageCollector != .g1gc {
-            optimizationPreset = .balanced
-            applyOptimizationPreset(.balanced)
-        }
-
+        selectedGarbageCollector = GarbageCollector.resolved(
+            rawValue: selectedGarbageCollector.rawValue,
+            javaVersion: currentJavaVersion,
+        )
+        optimizationPreset = optimizationPreset.normalized(for: selectedGarbageCollector)
         autoSave()
     }
 
-    func didSelectOptimizationPreset(_ newValue: OptimizationPreset) {
-        guard !isUsingCustomArguments else { return }
-        applyOptimizationPreset(newValue)
+    func didSelectOptimizationPreset() {
+        optimizationPreset = optimizationPreset.normalized(for: selectedGarbageCollector)
         autoSave()
     }
 
@@ -138,24 +102,21 @@ final class GameAdvancedSettingsViewModel {
         Task {
             let defaultPath = await DIContainer.shared.system.javaManager.findDefaultJavaPath(for: game.gameVersion)
             await MainActor.run {
+                guard self.currentGame?.id == game.id else { return }
                 self.javaPath = defaultPath
                 self.autoSave()
             }
         }
     }
 
-    func resetGameXms() {
-        guard let game = currentGame else { return }
-        var updatedGame = game
-        updatedGame.xms = 0
-        updatedGame.xmx = 0
-        memoryRange = Double(AppConstants.MemoryDefaults.xms) ... Double(AppConstants.MemoryDefaults.xmx)
-        Task {
-            try? await gameRepository?.updateGame(updatedGame)
-        }
+    /// Resets the per-game memory allocation to the current global values.
+    func resetMemoryAllocation() {
+        memoryRange = Double(DIContainer.shared.ui.gameSettingsManager.globalXms)
+            ... Double(DIContainer.shared.ui.gameSettingsManager.globalXmx)
+        autoSave()
     }
 
-    func handleJavaPathSelection(_ result: Result<[URL], Error>) {
+    func handleJavaPathSelection(_ result: Result<[URL], Error>) async {
         switch result {
         case let .success(urls):
             guard let url = urls.first else { return }
@@ -170,7 +131,7 @@ final class GameAdvancedSettingsViewModel {
                 return
             }
 
-            if DIContainer.shared.system.javaManager.canJavaRun(at: url.javaPath) {
+            if await DIContainer.shared.system.javaManager.canJavaRun(at: url.javaPath) {
                 javaPath = url.javaPath
                 autoSave()
                 AppLog.game.info("Java path set to: \(url.javaPath)")

@@ -7,12 +7,10 @@
 
 import Foundation
 
-/// Extension providing settings loading and Java version info retrieval.
+/// Extension providing settings loading.
 extension GameAdvancedSettingsViewModel {
     func loadCurrentSettings() {
         guard let game = currentGame else { return }
-        isLoadingSettings = true
-        defer { isLoadingSettings = false }
 
         let xms = game.xms == 0 ? DIContainer.shared.ui.gameSettingsManager.globalXms : game.xms
         let xmx = game.xmx == 0 ? DIContainer.shared.ui.gameSettingsManager.globalXmx : game.xmx
@@ -21,37 +19,15 @@ extension GameAdvancedSettingsViewModel {
             .replacingOccurrences(of: "\n", with: "\\n")
         javaPath = game.javaPath
 
-        let jvmArgs = game.jvmArguments.trimmingCharacters(in: .whitespacesAndNewlines)
-        if jvmArgs.isEmpty {
-            customJvmArguments = ""
-            selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
-            optimizationPreset = .balanced
-            applyOptimizationPreset(.balanced)
-        } else {
-            customJvmArguments = parseExistingJvmArguments(jvmArgs) ? "" : jvmArgs
-            if !selectedGarbageCollector.isSupported(by: currentJavaVersion) {
-                selectedGarbageCollector = availableGarbageCollectors.first ?? .g1gc
-                applyOptimizationPreset(.balanced)
-            }
-        }
-    }
+        customJvmArguments = game.customJvmArguments ?? ""
 
-    /// Loads the `java --version` output for the currently effective Java path.
-    func loadJavaVersionInfo() {
-        let path = effectiveJavaPath
-
-        guard !path.isEmpty else {
-            javaVersionInfo = ""
-            return
-        }
-
-        Task {
-            let info = DIContainer.shared.system.javaManager.getJavaVersionInfo(at: path) ?? ""
-            await MainActor.run {
-                if self.effectiveJavaPath == path {
-                    self.javaVersionInfo = info
-                }
-            }
-        }
+        selectedGarbageCollector = GarbageCollector.resolved(
+            rawValue: game.garbageCollector,
+            javaVersion: currentJavaVersion,
+        )
+        optimizationPreset = OptimizationPreset.resolved(
+            rawValue: game.optimizationPreset,
+            garbageCollector: selectedGarbageCollector,
+        )
     }
 }

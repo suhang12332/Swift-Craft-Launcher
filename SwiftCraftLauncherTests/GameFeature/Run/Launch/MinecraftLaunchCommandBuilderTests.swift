@@ -114,7 +114,6 @@ final class MinecraftLaunchCommandBuilderTests: XCTestCase {
         gameArguments: [String] = [],
         xms: Int = 0,
         xmx: Int = 0,
-        jvmArguments: String = "",
         javaPath: String = "/usr/bin/java",
     ) -> GameVersionInfo {
         GameVersionInfo(
@@ -126,7 +125,6 @@ final class MinecraftLaunchCommandBuilderTests: XCTestCase {
             assetIndex: assetIndex,
             modLoader: "vanilla",
             javaPath: javaPath,
-            jvmArguments: jvmArguments,
             xms: xms,
             xmx: xmx,
             mainClass: mainClass,

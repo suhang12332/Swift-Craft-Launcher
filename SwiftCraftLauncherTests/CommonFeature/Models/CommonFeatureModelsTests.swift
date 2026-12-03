@@ -69,30 +69,25 @@ final class CommonFeatureModelsTests: XCTestCase {
         XCTAssertEqual(profile.name, "Steve")
         XCTAssertEqual(profile.avatar, "steve")
         XCTAssertFalse(profile.isCurrent)
-        XCTAssertNotNil(profile.lastPlayed)
     }
 
     func testUserProfile_init_allParams() {
-        let date = Date(timeIntervalSince1970: 1000)
-        let profile = UserProfile(id: "id-2", name: "Alex", avatar: "alex", lastPlayed: date, isCurrent: true)
+        let profile = UserProfile(id: "id-2", name: "Alex", avatar: "alex", isCurrent: true)
 
         XCTAssertTrue(profile.isCurrent)
-        XCTAssertEqual(profile.lastPlayed, date)
     }
 
     func testUserProfile_equatable() {
-        let date = Date(timeIntervalSince1970: 1000)
-        let a = UserProfile(id: "id", name: "A", avatar: "av", lastPlayed: date)
-        let b = UserProfile(id: "id", name: "A", avatar: "av", lastPlayed: date)
-        let c = UserProfile(id: "id", name: "B", avatar: "av", lastPlayed: date)
+        let a = UserProfile(id: "id", name: "A", avatar: "av")
+        let b = UserProfile(id: "id", name: "A", avatar: "av")
+        let c = UserProfile(id: "id", name: "B", avatar: "av")
 
         XCTAssertEqual(a, b)
         XCTAssertNotEqual(a, c)
     }
 
     func testUserProfile_codable_roundTrip() throws {
-        let date = Date(timeIntervalSince1970: 1_700_000_000)
-        let original = UserProfile(id: "uid", name: "Player", avatar: "skin.png", lastPlayed: date, isCurrent: true)
+        let original = UserProfile(id: "uid", name: "Player", avatar: "skin.png", isCurrent: true)
 
         let encoded = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(UserProfile.self, from: encoded)

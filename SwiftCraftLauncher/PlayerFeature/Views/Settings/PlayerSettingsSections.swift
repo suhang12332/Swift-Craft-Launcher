@@ -87,6 +87,8 @@ struct PlayerSettingsHistorySkinLibraryRow: View {
 
 /// A row for downloading or updating the authlib-injector JAR.
 struct PlayerSettingsAuthlibInjectorRow: View {
+    @Environment(PlayerSettingsManager.self)
+    private var playerSettingsManager
     @Bindable var viewModel: PlayerSettingsViewModel
 
     var body: some View {
@@ -105,7 +107,8 @@ struct PlayerSettingsAuthlibInjectorRow: View {
                     }
                 }
             }
-            .disabled(viewModel.isDownloadingAuthlibInjector)
+            .disabled(viewModel.isDownloadingAuthlibInjector || !playerSettingsManager.enableOfflineLogin)
+            .opacity(playerSettingsManager.enableOfflineLogin ? 1 : 0.5)
         }
     }
 }

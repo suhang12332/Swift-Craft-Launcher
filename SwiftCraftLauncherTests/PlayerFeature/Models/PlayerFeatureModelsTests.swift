@@ -75,10 +75,6 @@ final class PlayerFeatureModelsTests: XCTestCase {
 
         player.isCurrent = true
         XCTAssertTrue(player.isCurrent)
-
-        let newDate = Date(timeIntervalSince1970: 0)
-        player.lastPlayed = newDate
-        XCTAssertEqual(player.lastPlayed, newDate)
     }
 
     func testPlayer_equatable() {

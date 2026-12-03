@@ -57,4 +57,26 @@ final class GameAdvancedSettingsModelsTests: XCTestCase {
         XCTAssertEqual(OptimizationPreset.balanced.rawValue, "balanced")
         XCTAssertEqual(OptimizationPreset.maximum.rawValue, "maximum")
     }
+
+    func testGarbageCollector_resolved() {
+        XCTAssertEqual(GarbageCollector.resolved(rawValue: "zgc", javaVersion: 17), .zgc)
+        XCTAssertEqual(GarbageCollector.resolved(rawValue: "zgc", javaVersion: 8), .g1gc)
+        XCTAssertEqual(GarbageCollector.resolved(rawValue: "invalid", javaVersion: 8), .g1gc)
+        XCTAssertEqual(GarbageCollector.resolved(rawValue: nil, javaVersion: 8), .g1gc)
+        XCTAssertEqual(GarbageCollector.resolved(rawValue: nil, javaVersion: 6), .parallel)
+    }
+
+    func testOptimizationPreset_normalized() {
+        XCTAssertEqual(OptimizationPreset.maximum.normalized(for: .g1gc), .maximum)
+        XCTAssertEqual(OptimizationPreset.maximum.normalized(for: .zgc), .balanced)
+        XCTAssertEqual(OptimizationPreset.balanced.normalized(for: .zgc), .balanced)
+        XCTAssertEqual(OptimizationPreset.basic.normalized(for: .zgc), .basic)
+    }
+
+    func testOptimizationPreset_resolved() {
+        XCTAssertEqual(OptimizationPreset.resolved(rawValue: "maximum", garbageCollector: .g1gc), .maximum)
+        XCTAssertEqual(OptimizationPreset.resolved(rawValue: "maximum", garbageCollector: .zgc), .balanced)
+        XCTAssertEqual(OptimizationPreset.resolved(rawValue: "invalid", garbageCollector: .g1gc), .balanced)
+        XCTAssertEqual(OptimizationPreset.resolved(rawValue: nil, garbageCollector: .g1gc), .balanced)
+    }
 }

@@ -10,7 +10,7 @@ import Foundation
 /// Extension providing debounced auto-save persistence for advanced game settings.
 extension GameAdvancedSettingsViewModel {
     func autoSave() {
-        guard !isLoadingSettings, currentGame != nil else { return }
+        guard currentGame != nil else { return }
         saveTask?.cancel()
 
         saveTask = Task {
@@ -30,7 +30,9 @@ extension GameAdvancedSettingsViewModel {
                 var updatedGame = game
                 updatedGame.xms = xms
                 updatedGame.xmx = xmx
-                updatedGame.jvmArguments = self.generateJvmArguments()
+                updatedGame.customJvmArguments = self.customJvmArguments
+                updatedGame.garbageCollector = self.selectedGarbageCollector.rawValue
+                updatedGame.optimizationPreset = self.optimizationPreset.rawValue
                 updatedGame.environmentVariables = self.environmentVariables
                     .replacingOccurrences(of: "\\n", with: "\n")
                 updatedGame.javaPath = self.javaPath

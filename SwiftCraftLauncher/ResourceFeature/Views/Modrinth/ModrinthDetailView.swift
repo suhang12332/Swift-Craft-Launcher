@@ -200,6 +200,16 @@ struct ModrinthDetailView: View {
         if viewModel.isLoading {
             ModrinthDetailListSkeletonRows()
         } else {
+            // SwiftUI keeps every row's closures alive while its project stays in `results`.
+            // Closures that read `self` copy this whole view struct into each of them, so the
+            // row closures capture only these small values.
+            let scannedIds = $scannedDetailIds
+            let selectedProjectIdBinding = $selectedProjectId
+            let selectedItemBinding = $selectedItem
+            let resourceType = ResourceType(rawValue: query)
+            let coordinator = coordinator
+            let viewModel = viewModel
+            let context = currentSearchContext
             ForEach(viewModel.results, id: \.projectId) { mod in
                 ModrinthDetailCardView(
                     project: mod,
@@ -211,7 +221,7 @@ struct ModrinthDetailView: View {
                     selectedItem: $selectedItem,
                     scannedDetailIds: scannedDetailIds,
                 ) { hash in
-                    scannedDetailIds.insert(hash)
+                    scannedIds.wrappedValue.insert(hash)
                 }
                 .padding(.vertical, ModrinthConstants.UIConstants.verticalPadding)
                 .listRowInsets(
@@ -220,16 +230,16 @@ struct ModrinthDetailView: View {
                 .listRowSeparator(.hidden)
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    selectedProjectId = mod.projectId
-                    if let type = ResourceType(rawValue: query) {
-                        selectedItem = .resource(type)
+                    selectedProjectIdBinding.wrappedValue = mod.projectId
+                    if let resourceType {
+                        selectedItemBinding.wrappedValue = .resource(resourceType)
                     }
                 }
                 .onAppear {
                     coordinator.loadNextPageIfNeeded(
                         currentItem: mod,
                         searchViewModel: viewModel,
-                        context: currentSearchContext,
+                        context: context,
                     )
                 }
             }

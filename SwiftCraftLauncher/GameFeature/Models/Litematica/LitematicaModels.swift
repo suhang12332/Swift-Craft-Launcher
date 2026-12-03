@@ -30,23 +30,3 @@ struct LitematicaInfo: Identifiable, Equatable {
         self.createdDate = createdDate
     }
 }
-
-/// Complete metadata for a Litematica schematic, used for detail display.
-struct LitematicMetadata {
-    let name: String
-    let author: String
-    let description: String
-    let timeCreated: Int64
-    let timeModified: Int64
-    let totalVolume: Int32
-    let totalBlocks: Int32
-    let enclosingSize: Size
-    let regionCount: Int32
-}
-
-/// A three-dimensional size value.
-struct Size {
-    let x: Int32
-    let y: Int32
-    let z: Int32
-}

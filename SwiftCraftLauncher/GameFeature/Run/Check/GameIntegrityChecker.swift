@@ -11,9 +11,7 @@ import Foundation
 enum GameIntegrityChecker {
     static func check(game: GameVersionInfo) async -> GlobalError? {
         let javaPath = game.javaPath
-        let canRunJava = await Task.detached(priority: .userInitiated) {
-            DIContainer.shared.system.javaManager.canJavaRun(at: javaPath)
-        }.value
+        let canRunJava = await DIContainer.shared.system.javaManager.canJavaRun(at: javaPath)
 
         guard !canRunJava else { return nil }
         return .gameLaunch(i18nKey: "game_launch.integrity.java_unusable")

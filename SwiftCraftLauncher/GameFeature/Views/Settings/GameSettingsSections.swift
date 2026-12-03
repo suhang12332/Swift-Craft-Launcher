@@ -221,10 +221,6 @@ struct GameSettingsJavaRuntimeRow: View {
                         || container.system.javaDownloadManager.downloadState.isDownloading
                         || (viewModel.installedRuntimeComponents ?? []).isEmpty,
                 )
-
-                if !viewModel.selectedRuntimeComponent.isEmpty {
-                    InfoIconWithPopover(text: viewModel.javaDetailsDescription)
-                }
             }
         }
     }

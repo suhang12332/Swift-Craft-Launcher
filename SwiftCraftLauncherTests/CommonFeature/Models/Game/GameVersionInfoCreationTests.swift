@@ -29,7 +29,9 @@ final class GameVersionInfoCreationTests: XCTestCase {
         XCTAssertEqual(info.assetIndex, "17")
         XCTAssertEqual(info.modLoader, "vanilla")
         XCTAssertEqual(info.javaPath, "")
-        XCTAssertEqual(info.jvmArguments, "")
+        XCTAssertNil(info.customJvmArguments)
+        XCTAssertNil(info.garbageCollector)
+        XCTAssertNil(info.optimizationPreset)
         XCTAssertTrue(info.launchCommand.isEmpty)
         XCTAssertEqual(info.xms, 0)
         XCTAssertEqual(info.xmx, 0)
@@ -50,7 +52,9 @@ final class GameVersionInfoCreationTests: XCTestCase {
             assetIndex: "18",
             modLoader: "fabric",
             javaPath: "/usr/bin/java",
-            jvmArguments: "-XX:+UseG1GC",
+            customJvmArguments: "-Dfoo=bar",
+            garbageCollector: "g1gc",
+            optimizationPreset: "maximum",
             launchCommand: ["--launch"],
             xms: 2048,
             xmx: 8192,
@@ -67,7 +71,9 @@ final class GameVersionInfoCreationTests: XCTestCase {
         XCTAssertEqual(info.assetIndex, "18")
         XCTAssertEqual(info.modLoader, "fabric")
         XCTAssertEqual(info.javaPath, "/usr/bin/java")
-        XCTAssertEqual(info.jvmArguments, "-XX:+UseG1GC")
+        XCTAssertEqual(info.customJvmArguments, "-Dfoo=bar")
+        XCTAssertEqual(info.garbageCollector, "g1gc")
+        XCTAssertEqual(info.optimizationPreset, "maximum")
         XCTAssertEqual(info.launchCommand, ["--launch"])
         XCTAssertEqual(info.xms, 2048)
         XCTAssertEqual(info.xmx, 8192)
@@ -88,7 +94,9 @@ final class GameVersionInfoCreationTests: XCTestCase {
             assetIndex: "17",
             modLoader: "fabric",
             javaPath: "/usr/bin/java",
-            jvmArguments: "-XX:+UseG1GC",
+            customJvmArguments: "-Dfoo=bar",
+            garbageCollector: "g1gc",
+            optimizationPreset: "balanced",
             launchCommand: ["--launch"],
             xms: 1024,
             xmx: 4096,
@@ -108,6 +116,9 @@ final class GameVersionInfoCreationTests: XCTestCase {
         XCTAssertEqual(decoded.modJvm, original.modJvm)
         XCTAssertEqual(decoded.xms, original.xms)
         XCTAssertEqual(decoded.xmx, original.xmx)
+        XCTAssertEqual(decoded.customJvmArguments, original.customJvmArguments)
+        XCTAssertEqual(decoded.garbageCollector, original.garbageCollector)
+        XCTAssertEqual(decoded.optimizationPreset, original.optimizationPreset)
         XCTAssertEqual(decoded.mainClass, original.mainClass)
     }
 
