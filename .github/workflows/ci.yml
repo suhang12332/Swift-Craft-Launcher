@@ -152,23 +152,38 @@ jobs:
           path: xcodebuild.log
           retention-days: 7
 
-  # periphery:
-  #   runs-on: xcode-27
-  #
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v6
-  #
-  #     - name: Install Periphery
-  #       run: brew install peripheryapp/periphery/periphery
-  #
-  #     - name: Run Periphery scan
-  #       run: periphery scan --format github-actions --strict --verbose -- -skipPackagePluginValidation
-  #
-  #     - name: Upload results
-  #       if: failure()
-  #       uses: actions/upload-artifact@v7
-  #       with:
-  #         name: periphery-results
-  #         path: .periphery-results.json
-  #         retention-days: 7
+  # =========================
+  # Periphery (unused code)
+  # =========================
+  periphery:
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install Periphery
+        run: brew install peripheryapp/periphery/periphery
+
+      - name: Run Periphery scan
+        run: |
+          set -o pipefail
+          periphery scan \
+            --format github-actions \
+            --relative-results \
+            --strict \
+            --verbose \
+            --disable-update-check \
+            --write-results periphery-results.txt \
+            -- -skipPackagePluginValidation 2>&1 | tee periphery-scan.log
+
+      - name: Upload results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: periphery-results
+          path: |
+            periphery-results.txt
+            periphery-scan.log
+          if-no-files-found: ignore
+          retention-days: 7

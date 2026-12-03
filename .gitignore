@@ -130,6 +130,7 @@ DerivedData/
 *.tmp
 *.temp
 *.log
+periphery-results.txt
 
 # IDE files
 .vscode/
