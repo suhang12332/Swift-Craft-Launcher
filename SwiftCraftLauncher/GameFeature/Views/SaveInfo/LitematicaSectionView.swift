@@ -5,14 +5,13 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-// Displays Litematica schematic files as selectable chips with detail sheet support.
+// Displays Litematica schematic files as chips that reveal the file in Finder.
+import AppKit
 import SwiftUI
 
 struct LitematicaSectionView: View {
     let litematicaFiles: [LitematicaInfo]
     let isLoading: Bool
-
-    @State private var selectedFile: LitematicaInfo?
 
     var body: some View {
         GenericSectionView(
@@ -21,22 +20,15 @@ struct LitematicaSectionView: View {
             isLoading: isLoading,
             iconName: GameOverviewItem.Kind.litematica.systemImage,
         ) { file in
-            litematicaChip(for: file)
+            FilterChip(
+                title: file.name,
+                action: {
+                    NSWorkspace.shared.activateFileViewerSelecting([file.path])
+                },
+                iconName: GameOverviewItem.Kind.litematica.systemImage,
+                verticalPadding: 6,
+                maxTextWidth: 150,
+            )
         }
-        .sheet(item: $selectedFile) { file in
-            LitematicaDetailSheetView(filePath: file.path)
-        }
-    }
-
-    private func litematicaChip(for file: LitematicaInfo) -> some View {
-        FilterChip(
-            title: file.name,
-            action: {
-                selectedFile = file
-            },
-            iconName: GameOverviewItem.Kind.litematica.systemImage,
-            verticalPadding: 6,
-            maxTextWidth: 150,
-        )
     }
 }
