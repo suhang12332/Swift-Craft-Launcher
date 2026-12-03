@@ -52,7 +52,7 @@ final class GameSettingsJavaRuntimeViewModel {
 
         loadTask = Task { [weak self] in
             guard let self else { return }
-            let info = DIContainer.shared.system.javaManager.getJavaVersionInfo(at: path) ?? ""
+            let info = await DIContainer.shared.system.javaManager.getJavaVersionInfo(at: path) ?? ""
             guard generation == loadGeneration else { return }
             javaVersionInfo = info
         }

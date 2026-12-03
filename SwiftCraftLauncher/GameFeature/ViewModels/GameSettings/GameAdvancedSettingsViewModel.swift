@@ -128,7 +128,7 @@ final class GameAdvancedSettingsViewModel {
         autoSave()
     }
 
-    func handleJavaPathSelection(_ result: Result<[URL], Error>) {
+    func handleJavaPathSelection(_ result: Result<[URL], Error>) async {
         switch result {
         case let .success(urls):
             guard let url = urls.first else { return }
@@ -143,7 +143,7 @@ final class GameAdvancedSettingsViewModel {
                 return
             }
 
-            if DIContainer.shared.system.javaManager.canJavaRun(at: url.javaPath) {
+            if await DIContainer.shared.system.javaManager.canJavaRun(at: url.javaPath) {
                 javaPath = url.javaPath
                 autoSave()
                 loadJavaVersionInfo()

@@ -41,7 +41,7 @@ extension GameAdvancedSettingsViewModel {
         }
 
         Task {
-            let info = DIContainer.shared.system.javaManager.getJavaVersionInfo(at: path) ?? ""
+            let info = await DIContainer.shared.system.javaManager.getJavaVersionInfo(at: path) ?? ""
             await MainActor.run {
                 if self.effectiveJavaPath == path {
                     self.javaVersionInfo = info

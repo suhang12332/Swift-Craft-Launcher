@@ -17,14 +17,14 @@ class JavaManager {
         AppPaths.javaExecutablePath(version: version)
     }
 
-    func findJavaExecutable(version: String) -> String {
+    func findJavaExecutable(version: String) async -> String {
         let javaPath = getJavaExecutablePath(version: version)
 
         guard fileManager.fileExists(atPath: javaPath) else {
             return ""
         }
 
-        guard canJavaRun(at: javaPath) else {
+        guard await canJavaRun(at: javaPath) else {
             return ""
         }
 
@@ -49,8 +49,8 @@ class JavaManager {
         }
     }
 
-    func canJavaRun(at javaPath: String) -> Bool {
-        guard let result = runJavaCommand(at: javaPath, arguments: ["-version"]) else {
+    func canJavaRun(at javaPath: String) async -> Bool {
+        guard let result = await runJavaCommand(at: javaPath, arguments: ["-version"]) else {
             AppLog.game.error("Java launch verification failed to start: \(javaPath)")
             return false
         }
@@ -67,8 +67,8 @@ class JavaManager {
     /// Returns the output of `java --version` for the specified executable.
     /// - Parameter javaPath: The path to the Java executable.
     /// - Returns: The combined stdout and stderr output, or `nil` if execution fails.
-    func getJavaVersionInfo(at javaPath: String) -> String? {
-        guard let result = runJavaCommand(at: javaPath, arguments: ["--version"]),
+    func getJavaVersionInfo(at javaPath: String) async -> String? {
+        guard let result = await runJavaCommand(at: javaPath, arguments: ["--version"]),
               !result.output.isEmpty else {
             return nil
         }
@@ -77,32 +77,34 @@ class JavaManager {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func runJavaCommand(at javaPath: String, arguments: [String]) -> (exitCode: Int32, output: Data)? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: javaPath)
-        process.arguments = arguments
+    private func runJavaCommand(at javaPath: String, arguments: [String]) async -> (exitCode: Int32, output: Data)? {
+        await Task.detached(priority: .userInitiated) {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: javaPath)
+            process.arguments = arguments
 
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = pipe
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = pipe
 
-        do {
-            try process.run()
-            process.waitUntilExit()
+            do {
+                try process.run()
+                process.waitUntilExit()
 
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            return (process.terminationStatus, data)
-        } catch {
-            AppLog.game.error("Failed to run Java command at \(javaPath): \(error.localizedDescription)")
-            return nil
-        }
+                let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                return (process.terminationStatus, data)
+            } catch {
+                AppLog.game.error("Failed to run Java command at \(javaPath): \(error.localizedDescription)")
+                return nil
+            }
+        }.value
     }
 
     /// Ensures a Java runtime exists for the specified version, downloading if necessary.
     /// - Parameter version: The Java version component name.
     /// - Returns: The path to the Java executable, or an empty string if unavailable.
     func ensureJavaExists(version: String) async -> String {
-        let existingPath = findJavaExecutable(version: version)
+        let existingPath = await findJavaExecutable(version: version)
         if !existingPath.isEmpty {
             AppLog.game.info("Java version \(version) already exists")
             return existingPath
@@ -112,7 +114,7 @@ class JavaManager {
         await DIContainer.shared.system.javaDownloadManager.downloadJavaRuntime(version: version)
         AppLog.game.info("Java version \(version) download completed")
 
-        let newPath = findJavaExecutable(version: version)
+        let newPath = await findJavaExecutable(version: version)
         if newPath.isEmpty {
             AppLog.game.error("Java version \(version) download completed but still unable to find usable Java executable")
         }

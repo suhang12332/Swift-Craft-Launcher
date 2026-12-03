@@ -35,7 +35,9 @@ struct GameAdvancedSettingsJavaPathSection: View {
                 allowedContentTypes: [.item],
                 allowsMultipleSelection: false,
             ) { result in
-                viewModel.handleJavaPathSelection(result)
+                Task {
+                    await viewModel.handleJavaPathSelection(result)
+                }
             }
         }
     }
