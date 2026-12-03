@@ -34,14 +34,11 @@ public struct PlayerSettingsView: View {
             if canAddOffline {
                 PlayerSettingsOfflineLoginRow()
                 PlayerSettingsDefaultSkinServerRow()
+                PlayerSettingsAuthlibInjectorRow(viewModel: viewModel)
                 spacerView()
             }
             if isMinecraftAccount {
                 PlayerSettingsHistorySkinLibraryRow()
-                spacerView()
-            }
-            if canAddOffline {
-                PlayerSettingsAuthlibInjectorRow(viewModel: viewModel)
             }
         }
         .environment(playerSettingsManager)
