@@ -74,10 +74,7 @@ struct ScreenshotDetailView: View {
     }
 
     private var bodyView: some View {
-        ScrollView {
-            ScreenshotImageView(path: screenshot.path)
-                .frame(maxWidth: .infinity)
-        }
+        ScreenshotImageView(path: screenshot.path)
     }
 
     private var footerView: some View {
@@ -120,6 +117,7 @@ struct ScreenshotImageView: View {
                     .scaledToFit()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
             viewModel.load(path: path)
         }
