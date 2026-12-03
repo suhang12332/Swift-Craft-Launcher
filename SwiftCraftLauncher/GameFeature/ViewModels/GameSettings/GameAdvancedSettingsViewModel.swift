@@ -19,7 +19,6 @@ final class GameAdvancedSettingsViewModel {
     var customJvmArguments: String
     var environmentVariables: String
     var javaPath: String
-    var javaVersionInfo: String
 
     var saveTask: Task<Void, Never>?
 
@@ -30,7 +29,6 @@ final class GameAdvancedSettingsViewModel {
         customJvmArguments = ""
         environmentVariables = ""
         javaPath = ""
-        javaVersionInfo = ""
     }
 
     var currentGame: GameVersionInfo? {
@@ -44,14 +42,6 @@ final class GameAdvancedSettingsViewModel {
             return javaPath
         }
         return currentGame?.javaPath ?? ""
-    }
-
-    /// A description of the Java runtime details for display in an info popover.
-    var javaDetailsDescription: String {
-        JavaDetailsFormatting.description(
-            javaExecutablePath: effectiveJavaPath,
-            versionOutput: javaVersionInfo,
-        )
     }
 
     /// The Java version of the currently selected game.
@@ -78,7 +68,6 @@ final class GameAdvancedSettingsViewModel {
 
     func onAppearOrGameChanged() {
         loadCurrentSettings()
-        loadJavaVersionInfo()
     }
 
     func didSelectGarbageCollector() {
@@ -116,7 +105,6 @@ final class GameAdvancedSettingsViewModel {
                 guard self.currentGame?.id == game.id else { return }
                 self.javaPath = defaultPath
                 self.autoSave()
-                self.loadJavaVersionInfo()
             }
         }
     }
@@ -146,7 +134,6 @@ final class GameAdvancedSettingsViewModel {
             if await DIContainer.shared.system.javaManager.canJavaRun(at: url.javaPath) {
                 javaPath = url.javaPath
                 autoSave()
-                loadJavaVersionInfo()
                 AppLog.game.info("Java path set to: \(url.javaPath)")
             } else {
                 DIContainer.shared.core.errorHandler.handle(GlobalError.validation(

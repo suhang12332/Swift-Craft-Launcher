@@ -7,56 +7,13 @@
 
 import Foundation
 
-/// View model for the Java runtime settings view, managing installed runtime detection and Java version info.
+/// View model for the Java runtime settings view, managing installed runtime detection.
 @MainActor
 @Observable
 final class GameSettingsJavaRuntimeViewModel {
     /// The installed runtime component names, or `nil` while scanning is in progress.
     private(set) var installedRuntimeComponents: [String]?
     var selectedRuntimeComponent: String = ""
-
-    private(set) var javaVersionInfo: String = ""
-    private(set) var javaExecutablePath: String = ""
-
-    private var loadTask: Task<Void, Never>?
-    private var loadGeneration: Int = 0
-
-    init() { }
-
-    /// A description of the Java runtime details for display in an info popover.
-    var javaDetailsDescription: String {
-        JavaDetailsFormatting.description(
-            javaExecutablePath: javaExecutablePath,
-            versionOutput: javaVersionInfo,
-        )
-    }
-
-    func loadDetails(forRuntimeComponent component: String) {
-        loadTask?.cancel()
-        guard !component.isEmpty else {
-            javaVersionInfo = ""
-            javaExecutablePath = ""
-            return
-        }
-
-        loadGeneration += 1
-        let generation = loadGeneration
-
-        let path = DIContainer.shared.system.javaManager.getJavaExecutablePath(version: component)
-        javaExecutablePath = path
-
-        guard FileManager.default.isExecutableFile(atPath: path) else {
-            javaVersionInfo = ""
-            return
-        }
-
-        loadTask = Task { [weak self] in
-            guard let self else { return }
-            let info = await DIContainer.shared.system.javaManager.getJavaVersionInfo(at: path) ?? ""
-            guard generation == loadGeneration else { return }
-            javaVersionInfo = info
-        }
-    }
 
     func refreshInstalledRuntimes(showScanningIndicator: Bool) {
         if showScanningIndicator {

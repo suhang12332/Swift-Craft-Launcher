@@ -64,19 +64,6 @@ class JavaManager {
         return true
     }
 
-    /// Returns the output of `java --version` for the specified executable.
-    /// - Parameter javaPath: The path to the Java executable.
-    /// - Returns: The combined stdout and stderr output, or `nil` if execution fails.
-    func getJavaVersionInfo(at javaPath: String) async -> String? {
-        guard let result = await runJavaCommand(at: javaPath, arguments: ["--version"]),
-              !result.output.isEmpty else {
-            return nil
-        }
-
-        return String(data: result.output, encoding: .utf8)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
     private func runJavaCommand(at javaPath: String, arguments: [String]) async -> (exitCode: Int32, output: Data)? {
         await Task.detached(priority: .userInitiated) {
             let process = Process()

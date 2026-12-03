@@ -23,11 +23,6 @@ struct GameAdvancedSettingsJavaPathSection: View {
                 onReset: {
                     viewModel.resetJavaPathSafely()
                 },
-                content: {
-                    InfoIconWithPopover(
-                        text: viewModel.javaDetailsDescription,
-                    )
-                },
             )
             .fixedSize()
             .fileImporter(

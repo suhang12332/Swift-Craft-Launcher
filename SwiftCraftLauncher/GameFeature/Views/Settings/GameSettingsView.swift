@@ -48,13 +48,5 @@ public struct GameSettingsView: View {
                 viewModel.refreshInstalledRuntimes(showScanningIndicator: false)
             }
         }
-        .onChange(of: viewModel.selectedRuntimeComponent) { _, newValue in
-            viewModel.loadDetails(forRuntimeComponent: newValue)
-        }
-        .onChange(of: container.system.javaDownloadManager.downloadState.isDownloading) { _, isDownloading in
-            if !isDownloading, !viewModel.selectedRuntimeComponent.isEmpty {
-                viewModel.loadDetails(forRuntimeComponent: viewModel.selectedRuntimeComponent)
-            }
-        }
     }
 }
