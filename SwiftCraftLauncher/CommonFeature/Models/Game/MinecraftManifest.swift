@@ -347,10 +347,6 @@ struct JavaVersion: Codable {
 
 /// A downloaded asset index containing object mappings.
 struct DownloadedAssetIndex {
-    let id: String
-    let url: URL
-    let sha1: String
-    let totalSize: Int
     let objects: [String: AssetIndexData.AssetObject]
 }
 

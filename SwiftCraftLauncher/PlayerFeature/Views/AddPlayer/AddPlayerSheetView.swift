@@ -70,9 +70,9 @@ struct AddPlayerSheetView: View {
             body: {
                 switch viewModel.selectedAuthType {
                 case .premium:
-                    MinecraftAuthView(onLoginSuccess: onLogin)
+                    MinecraftAuthView()
                 case .yggdrasil:
-                    YggdrasilAuthView(onLoginSuccess: onYggdrasilLogin)
+                    YggdrasilAuthView()
                 case .offline:
                     OfflineAuthView(playerName: $playerName, isPlayerNameValid: $isPlayerNameValid)
                 }

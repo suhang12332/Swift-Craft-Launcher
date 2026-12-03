@@ -16,7 +16,6 @@ struct GameAdvancedSettingsJavaPathSection: View {
     var body: some View {
         LabeledContent("settings.game.java.path".localized()) {
             DirectorySettingRow(
-                title: "settings.game.java.path".localized(),
                 path: viewModel.effectiveJavaPath,
                 description: "settings.game.java.path.description".localized(),
                 onChoose: { showJavaPathPicker = true },

@@ -12,15 +12,11 @@ struct YggdrasilAuthView: View {
     @Environment(DIContainer.self)
     private var container
     @State private var viewModel = YggdrasilAuthViewModel()
-    var onLoginSuccess: ((YggdrasilProfile) -> Void)?
 
     private let servers = YggdrasilServerPresets.servers
 
-    init(
-        onLoginSuccess: ((YggdrasilProfile) -> Void)? = nil,
-    ) {
+    init() {
         CommonYggdrasilProfileParsersConfigurator.bootstrap()
-        self.onLoginSuccess = onLoginSuccess
     }
 
     var body: some View {

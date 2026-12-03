@@ -37,7 +37,7 @@ enum FabricLikeLoaderService {
 
         let profile = try await fetchSpecificLoaderVersion(config: config, for: gameVersion, loaderVersion: loaderVersion)
         let librariesDirectory = AppPaths.librariesDirectory
-        let fileManager = CommonFileManager(librariesDir: librariesDirectory)
+        let fileManager = CommonFileManager()
         fileManager.onProgressUpdate = onProgressUpdate
 
         try await fileManager.downloadFabricJarsThrowing(libraries: profile.libraries)

@@ -188,7 +188,6 @@ struct GameInfoDetailView: View {
             GameHeaderListRow(
                 game: currentGame,
                 storageInfo: container.core.profileStorageManager.storageInfo,
-                query: query,
             ) {
                 showIconFilePicker = true
             },

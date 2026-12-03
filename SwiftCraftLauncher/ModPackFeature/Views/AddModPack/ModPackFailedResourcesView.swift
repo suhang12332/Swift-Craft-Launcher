@@ -17,7 +17,6 @@ struct ModPackFailedResourcesWindowPayload {
 
 /// A view that walks through failed modpack resources one at a time, showing the install UI for each.
 struct ModPackFailedResourcesView: View {
-    let failedResources: [FailedModPackResource]
     @Binding var isPresented: Bool
     let onResourceHandled: (FailedModPackResource) -> Void
     let onAllHandled: () -> Void
@@ -32,7 +31,6 @@ struct ModPackFailedResourcesView: View {
         onAllHandled: @escaping () -> Void,
         onAbort: @escaping () -> Void,
     ) {
-        self.failedResources = failedResources
         _isPresented = isPresented
         self.onResourceHandled = onResourceHandled
         self.onAllHandled = onAllHandled

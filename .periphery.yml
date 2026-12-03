@@ -2,3 +2,5 @@ project: SwiftCraftLauncher.xcodeproj
 schemes:
   - SwiftCraftLauncher
 retain_public: true
+retain_codable_properties: true
+retain_equatable_properties: true

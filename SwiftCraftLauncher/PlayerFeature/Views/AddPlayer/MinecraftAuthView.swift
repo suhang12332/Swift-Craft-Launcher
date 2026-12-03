@@ -11,9 +11,6 @@ import SwiftUI
 struct MinecraftAuthView: View {
     @Environment(DIContainer.self)
     private var container
-    var onLoginSuccess: ((MinecraftProfileResponse) -> Void)?
-
-    init(onLoginSuccess: ((MinecraftProfileResponse) -> Void)? = nil) { self.onLoginSuccess = onLoginSuccess }
 
     var body: some View {
         VStack(spacing: 20) {

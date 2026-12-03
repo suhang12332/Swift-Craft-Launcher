@@ -11,6 +11,7 @@ import Foundation
 enum MemoryPressureChoice: AlertChoice {
     /// Proceed with the launch despite elevated memory pressure.
     case continueAnyway
+    // periphery:ignore - required by AlertChoice protocol
     /// Cancel the launch.
     case cancel
 }

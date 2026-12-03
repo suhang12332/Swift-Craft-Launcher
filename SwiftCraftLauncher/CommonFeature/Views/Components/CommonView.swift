@@ -48,7 +48,6 @@ struct CommonDescriptionText: View {
 
 /// A row for configuring a directory path with choose and reset actions.
 struct DirectorySettingRow<Accessory: View>: View {
-    let title: String
     let path: String
     let description: String
     let onChoose: () -> Void
@@ -56,14 +55,12 @@ struct DirectorySettingRow<Accessory: View>: View {
     let accessory: Accessory
 
     init(
-        title: String,
         path: String,
         description: String,
         onChoose: @escaping () -> Void,
         onReset: @escaping () -> Void,
         @ViewBuilder content: () -> Accessory,
     ) {
-        self.title = title
         self.path = path
         self.description = description
         self.onChoose = onChoose
@@ -95,14 +92,12 @@ struct DirectorySettingRow<Accessory: View>: View {
 
 extension DirectorySettingRow where Accessory == EmptyView {
     init(
-        title: String,
         path: String,
         description: String,
         onChoose: @escaping () -> Void,
         onReset: @escaping () -> Void,
     ) {
         self.init(
-            title: title,
             path: path,
             description: description,
             onChoose: onChoose,

@@ -14,7 +14,7 @@ enum MinecraftLaunchCommandBuilder {
         gameInfo: GameVersionInfo,
         launcherVersion: String,
     ) throws -> [String] {
-        let paths = try validateAndGetPaths(gameInfo: gameInfo, manifest: manifest)
+        let paths = try validateAndGetPaths(manifest: manifest)
 
         let classpath = buildClasspath(
             manifest.libraries,
@@ -101,12 +101,10 @@ enum MinecraftLaunchCommandBuilder {
         let nativesDir: String
         let librariesDir: URL
         let assetsDir: String
-        let gameDir: String
         let clientJarPath: String
     }
 
     private static func validateAndGetPaths(
-        gameInfo: GameVersionInfo,
         manifest: MinecraftVersionManifest,
     ) throws -> GamePaths {
         let clientJarPath = AppPaths.versionsDirectory.appendingPathComponent(manifest.id).appendingPathComponent("\(manifest.id).jar").path
@@ -123,7 +121,6 @@ enum MinecraftLaunchCommandBuilder {
             nativesDir: AppPaths.nativesDirectory.appendingPathComponent(manifest.id).path,
             librariesDir: AppPaths.librariesDirectory,
             assetsDir: AppPaths.assetsDirectory.path,
-            gameDir: AppPaths.profileDirectory(gameName: gameInfo.gameName).path,
             clientJarPath: clientJarPath,
         )
     }

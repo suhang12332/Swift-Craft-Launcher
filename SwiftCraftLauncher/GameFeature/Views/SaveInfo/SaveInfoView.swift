@@ -53,7 +53,6 @@ struct SaveInfoView: View {
                 ScreenshotSectionView(
                     screenshots: manager.screenshots,
                     isLoading: manager.isLoadingScreenshots,
-                    gameName: gameName,
                 )
             }
 

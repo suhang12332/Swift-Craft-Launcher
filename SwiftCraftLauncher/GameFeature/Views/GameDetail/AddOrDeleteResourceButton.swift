@@ -11,14 +11,10 @@ import SwiftUI
 
 struct AddOrDeleteResourceButton: View {
     var project: ModrinthProject
-    let selectedVersions: [String]
-    let selectedLoaders: [String]
     let gameInfo: GameVersionInfo?
     let query: String
     let type: Bool
     let scannedDetailIds: Set<String>
-    /// Records a newly installed hash when the parent owns a scanned-ID set.
-    let onScannedHashAdded: ((String) -> Void)?
     @Environment(GameRepository.self)
     private var gameRepository
     @Environment(PlayerListViewModel.self)
@@ -26,10 +22,6 @@ struct AddOrDeleteResourceButton: View {
     @Binding var isResourceDisabled: Bool
     @Binding var selectedItem: SidebarItem
     var onResourceChanged: (() -> Void)?
-    /// Closure invoked after the enable/disable state toggle.
-    var onToggleDisableState: ((Bool) -> Void)?
-    /// Closure invoked after a successful resource update with (projectId, oldFileName, newFileName, newHash).
-    var onResourceUpdated: ((String, String, String, String?) -> Void)?
 
     @State private var viewModel: AddOrDeleteResourceButtonViewModel
     @State private var serverToEdit: ServerAddress?
@@ -50,18 +42,13 @@ struct AddOrDeleteResourceButton: View {
         onToggleDisableState: ((Bool) -> Void)? = nil,
     ) {
         self.project = project
-        self.selectedVersions = selectedVersions
-        self.selectedLoaders = selectedLoaders
         self.gameInfo = gameInfo
         self.query = query
         self.type = type
         _selectedItem = selectedItem
         self.onResourceChanged = onResourceChanged
         self.scannedDetailIds = scannedDetailIds
-        self.onScannedHashAdded = onScannedHashAdded
         _isResourceDisabled = isResourceDisabled
-        self.onResourceUpdated = onResourceUpdated
-        self.onToggleDisableState = onToggleDisableState
 
         _viewModel = State(
             wrappedValue: AddOrDeleteResourceButtonViewModel(
@@ -145,7 +132,6 @@ struct AddOrDeleteResourceButton: View {
                 project: project,
                 gameInfo: gameInfo,
                 query: query,
-                gameRepository: gameRepository,
             ),
         )
     }

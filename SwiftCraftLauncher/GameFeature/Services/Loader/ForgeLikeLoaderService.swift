@@ -37,7 +37,7 @@ enum ForgeLikeLoaderService {
 
         let profile = try await fetchSpecificProfile(config: config, for: gameVersion, loaderVersion: loaderVersion)
         let librariesDirectory = AppPaths.librariesDirectory
-        let fileManager = CommonFileManager(librariesDir: librariesDirectory)
+        let fileManager = CommonFileManager()
 
         let totalDownloads = profile.libraries.count {
             $0.downloadable
