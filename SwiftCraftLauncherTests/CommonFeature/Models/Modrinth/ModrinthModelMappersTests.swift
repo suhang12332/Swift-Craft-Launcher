@@ -34,7 +34,7 @@ final class ModrinthModelMappersTests: XCTestCase {
         XCTAssertEqual(project.author, "Team1")
         XCTAssertEqual(project.license, "")
         XCTAssertEqual(project.clientSide, "")
-        XCTAssertEqual(project.serverSide, "")
+        XCTAssertEqual(project.serverSide, "required")
     }
 
     func testModrinthProject_fromDetail_nilLicense() throws {
