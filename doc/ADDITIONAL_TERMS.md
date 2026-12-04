@@ -1,79 +1,61 @@
-# 附加条款 - 来源说明与名称使用要求
+# Additional Terms - Source Attribution and Name Usage Requirements
 
-*[English](ADDITIONAL_TERMS_en.md) | [繁體中文](ADDITIONAL_TERMS_zh-TW.md)*
+*[简体中文](ADDITIONAL_TERMS_zh-CN.md) | [繁體中文](ADDITIONAL_TERMS_zh-TW.md)*
 
-根据 GNU Affero General Public License v3.0 第 7 条（Additional Terms），本文件包含适用于本项目的附加条款。
+Pursuant to Section 7 (Additional Terms) of the GNU Affero General Public License v3.0, this file contains additional terms applicable to this project.
 
-## 来源说明要求
+## Source Attribution Requirements
 
-### 1. 禁止歪曲来源
+### 1. Prohibition of Misrepresentation of Origin
 
-在使用、修改或分发本软件及其衍生作品时，**禁止歪曲或隐瞒本软件的原始来源**。任何基于本软件的作品必须明确说明其来源。
+When using, modifying, or distributing this software and its derivative works, **misrepresentation or concealment of the original source of this software is prohibited**. Any work based on this software must clearly state its source.
 
-### 2. 修改版本的标记要求
+### 2. Marking Requirements for Modified Versions
 
-如果您创建了本软件的修改版本，必须：
+If you create a modified version of this software, you must:
 
-- **明确标识**：以合理且显著的方式标记该版本为修改版本，区别于原始版本
-- **说明来源**：在软件界面、文档或相关文件中明确说明：
-  - 本软件基于 Swift Craft Launcher
-  - 原始项目的来源（GitHub 仓库地址：https://github.com/suhang12332/Swift-Craft-Launcher）
-  - 您所做的修改内容（如适用）
+- **Clear Identification**: Mark the version as modified in a reasonable and prominent manner, distinguishing it from the original version
+- **Source Attribution**: Clearly state in the software interface, documentation, or related files:
+  - This software is based on Swift Craft Launcher
+  - The source of the original project (GitHub repository: https://github.com/suhang12332/Swift-Craft-Launcher)
+  - The modifications you have made (if applicable)
 
-### 3. 分发要求
+### 3. Distribution Requirements
 
-在分发本软件或其修改版本时，必须：
+When distributing this software or its modified versions, you must:
 
-- 保留原始的版权声明
-- 保留本附加条款文件
-- 在用户可见的位置（如关于页面、设置页面或启动界面）提供指向原始项目的链接
+- Retain the original copyright notice
+- Retain this additional terms file
+- Provide a link to the original project in a user-visible location (such as the About page, Settings page, or startup interface)
 
-### 4. 合理使用
+### 4. Fair Use
 
-以下情况被视为合理使用，无需额外标记：
+The following situations are considered fair use and do not require additional marking:
 
-- 个人使用和测试
-- 在原始项目仓库中提交的贡献
-- 符合 AGPL-3.0 协议的其他合理使用场景
+- Personal use and testing
+- Contributions submitted to the original project repository
+- Other fair use scenarios that comply with the AGPL-3.0 license
 
-## 软件名称使用要求
+## Software Name Usage Requirements
 
-### 1. 禁止使用相同名称
+### 1. Naming Requirements for Modified Versions
 
-**禁止使用与本软件相同或容易混淆的名称**。基于本软件创建的修改版本或衍生作品不得使用以下名称：
+If you create a modified version of this software, you must:
 
-- "Swift Craft Launcher"
-- "SwiftCraftLauncher"
-- "Swift Craft"
-- 任何可能导致用户混淆的相似名称或变体
+- **Use a Different Name**: Choose a clearly different name for your modified version
+- **Clear Distinction**: Clearly indicate in the software name that this is a modified or forked version
+- **Avoid Confusion**: Ensure users can clearly distinguish your version from the original version
 
-### 2. 修改版本的命名要求
+### 2. Trademark Rights Statement
 
-如果您创建了本软件的修改版本，必须：
+This clause, pursuant to Section 7(e) of AGPL-3.0, declines to grant trademark rights for the use of this software's name. This clause does not restrict your use of this software's code, but restricts your use of the same or similar names that may cause confusion.
 
-- **使用不同的名称**：为您的修改版本选择一个明显不同的名称
-- **明确区分**：在软件名称中明确表明这是修改版本或分支版本
-- **避免混淆**：确保用户能够清楚区分您的版本与原始版本
+## Legal Effect
 
-### 3. 允许的命名方式示例
+These additional terms are supplementary to the GNU Affero General Public License v3.0 and do not replace or modify the core terms of AGPL-3.0. If these additional terms conflict with the core terms of AGPL-3.0, AGPL-3.0 shall prevail.
 
-以下命名方式是被允许的：
-
-- "YourName's Swift Craft Launcher Fork"
-- "Modified Swift Craft Launcher"
-- "Swift Craft Launcher - Custom Edition"
-- 任何明确表明与原始项目不同的名称
-
-### 4. 商标权声明
-
-本条款根据 AGPL-3.0 第 7 条(e)款，拒绝授予使用本软件名称的商标权。本条款不限制您使用本软件的代码，但限制您使用可能导致混淆的相同或相似名称。
-
-## 法律效力
-
-本附加条款是 GNU Affero General Public License v3.0 的补充，不替代或修改 AGPL-3.0 的核心条款。如果本附加条款与 AGPL-3.0 的核心条款发生冲突，以 AGPL-3.0 为准。
-
-本附加条款根据 AGPL-3.0 第 7 条的以下条款制定：
-- 第 7 条(b)款：要求保留指定的合理法律声明或作者归属
-- 第 7 条(c)款：禁止歪曲材料来源
-- 第 7 条(e)款：拒绝授予商标权
+These additional terms are established pursuant to the following provisions of Section 7 of AGPL-3.0:
+- Section 7(b): Requiring preservation of specified reasonable legal notices or author attributions
+- Section 7(c): Prohibiting misrepresentation of the origin of the material
+- Section 7(e): Declining to grant rights under trademark law
 

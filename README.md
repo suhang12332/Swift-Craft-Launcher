@@ -62,10 +62,10 @@ See the [Version History](https://github.com/suhang12332/Swift-Craft-Launcher/re
 
 This project is licensed under the GNU Affero General Public License v3.0. See [LICENSE](LICENSE) for details.
 
-**Additional Terms**: This project includes additional terms requiring source attribution and prohibiting the use of the same software name. See:
-- [简体中文](doc/ADDITIONAL_TERMS.md)
+**Additional Terms**: This project includes additional terms requiring source attribution and governing the naming of modified versions. See:
+- [简体中文](doc/ADDITIONAL_TERMS_zh-CN.md)
 - [繁體中文](doc/ADDITIONAL_TERMS_zh-TW.md)
-- [English](doc/ADDITIONAL_TERMS_en.md)
+- [English](doc/ADDITIONAL_TERMS.md)
 
 ## Acknowledgments
 
