@@ -8,6 +8,7 @@
 @testable import SwiftCraftLauncher
 import XCTest
 
+@MainActor
 final class GameNameGeneratorExtendedTests: XCTestCase {
     func testGenerateModPackName_withTitle_noTimestamp() {
         let result = GameNameGenerator.generateModPackName(
@@ -37,6 +38,25 @@ final class GameNameGeneratorExtendedTests: XCTestCase {
         XCTAssertTrue(result.count > "Test-1.20.1-".count)
     }
 
+    func testGenerateModPackName_sanitizesColonInTitle() {
+        let result = GameNameGenerator.generateModPackName(
+            projectTitle: "Backrooms: Found Footage",
+            gameVersion: "1.20.1",
+            includeTimestamp: false,
+        )
+        XCTAssertEqual(result, "Backrooms Found Footage-1.20.1")
+        XCTAssertTrue(GameNameValidator.isValidName(result))
+    }
+
+    func testGenerateModPackName_sanitizesUnsafeTitle() {
+        let result = GameNameGenerator.generateModPackName(
+            projectTitle: " ../Backrooms\\Found:Footage. ",
+            gameVersion: "1.20.1",
+            includeTimestamp: false,
+        )
+        XCTAssertTrue(GameNameValidator.isValidName(result))
+    }
+
     func testGenerateImportName_noTimestamp() {
         let result = GameNameGenerator.generateImportName(
             modPackName: "AllTheMods",
@@ -53,6 +73,16 @@ final class GameNameGeneratorExtendedTests: XCTestCase {
             includeTimestamp: true,
         )
         XCTAssertTrue(result.hasPrefix("Test-1.0-"))
+    }
+
+    func testGenerateImportName_sanitizesColonInName() {
+        let result = GameNameGenerator.generateImportName(
+            modPackName: "Backrooms: Found Footage",
+            modPackVersion: "1.1.8.2",
+            includeTimestamp: false,
+        )
+        XCTAssertEqual(result, "Backrooms Found Footage-1.1.8.2")
+        XCTAssertTrue(GameNameValidator.isValidName(result))
     }
 
     func testGenerateGameName_vanilla_noTimestamp() {

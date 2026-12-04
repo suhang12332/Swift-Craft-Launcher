@@ -89,30 +89,6 @@ final class GameLoaderUpdateViewModelTests: XCTestCase {
         XCTAssertFalse(vm.isFormValid)
     }
 
-    func testCurrentLoaderDescription_vanilla() {
-        let vm = GameLoaderUpdateViewModel(
-            existingGame: makeGame(modLoader: GameLoader.vanilla.displayName, modVersion: ""),
-        )
-        XCTAssertEqual(vm.currentLoaderDescription, "Vanilla")
-    }
-
-    func testCurrentLoaderDescription_fabricWithVersion() {
-        let vm = GameLoaderUpdateViewModel(existingGame: makeGame(modLoader: "fabric", modVersion: "0.16.0"))
-        XCTAssertEqual(vm.currentLoaderDescription, "Fabric 0.16.0")
-    }
-
-    func testCurrentLoaderDescription_forgeNoVersion() {
-        let vm = GameLoaderUpdateViewModel(existingGame: makeGame(modLoader: "forge", modVersion: ""))
-        XCTAssertEqual(vm.currentLoaderDescription, "Forge")
-    }
-
-    func testCurrentLoaderDescription_neoforgeWithVersion() {
-        let vm = GameLoaderUpdateViewModel(
-            existingGame: makeGame(modLoader: "neoforge", modVersion: "21.0.1"),
-        )
-        XCTAssertEqual(vm.currentLoaderDescription, "NeoForge 21.0.1")
-    }
-
     func testIsUpdating_reflectsProgress() {
         let vm = GameLoaderUpdateViewModel(existingGame: makeGame(modLoader: "fabric", modVersion: "0.16.0"))
         XCTAssertFalse(vm.isUpdating)

@@ -78,24 +78,9 @@ enum AppConstants {
 
     /// The MUA OAuth client secret, decrypted at launch.
     static let muaClientSecret: String? = {
-        let encrypted = "$(MUA_CLIENT_SECRET)"
-        return Obfuscator.decryptAPIKey(encrypted)
-    }()
-
-    /// The Ely.by OAuth client secret, decrypted at launch.
-    static let elyClientSecret: String? = {
         let encrypted = "$(ELYBY_CLIENT_SECRET)"
         return Obfuscator.decryptAPIKey(encrypted)
     }()
-
-    static let cacheResourceTypes = [
-        DirectoryNames.libraries,
-        DirectoryNames.natives,
-        DirectoryNames.assets,
-        DirectoryNames.versions,
-    ]
-
-    static let logTag = Bundle.main.identifier + ".logger"
 
     /// Minecraft directory name constants.
     enum DirectoryNames {
@@ -117,7 +102,6 @@ enum AppConstants {
         static let profiles = "profiles"
         static let runtime = "runtime"
         static let meta = "meta"
-        static let cache = "cache"
         static let data = "data"
         static let auth = "auth"
         static let config = "config"
@@ -159,10 +143,7 @@ enum AppConstants {
     /// File extension constants without leading dots.
     enum FileExtensions {
         static let jar = "jar"
-        static let png = "png"
         static let zip = "zip"
-        static let json = "json"
-        static let log = "log"
         static let mrpack = "mrpack"
     }
 
@@ -278,9 +259,5 @@ extension Bundle {
 
     var identifier: String {
         infoDictionary?["CFBundleIdentifier"] as? String ?? "com.su.code.SwiftCraftLauncher"
-    }
-
-    var appCategory: String {
-        infoDictionary?["LSApplicationCategoryType"] as? String ?? "public.app-category.games"
     }
 }

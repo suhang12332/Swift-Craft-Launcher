@@ -27,12 +27,4 @@ final class CurseForgeServiceTests: XCTestCase {
             XCTAssertEqual(globalError?.i18nKey, "error.validation.invalid_project_id")
         }
     }
-
-    func testFilterPrimaryFiles_nil_returnsNil() {
-        XCTAssertNil(CurseForgeService.filterPrimaryFiles(from: nil))
-    }
-
-    func testFilterPrimaryFiles_empty_returnsNil() {
-        XCTAssertNil(CurseForgeService.filterPrimaryFiles(from: []))
-    }
 }

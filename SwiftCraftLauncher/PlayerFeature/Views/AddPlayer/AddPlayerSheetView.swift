@@ -21,10 +21,6 @@ struct AddPlayerSheetView: View {
     var onLogin: (MinecraftProfileResponse) -> Void
     var onYggdrasilLogin: ((YggdrasilProfile) -> Void)?
 
-    enum PlayerProfile {
-        case minecraft(MinecraftProfileResponse)
-    }
-
     @State private var isPremium: Bool = false
     @State private var authenticatedProfile: MinecraftProfileResponse?
     @State private var viewModel = AddPlayerSheetViewModel()
@@ -74,9 +70,9 @@ struct AddPlayerSheetView: View {
             body: {
                 switch viewModel.selectedAuthType {
                 case .premium:
-                    MinecraftAuthView(onLoginSuccess: onLogin)
+                    MinecraftAuthView()
                 case .yggdrasil:
-                    YggdrasilAuthView(onLoginSuccess: onYggdrasilLogin)
+                    YggdrasilAuthView()
                 case .offline:
                     OfflineAuthView(playerName: $playerName, isPlayerNameValid: $isPlayerNameValid)
                 }
@@ -86,7 +82,6 @@ struct AddPlayerSheetView: View {
                     Button(
                         "common.cancel".localized(),
                     ) {
-                        container.system.minecraftAuthService.isLoading = false
                         container.system.yggdrasilAuthService.logout()
                         onCancel()
                     }
@@ -161,7 +156,6 @@ struct AddPlayerSheetView: View {
                         Button(
                             "addplayer.create".localized(),
                         ) {
-                            container.system.minecraftAuthService.isLoading = false
                             _ = playerListViewModel.addPlayer(name: playerName)
                             dismiss()
                         }
@@ -198,7 +192,6 @@ struct AddPlayerSheetView: View {
         isPlayerNameValid = false
         authenticatedProfile = nil
         isPremium = false
-        container.system.minecraftAuthService.isLoading = false
         container.system.yggdrasilAuthService.logout()
         viewModel.reset()
     }

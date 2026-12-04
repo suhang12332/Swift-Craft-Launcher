@@ -95,7 +95,6 @@ struct GeneralSettingsWorkingDirectoryRow: View {
                     .fixedSize()
                 }
                 DirectorySettingRow(
-                    title: "settings.launcher_working_directory".localized(),
                     path: generalSettings.launcherWorkingDirectory.isEmpty ? AppPaths.launcherSupportDirectory.path : generalSettings.launcherWorkingDirectory,
                     description: "settings.working_directory.description".localized(),
                     onChoose: { viewModel.showDirectoryPicker = true },

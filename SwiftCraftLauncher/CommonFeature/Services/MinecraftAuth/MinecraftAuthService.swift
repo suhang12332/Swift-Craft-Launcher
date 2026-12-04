@@ -14,7 +14,6 @@ import SwiftUI
 @Observable
 final class MinecraftAuthService {
     var authState: AuthenticationState = .idle
-    var isLoading: Bool = false
     var authenticationIssue: MinecraftAuthenticationIssue?
 
     let clientId = AppConstants.minecraftClientId
@@ -28,12 +27,10 @@ final class MinecraftAuthService {
     func startAuthentication() async {
         authorizationFlow.cancel()
 
-        isLoading = true
         authenticationIssue = nil
         authState = .waitingForBrowser
 
         guard let authURL = buildAuthorizationURL() else {
-            isLoading = false
             authState = .error("minecraft.auth.error.authentication_failed".localized())
             return
         }
@@ -50,12 +47,10 @@ final class MinecraftAuthService {
             case .cancelled:
                 AppLog.common.info("User cancelled Microsoft authentication")
                 authState = .idle
-                isLoading = false
 
             case .denied:
                 AppLog.common.info("User denied Microsoft authorization")
                 authState = .idle
-                isLoading = false
             }
         } catch let error as OAuth2AuthorizationError {
             handleAuthorizationError(error)
@@ -109,12 +104,10 @@ final class MinecraftAuthService {
             )
 
             AppLog.common.info("Minecraft authentication succeeded, user: \(profile.name)")
-            isLoading = false
             authState = .authenticated(profile: profile)
         } catch {
             let globalError = GlobalError.from(error)
             AppLog.common.error("Minecraft authentication failed: \(globalError.localizedDescription)")
-            isLoading = false
             authState = .error(globalError.localizedDescription)
         }
     }
@@ -124,7 +117,6 @@ final class MinecraftAuthService {
         authState = .idle
         authenticationIssue = nil
         authorizationFlow.cancel()
-        isLoading = false
     }
 
     @MainActor
@@ -148,6 +140,5 @@ final class MinecraftAuthService {
             AppLog.common.error("Microsoft authentication failed: \(description)")
             authState = .error("minecraft.auth.error.authentication_failed".localized())
         }
-        isLoading = false
     }
 }

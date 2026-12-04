@@ -51,7 +51,6 @@ extension GameCreationViewModel {
     func handleModLoaderChange(_ newLoader: String) {
         pendingIconURL = nil
         pendingIconData = nil
-        iconImage = nil
 
         Task {
             isLoadingLoaderVersions = true

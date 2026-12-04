@@ -20,8 +20,6 @@ enum SettingsTab: Int {
 public struct SettingsView: View {
     @Environment(DIContainer.self)
     private var container
-    @Environment(GameRepository.self)
-    private var gameRepository
     @State private var selectedTab: SettingsTab = .general
 
     public var body: some View {

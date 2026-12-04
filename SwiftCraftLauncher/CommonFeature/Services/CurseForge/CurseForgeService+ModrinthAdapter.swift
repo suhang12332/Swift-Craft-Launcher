@@ -141,9 +141,4 @@ extension CurseForgeService {
 
         return filteredFiles.compactMap { CFToModrinthAdapter.convertFile($0, projectId: normalizedId) }
     }
-
-    /// Returns the first file from the list as the primary file.
-    static func filterPrimaryFiles(from files: [CurseForgeModFileDetail]?) -> CurseForgeModFileDetail? {
-        files?.first
-    }
 }

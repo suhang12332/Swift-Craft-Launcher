@@ -19,7 +19,6 @@ struct GameHeaderListRow: View {
 
     let game: GameVersionInfo
     let storageInfo: ProfileStorageInfo
-    let query: String
     var onIconTap: (() -> Void)?
 
     @State private var refreshTrigger: UUID = .init()
@@ -29,12 +28,10 @@ struct GameHeaderListRow: View {
     init(
         game: GameVersionInfo,
         storageInfo: ProfileStorageInfo,
-        query: String,
         onIconTap: (() -> Void)? = nil,
     ) {
         self.game = game
         self.storageInfo = storageInfo
-        self.query = query
         self.onIconTap = onIconTap
     }
 

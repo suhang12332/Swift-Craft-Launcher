@@ -23,23 +23,8 @@ enum CategoryHeader {
     static let features = "features"
     static let resolutions = "resolutions"
     static let performanceImpact = "performance impact"
-    static let environment = "environment"
     static let minecraftServerMeta = "minecraft_server_meta"
     static let minecraftServerGameplay = "minecraft_server_gameplay"
     static let minecraftServerFeatures = "minecraft_server_features"
     static let minecraftServerCommunity = "minecraft_server_community"
-}
-
-/// Localization key constants for filter section titles.
-enum FilterTitle {
-    static let category = "filter.category"
-    static let environment = "filter.environment"
-    static let behavior = "filter.behavior"
-    static let resolutions = "filter.resolutions"
-    static let performance = "filter.performance"
-    static let version = "filter.version"
-    static let serverMeta = "filter.server.meta"
-    static let serverGameplay = "filter.server.gameplay"
-    static let serverFeatures = "filter.server.features"
-    static let serverCommunity = "filter.server.community"
 }

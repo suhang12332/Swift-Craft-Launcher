@@ -94,11 +94,7 @@ struct ModrinthDetailCardView: View {
     let scannedDetailIds: Set<String> // detail IDs from the parent for fast lookup
     /// Recorded after a successful install when the parent owns a scanned-ID set.
     var onScannedHashAdded: ((String) -> Void)?
-    @State private var addButtonState: AddButtonState = .idle
-    @State private var showDeleteAlert = false
     @State private var isResourceDisabled: Bool = false
-    @Environment(GameRepository.self)
-    private var gameRepository
 
     enum AddButtonState {
         case idle

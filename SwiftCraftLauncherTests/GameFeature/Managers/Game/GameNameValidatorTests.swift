@@ -174,20 +174,4 @@ final class GameNameValidatorTests: XCTestCase {
         validator.setDefaultName("")
         XCTAssertEqual(validator.gameName, "")
     }
-
-    func testReset_clearsNameAndDuplicate() {
-        let validator = makeValidator()
-        validator.gameName = "TestGame"
-        validator.isGameNameDuplicate = true
-        validator.reset()
-        XCTAssertEqual(validator.gameName, "")
-        XCTAssertFalse(validator.isGameNameDuplicate)
-    }
-
-    func testReset_fromEmptyState_succeeds() {
-        let validator = makeValidator()
-        validator.reset()
-        XCTAssertEqual(validator.gameName, "")
-        XCTAssertFalse(validator.isGameNameDuplicate)
-    }
 }

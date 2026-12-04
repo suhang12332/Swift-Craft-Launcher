@@ -104,19 +104,4 @@ final class CommonUtilTests: XCTestCase {
         XCTAssertEqual(parsed.address, "")
         XCTAssertNil(parsed.playersText)
     }
-
-    func testImageDataFromBase64_raw() {
-        let payload = Data("hello".utf8).base64EncodedString()
-        XCTAssertEqual(CommonUtil.imageDataFromBase64(payload), Data("hello".utf8))
-    }
-
-    func testImageDataFromBase64_dataUriPrefix() {
-        let raw = Data("skin".utf8).base64EncodedString()
-        let dataURI = "data:image/png;base64,\(raw)"
-        XCTAssertEqual(CommonUtil.imageDataFromBase64(dataURI), Data("skin".utf8))
-    }
-
-    func testImageDataFromBase64_invalid_returnsNil() {
-        XCTAssertNil(CommonUtil.imageDataFromBase64("%%%not-base64%%%"))
-    }
 }

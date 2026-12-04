@@ -33,12 +33,6 @@ final class Lazy<T>: @unchecked Sendable {
     }
 
     var projectedValue: Lazy<T> { self }
-
-    func reset() {
-        lock.lock()
-        defer { lock.unlock() }
-        instance = nil
-    }
 }
 
 /// Main-actor-isolated lazy property wrapper. Value created on first access on the main actor.

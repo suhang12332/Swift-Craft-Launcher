@@ -25,9 +25,7 @@ class GameVersionDatabase: @unchecked Sendable {
     private let upsertSQL: String
     private let selectByPathSQL: String
     private let countByPathSQL: String
-    private let selectByIdSQL: String
     private let deleteByIdSQL: String
-    private let deleteByPathSQL: String
     private let deleteByPathAndNameSQL: String
 
     init(dbPath: String) {
@@ -49,9 +47,7 @@ class GameVersionDatabase: @unchecked Sendable {
         GROUP BY working_path
         ORDER BY working_path
         """
-        selectByIdSQL = "SELECT data_json FROM \(tableName) WHERE id = ? LIMIT 1"
         deleteByIdSQL = "DELETE FROM \(tableName) WHERE id = ?"
-        deleteByPathSQL = "DELETE FROM \(tableName) WHERE working_path = ?"
         deleteByPathAndNameSQL = "DELETE FROM \(tableName) WHERE working_path = ? AND game_name = ?"
     }
 
@@ -154,21 +150,6 @@ class GameVersionDatabase: @unchecked Sendable {
         return result
     }
 
-    /// Retrieves a game by its identifier.
-    ///
-    /// - Parameter id: The unique identifier of the game.
-    /// - Returns: The game version, or `nil` if no matching record exists.
-    func getGame(by id: String) throws -> GameVersionInfo? {
-        var result: GameVersionInfo?
-        try withPreparedStatement(selectByIdSQL) { statement in
-            SQLiteDatabase.bind(statement, index: 1, value: id)
-            if sqlite3_step(statement) == SQLITE_ROW {
-                result = decodeGameFromStatement(statement, columnIndex: 0)
-            }
-        }
-        return result
-    }
-
     /// Deletes a game by its identifier.
     ///
     /// - Parameter id: The unique identifier of the game to delete.
@@ -176,18 +157,6 @@ class GameVersionDatabase: @unchecked Sendable {
         try db.transaction {
             try withPreparedStatement(deleteByIdSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: id)
-                try stepStatement(statement)
-            }
-        }
-    }
-
-    /// Deletes all games for the specified working path.
-    ///
-    /// - Parameter workingPath: The working path whose games should be deleted.
-    func deleteGames(workingPath: String) throws {
-        try db.transaction {
-            try withPreparedStatement(deleteByPathSQL) { statement in
-                SQLiteDatabase.bind(statement, index: 1, value: workingPath)
                 try stepStatement(statement)
             }
         }

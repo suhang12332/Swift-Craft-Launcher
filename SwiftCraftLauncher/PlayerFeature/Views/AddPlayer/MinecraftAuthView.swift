@@ -11,9 +11,6 @@ import SwiftUI
 struct MinecraftAuthView: View {
     @Environment(DIContainer.self)
     private var container
-    var onLoginSuccess: ((MinecraftProfileResponse) -> Void)?
-
-    init(onLoginSuccess: ((MinecraftProfileResponse) -> Void)? = nil) { self.onLoginSuccess = onLoginSuccess }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -35,15 +32,6 @@ struct MinecraftAuthView: View {
             }
         }
         .padding()
-        .onDisappear {
-            clearAllData()
-        }
-    }
-
-    private func clearAllData() {
-        if case .idle = container.system.minecraftAuthService.authState {
-            container.system.minecraftAuthService.isLoading = false
-        }
     }
 
     private var notAuthenticatedView: some View {

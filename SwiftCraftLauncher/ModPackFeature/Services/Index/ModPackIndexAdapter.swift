@@ -8,9 +8,6 @@
 import Foundation
 
 protocol ModPackIndexAdapter: Sendable {
-    /// The unique identifier for this adapter.
-    var id: String { get }
-
     /// Determines whether the extracted directory can be parsed by this adapter.
     func canParse(extractedPath: URL) async -> Bool
 

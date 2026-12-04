@@ -31,16 +31,6 @@ enum ModrinthConstants {
             static let projectId = "project_id"
             static let versions = "versions"
             static let categories = "categories"
-            static let clientSide = "client_side"
-            static let serverSide = "server_side"
-            static let resolutions = "resolutions"
-            static let performanceImpact = "performance_impact"
-        }
-
-        enum FacetValue {
-            static let required = "required"
-            static let optional = "optional"
-            static let unsupported = "unsupported"
         }
     }
 }

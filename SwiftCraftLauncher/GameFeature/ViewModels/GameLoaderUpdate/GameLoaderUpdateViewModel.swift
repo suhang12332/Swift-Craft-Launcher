@@ -121,15 +121,6 @@ final class GameLoaderUpdateViewModel: BaseGameFormViewModel {
         gameInstaller.progress.isDownloading
     }
 
-    /// A human-readable description of the loader currently installed on the game.
-    var currentLoaderDescription: String {
-        let loader = GameLoader(rawValue: existingGame.modLoader) ?? .vanilla
-        if existingGame.modVersion.isEmpty {
-            return loader.labelName
-        }
-        return "\(loader.labelName) \(existingGame.modVersion)"
-    }
-
     /// Updates the list of available loader types to only those supported by the game's Minecraft version.
     func refreshAvailableLoaderTypes() async {
         isLoadingLoaderTypes = true

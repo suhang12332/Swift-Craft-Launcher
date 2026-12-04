@@ -48,7 +48,6 @@ struct CommonDescriptionText: View {
 
 /// A row for configuring a directory path with choose and reset actions.
 struct DirectorySettingRow<Accessory: View>: View {
-    let title: String
     let path: String
     let description: String
     let onChoose: () -> Void
@@ -56,14 +55,12 @@ struct DirectorySettingRow<Accessory: View>: View {
     let accessory: Accessory
 
     init(
-        title: String,
         path: String,
         description: String,
         onChoose: @escaping () -> Void,
         onReset: @escaping () -> Void,
         @ViewBuilder content: () -> Accessory,
     ) {
-        self.title = title
         self.path = path
         self.description = description
         self.onChoose = onChoose
@@ -95,14 +92,12 @@ struct DirectorySettingRow<Accessory: View>: View {
 
 extension DirectorySettingRow where Accessory == EmptyView {
     init(
-        title: String,
         path: String,
         description: String,
         onChoose: @escaping () -> Void,
         onReset: @escaping () -> Void,
     ) {
         self.init(
-            title: title,
             path: path,
             description: description,
             onChoose: onChoose,
@@ -209,18 +204,6 @@ extension View {
             self
         }
     }
-
-    @ViewBuilder
-    func `if`(
-        _ condition: Bool,
-        transform: (Self) -> some View,
-    ) -> some View {
-        if condition {
-            transform(self)
-        } else {
-            self
-        }
-    }
 }
 
 extension Scene {
@@ -229,97 +212,6 @@ extension Scene {
             return restorationBehavior(.disabled)
         } else {
             return self
-        }
-    }
-}
-
-/// A help button that shows a popover on hover after a brief delay.
-struct InfoIconWithPopover<Content: View>: View {
-    /// The content displayed in the popover.
-    let content: Content
-    /// The delay in seconds before the popover appears on hover.
-    let delay: Double
-
-    init(
-        iconSize _: CGFloat = 14,
-        delay: Double = 0.5,
-        @ViewBuilder content: () -> Content,
-    ) {
-        self.delay = delay
-        self.content = content()
-    }
-
-    var body: some View {
-        HelpButton { }
-            .hoverPopover(delay: delay, arrowEdge: .trailing) {
-                ScrollView {
-                    content
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-    }
-}
-
-extension InfoIconWithPopover {
-    init(
-        text: String,
-        delay: Double = 0.5,
-    ) where Content == AnyView {
-        self.init(delay: delay) {
-            AnyView(
-                Text(text)
-                    .font(.subheadline)
-                    .foregroundColor(.primary)
-                    .lineLimit(nil)
-                    .multilineTextAlignment(.leading),
-            )
-        }
-    }
-
-    init(
-        text: String,
-        iconSize _: CGFloat = 14,
-        delay: Double = 0.5,
-    ) where Content == AnyView {
-        self.init(delay: delay) {
-            AnyView(
-                Text(text)
-                    .font(.subheadline)
-                    .foregroundColor(.primary)
-                    .lineLimit(nil)
-                    .multilineTextAlignment(.leading),
-            )
-        }
-    }
-}
-
-struct HelpButton: NSViewRepresentable {
-    var action: () -> Void
-
-    func makeNSView(context: Context) -> NSButton {
-        let button = NSButton()
-        button.bezelStyle = .helpButton
-        button.title = ""
-        button.target = context.coordinator
-        button.action = #selector(Coordinator.clicked)
-        return button
-    }
-
-    func updateNSView(_: NSButton, context _: Context) { }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(action: action)
-    }
-
-    class Coordinator: NSObject {
-        let action: () -> Void
-
-        init(action: @escaping () -> Void) {
-            self.action = action
-        }
-
-        @objc func clicked() {
-            action()
         }
     }
 }

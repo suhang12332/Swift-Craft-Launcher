@@ -22,6 +22,7 @@ struct YggdrasilServerConfig: Codable, Equatable, Hashable {
     var baseURL: URL
     var clientId: String?
     var clientSecret: String?
+    var usesPKCE: Bool = false
     var redirectURI: URL
     var authorizePath: String
     var tokenPath: String
@@ -35,6 +36,7 @@ struct YggdrasilServerConfig: Codable, Equatable, Hashable {
         baseURL: URL,
         clientId: String? = nil,
         clientSecret: String? = nil,
+        usesPKCE: Bool = false,
         redirectURI: URL,
         authorizePath: String,
         tokenPath: String,
@@ -47,6 +49,7 @@ struct YggdrasilServerConfig: Codable, Equatable, Hashable {
         self.baseURL = baseURL
         self.clientId = clientId
         self.clientSecret = clientSecret
+        self.usesPKCE = usesPKCE
         self.redirectURI = redirectURI
         self.authorizePath = authorizePath
         self.tokenPath = tokenPath
@@ -59,6 +62,35 @@ struct YggdrasilServerConfig: Codable, Equatable, Hashable {
     /// The full authorize URL derived from the base URL and authorize path.
     var authorizeURL: URL {
         baseURL.appendingPathComponent(authorizePath)
+    }
+
+    /// Builds the authorization URL, optionally including PKCE parameters.
+    func authorizationURL(pkce: OAuth2PKCE? = nil) -> URL? {
+        guard var components = URLComponents(url: authorizeURL, resolvingAgainstBaseURL: false) else {
+            return nil
+        }
+
+        var items: [URLQueryItem] = [
+            URLQueryItem(name: "redirect_uri", value: redirectURI.absoluteString),
+            URLQueryItem(name: "response_type", value: "code"),
+            URLQueryItem(name: "prompt", value: "consent"),
+        ]
+
+        if let clientId {
+            items.append(URLQueryItem(name: "client_id", value: clientId))
+        }
+
+        if !scope.isEmpty {
+            items.append(URLQueryItem(name: "scope", value: scope))
+        }
+
+        if let pkce {
+            items.append(URLQueryItem(name: "code_challenge", value: pkce.challenge))
+            items.append(URLQueryItem(name: "code_challenge_method", value: "S256"))
+        }
+
+        components.queryItems = items
+        return components.url
     }
 
     /// The full token URL derived from the base URL and token path.

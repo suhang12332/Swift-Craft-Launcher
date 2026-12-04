@@ -43,14 +43,11 @@ final class SkinToolDetailViewModel {
     var selectedSkinData: Data?
     var selectedSkinImage: NSImage?
     var selectedSkinPath: String?
-    var showingSkinPreview = false
 
     var selectedCapeId: String?
     var selectedCapeImageURL: String?
     var selectedCapeLocalPath: String?
     var selectedCapeImage: NSImage?
-    var isCapeLoading: Bool = false
-    var capeLoadCompleted: Bool = false
 
     var publicSkinInfo: PlayerSkinService.PublicSkinInfo?
     var playerProfile: MinecraftProfileResponse?
@@ -90,9 +87,6 @@ final class SkinToolDetailViewModel {
         playerProfile = profile
         currentModel = skinInfo.model
         selectedCapeId = PlayerSkinService.getActiveCapeId(from: profile)
-
-        isCapeLoading = false
-        capeLoadCompleted = false
 
         loadCurrentSkinRenderImageIfNeeded(resolvedPlayer: resolvedPlayer)
 
@@ -160,17 +154,11 @@ final class SkinToolDetailViewModel {
             selectedCapeImage = nil
             downloadCapeTask?.cancel()
             downloadCapeTask = Task {
-                isCapeLoading = true
-                capeLoadCompleted = false
                 await self.downloadCapeTextureAndSetImage(from: imageURL, resolvedPlayer: resolvedPlayer)
-                isCapeLoading = false
-                capeLoadCompleted = true
             }
         } else {
             selectedCapeLocalPath = nil
             selectedCapeImage = nil
-            capeLoadCompleted = true
-            isCapeLoading = false
         }
         updateHasChanges()
     }

@@ -11,8 +11,6 @@ import SwiftUI
 struct PlayerListView: View {
     @Environment(PlayerListViewModel.self)
     private var playerListViewModel
-    @Environment(\.dismiss)
-    var dismiss
     @State private var playerToDelete: Player?
     @State private var showingPlayerListPopover = false
 

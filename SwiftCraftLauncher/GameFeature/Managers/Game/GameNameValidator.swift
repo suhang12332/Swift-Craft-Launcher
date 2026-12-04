@@ -34,11 +34,6 @@ class GameNameValidator {
         }
     }
 
-    func reset() {
-        gameName = ""
-        isGameNameDuplicate = false
-    }
-
     /// A Boolean value indicating whether the trimmed name is safe to use as a directory name.
     ///
     /// The name becomes a single path component under the profile root, so a name such as

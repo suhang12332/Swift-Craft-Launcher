@@ -6,6 +6,7 @@
 //
 
 import AuthenticationServices
+import CryptoKit
 import Foundation
 
 /// The outcome of a browser-based OAuth2 authorization request.
@@ -26,6 +27,31 @@ enum OAuth2AuthorizationError: Error, Equatable {
     case missingAuthorizationCode
     case authorizationFailed(String)
     case sessionFailed(String)
+}
+
+/// PKCE verifier/challenge pair for public OAuth2 clients.
+struct OAuth2PKCE: Equatable {
+    let verifier: String
+    let challenge: String
+
+    static func generate() -> Self {
+        let verifier = (UUID().uuidString + UUID().uuidString)
+            .replacingOccurrences(of: "-", with: "")
+        let digest = SHA256.hash(data: Data(verifier.utf8))
+        return Self(
+            verifier: verifier,
+            challenge: Data(digest).base64URLEncodedString(),
+        )
+    }
+}
+
+private extension Data {
+    func base64URLEncodedString() -> String {
+        base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
 }
 
 /// Runs the browser-based OAuth2 authorization code flow shared by all providers.

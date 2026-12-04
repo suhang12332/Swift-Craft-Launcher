@@ -203,18 +203,6 @@ final class CommonServiceModLoaderTests: XCTestCase {
         XCTAssertEqual(result, "invalid")
     }
 
-    func testMavenCoordinateToURL_standard() {
-        let baseURL = URL(fileURLWithPath: "/tmp/libraries")
-        let result = CommonService.mavenCoordinateToURL("org.example:lib:1.0", baseURL: baseURL)
-        XCTAssertTrue(result.path.contains("org/example/lib/1.0/lib-1.0.jar"))
-    }
-
-    func testMavenCoordinateToURL_withClassifier() {
-        let baseURL = URL(fileURLWithPath: "/tmp/libraries")
-        let result = CommonService.mavenCoordinateToURL("org.example:lib:1.0:natives-macos", baseURL: baseURL)
-        XCTAssertTrue(result.path.contains("lib-1.0-natives-macos.jar"))
-    }
-
     func testMavenCoordinateToURL_withUrl() {
         let lib = ModrinthLoaderLibrary(
             downloads: nil,

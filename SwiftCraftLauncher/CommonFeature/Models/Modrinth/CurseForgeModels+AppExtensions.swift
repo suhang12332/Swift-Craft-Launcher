@@ -30,22 +30,4 @@ extension CurseForgeModDetail {
     var directoryName: String {
         contentType?.directoryName ?? AppConstants.DirectoryNames.mods
     }
-
-    /// The project type string (mod, resourcepack, shader, datapack, or modpack).
-    var projectType: String {
-        switch contentType {
-        case .mods:
-            return ResourceType.mod.rawValue
-        case .resourcePacks:
-            return ResourceType.resourcepack.rawValue
-        case .shaders:
-            return ResourceType.shader.rawValue
-        case .datapacks:
-            return ResourceType.datapack.rawValue
-        case .modpacks:
-            return ResourceType.modpack.rawValue
-        default:
-            return ResourceType.mod.rawValue
-        }
-    }
 }

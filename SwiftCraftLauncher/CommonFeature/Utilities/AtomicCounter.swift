@@ -13,8 +13,4 @@ actor AtomicCounter {
         value += 1
         return value
     }
-
-    func reset() {
-        value = 0
-    }
 }

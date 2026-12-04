@@ -14,7 +14,6 @@
 import SwiftUI
 
 struct GameLoaderUpdateView: View {
-    let gameInfo: GameVersionInfo
     let mode: GameLoaderUpdateMode
 
     @Environment(GameRepository.self)
@@ -25,7 +24,6 @@ struct GameLoaderUpdateView: View {
     @State private var viewModel: GameLoaderUpdateViewModel
 
     init(gameInfo: GameVersionInfo, mode: GameLoaderUpdateMode = .adjust) {
-        self.gameInfo = gameInfo
         self.mode = mode
         _viewModel = State(initialValue: GameLoaderUpdateViewModel(existingGame: gameInfo, mode: mode))
     }

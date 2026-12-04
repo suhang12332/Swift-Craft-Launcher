@@ -15,8 +15,6 @@ struct AddOrDeleteResourceButtonOverlays: ViewModifier {
     let gameInfo: GameVersionInfo?
     let query: String
 
-    let gameRepository: GameRepository
-
     func body(content: Content) -> some View {
         content
             .deleteConfirmationDialog(

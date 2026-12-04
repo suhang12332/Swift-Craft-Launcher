@@ -345,33 +345,8 @@ struct JavaVersion: Codable {
     let majorVersion: Int
 }
 
-/// The top-level Mojang version manifest.
-struct MojangVersionManifest: Codable {
-    let latest: LatestVersions
-    let versions: [MojangVersionInfo]
-}
-
-/// The latest release and snapshot version identifiers.
-struct LatestVersions: Codable {
-    let release: String
-    let snapshot: String
-}
-
-/// A version entry in the Mojang version manifest.
-struct MojangVersionInfo: Codable, Identifiable {
-    let id: String
-    let type: String
-    let url: URL
-    let time: String
-    let releaseTime: String
-}
-
 /// A downloaded asset index containing object mappings.
 struct DownloadedAssetIndex {
-    let id: String
-    let url: URL
-    let sha1: String
-    let totalSize: Int
     let objects: [String: AssetIndexData.AssetObject]
 }
 

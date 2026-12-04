@@ -54,10 +54,6 @@ enum APIClient {
         static let put = "PUT"
         static let delete = "DELETE"
         static let head = "HEAD"
-        static let patch = "PATCH"
-        static let options = "OPTIONS"
-        static let trace = "TRACE"
-        static let connect = "CONNECT"
     }
 
     /// Performs a GET request.

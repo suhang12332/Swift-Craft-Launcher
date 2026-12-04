@@ -41,6 +41,11 @@ struct MainView: View {
             navigationHandler?.handleSidebarItemChange(from: oldValue, to: newValue)
         }
         .onChange(of: container.core.selectedGameManager.selectedGameId) { _, newId in
+            let selectedGame = newId.flatMap { gameRepository.getGame(by: $0) }
+            Task {
+                await container.core.modScanner.updateWatchedGame(selectedGame)
+            }
+
             guard let gameId = newId else { return }
             if case .game(gameId) = detailState.selectedItem {
                 return
@@ -88,6 +93,7 @@ struct MainView: View {
 
         if let firstGame = gameRepository.games.first {
             detailState.selectedItem = .game(firstGame.id)
+            await container.core.modScanner.updateWatchedGame(firstGame)
         }
     }
 }

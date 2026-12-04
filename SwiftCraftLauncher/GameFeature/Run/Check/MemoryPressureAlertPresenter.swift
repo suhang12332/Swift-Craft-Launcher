@@ -12,7 +12,9 @@ enum MemoryPressureChoice: AlertChoice {
     /// Proceed with the launch despite elevated memory pressure.
     case continueAnyway
     /// Cancel the launch.
-    case cancel
+    case cancelled
+
+    static var cancel: Self { .cancelled }
 }
 
 /// Presents a confirmation prompt when the system is under memory pressure before launch.

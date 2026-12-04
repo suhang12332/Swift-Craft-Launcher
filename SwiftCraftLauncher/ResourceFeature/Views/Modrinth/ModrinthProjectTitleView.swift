@@ -31,22 +31,6 @@ struct ModrinthProjectTitleView: View {
         let text: String
     }
 
-    init(
-        title: String,
-        description: String,
-        icon: ProjectIcon,
-        infoItems: [InfoItem],
-        tags: [String] = [],
-        style: Style = .standard,
-    ) {
-        self.title = title
-        self.description = description
-        self.icon = icon
-        self.infoItems = infoItems
-        self.tags = tags
-        self.style = style
-    }
-
     private var iconSize: CGFloat {
         style == .detail ? 64 : ModrinthConstants.UIConstants.iconSize
     }

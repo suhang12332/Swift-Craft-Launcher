@@ -94,6 +94,23 @@ extension ModScanner {
         )
     }
 
+    /// Restricts directory watchers to the selected game.
+    /// - Parameter game: The currently selected game, or `nil` when no game is selected.
+    func updateWatchedGame(_ game: GameVersionInfo?) async {
+        let gameDirectory = game.map { AppPaths.profileDirectory(gameName: $0.gameName) }
+        await DIContainer.shared.core.modDirectoryWatcherRegistry.setActiveGameDirectory(gameDirectory)
+
+        guard let game else { return }
+
+        let modsDir = AppPaths.modsDirectory(gameName: game.gameName).standardizedFileURL
+        guard FileManager.default.fileExists(atPath: modsDir.path) else { return }
+
+        await ensureFSEventsWatcherRegistered(
+            standardizedDirectory: modsDir,
+            gameNameHint: game.gameName,
+        )
+    }
+
     /// Returns cached detail IDs or performs a full scan if no cache exists.
     func scanAllDetailIdsAfterWatcherRegisteredThrowing(
         standardizedDirectory: URL,

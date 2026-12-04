@@ -14,8 +14,6 @@ import Foundation
 /// the `minecraft/` subdirectory, which is treated as an overrides folder during
 /// installation.
 struct MMCIndexAdapter: ModPackIndexAdapter {
-    let id: String = "mmc"
-
     /// Parsed result from mmc-pack.json.
     private struct MMCPackInfo {
         let minecraftVersion: String

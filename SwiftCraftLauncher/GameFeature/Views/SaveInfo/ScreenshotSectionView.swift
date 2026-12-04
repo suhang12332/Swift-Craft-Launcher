@@ -13,7 +13,6 @@ import SwiftUI
 struct ScreenshotSectionView: View {
     let screenshots: [ScreenshotInfo]
     let isLoading: Bool
-    let gameName: String
 
     @State private var selectedScreenshot: ScreenshotInfo?
 
@@ -27,7 +26,7 @@ struct ScreenshotSectionView: View {
             screenshotChip(for: screenshot)
         }
         .sheet(item: $selectedScreenshot) { screenshot in
-            ScreenshotDetailView(screenshot: screenshot, gameName: gameName)
+            ScreenshotDetailView(screenshot: screenshot)
         }
     }
 
@@ -46,7 +45,6 @@ struct ScreenshotSectionView: View {
 /// A detail sheet for viewing a full-size screenshot with metadata.
 struct ScreenshotDetailView: View {
     let screenshot: ScreenshotInfo
-    let gameName: String
     @Environment(\.dismiss)
     private var dismiss
 

@@ -27,8 +27,6 @@ final class PlayerFeatureExtendedTests: XCTestCase {
     func testMinecraftSkinConstants_cacheSettings() {
         XCTAssertEqual(MinecraftSkinConstants.maxCacheSize, 100)
         XCTAssertEqual(MinecraftSkinConstants.maxCacheMemory, 2 * 1024 * 1024)
-        XCTAssertEqual(MinecraftSkinConstants.networkTimeout, 10.0)
-        XCTAssertEqual(MinecraftSkinConstants.padding, 6)
     }
 
     func testPlayer_authXuid_withCredential() {

@@ -15,9 +15,6 @@ final class YggdrasilAuthService {
     /// The current authentication state.
     var authState: YggdrasilAuthState = .idle
 
-    /// Whether an authentication request is in progress.
-    var isLoading: Bool = false
-
     /// The currently selected Yggdrasil server configuration.
     var currentServer: YggdrasilServerConfig?
 
@@ -36,14 +33,12 @@ final class YggdrasilAuthService {
     }
 
     /// Selects a player profile from the authenticated profiles list.
-    @MainActor
     func selectAuthenticatedProfile(id: String) {
         guard let profile = authenticatedProfiles.first(where: { $0.id == id }) else { return }
         authState = .authenticated(profile: profile)
     }
 
     /// Starts the Yggdrasil OAuth2 authorization code login flow.
-    @MainActor
     func startAuthentication() async {
         authorizationFlow.cancel()
         authenticatedProfiles = []
@@ -53,12 +48,13 @@ final class YggdrasilAuthService {
             return
         }
 
-        guard let authURL = buildAuthorizationURL(for: server) else {
+        let pkce = server.usesPKCE ? OAuth2PKCE.generate() : nil
+
+        guard let authURL = server.authorizationURL(pkce: pkce) else {
             authState = .error("yggdrasil.error.build_authorize_url_failed".localized())
             return
         }
 
-        isLoading = true
         authState = .waitingForBrowser
 
         do {
@@ -68,17 +64,11 @@ final class YggdrasilAuthService {
                 prefersEphemeral: DIContainer.shared.ui.playerSettingsManager.enableEphemeralWebLogin,
             ) {
             case let .authorized(code):
-                await handleAuthorizationCode(code, server: server)
+                await handleAuthorizationCode(code, server: server, pkce: pkce)
 
-            case .cancelled:
-                AppLog.common.info("User cancelled Yggdrasil login")
+            case .cancelled, .denied:
+                AppLog.common.info("User cancelled or denied Yggdrasil authorization")
                 authState = .idle
-                isLoading = false
-
-            case .denied:
-                AppLog.common.info("User denied Yggdrasil authorization")
-                authState = .idle
-                isLoading = false
             }
         } catch let error as OAuth2AuthorizationError {
             handleAuthorizationError(error)
@@ -88,10 +78,8 @@ final class YggdrasilAuthService {
     }
 
     /// Clears the authentication state and cancels any active sessions.
-    @MainActor
     func logout() {
         authState = .idle
-        isLoading = false
         authorizationFlow.cancel()
         currentServer = nil
         authenticatedProfiles = []
@@ -99,57 +87,30 @@ final class YggdrasilAuthService {
 }
 
 private extension YggdrasilAuthService {
-    @MainActor
     func handleAuthorizationError(_ error: OAuth2AuthorizationError) {
+        let message: String
         switch error {
         case .invalidCallbackURL:
             AppLog.common.error("Invalid Yggdrasil callback URL")
-            authState = .error("yggdrasil.error.invalid_callback_url".localized())
+            message = "yggdrasil.error.invalid_callback_url".localized()
         case .missingAuthorizationCode:
             AppLog.common.error("No Yggdrasil authorization code received")
-            authState = .error("yggdrasil.error.no_auth_code".localized())
+            message = "yggdrasil.error.no_auth_code".localized()
         case let .authorizationFailed(description):
             AppLog.common.error("Yggdrasil authorization failed: \(description)")
-            authState = .error(description)
+            message = description
         case let .sessionFailed(description):
             AppLog.common.error("Yggdrasil login failed: \(description)")
-            authState = .error("yggdrasil.error.login_failed_retry".localized())
+            message = "yggdrasil.error.login_failed_retry".localized()
         }
-        isLoading = false
+        authState = .error(message)
     }
 
-    func buildAuthorizationURL(for server: YggdrasilServerConfig) -> URL? {
-        guard var components = URLComponents(url: server.authorizeURL, resolvingAgainstBaseURL: false) else {
-            return nil
-        }
-
-        var items: [URLQueryItem] = [
-            URLQueryItem(name: "redirect_uri", value: server.redirectURI.absoluteString),
-            URLQueryItem(name: "response_type", value: "code"),
-        ]
-
-        if let clientId = server.clientId {
-            items.append(URLQueryItem(name: "client_id", value: clientId))
-        }
-
-        if !server.scope.isEmpty {
-            items.append(URLQueryItem(name: "scope", value: server.scope))
-        }
-
-        if server.parserId == .mua || server.parserId == .littleskin {
-            items.append(URLQueryItem(name: "prompt", value: "consent"))
-        }
-
-        components.queryItems = items
-        return components.url
-    }
-
-    @MainActor
-    func handleAuthorizationCode(_ code: String, server: YggdrasilServerConfig) async {
+    func handleAuthorizationCode(_ code: String, server: YggdrasilServerConfig, pkce: OAuth2PKCE?) async {
         authState = .processing
 
         do {
-            let token = try await exchangeCodeForToken(code: code, server: server)
+            let token = try await exchangeCodeForToken(code: code, server: server, codeVerifier: pkce?.verifier)
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             let candidates = try await fetchProfileList(
                 accessToken: token.accessToken,
@@ -160,7 +121,7 @@ private extension YggdrasilAuthService {
             let accessToken = token.accessToken
             let refreshToken = token.refreshToken ?? ""
 
-            if candidates.isEmpty {
+            guard !candidates.isEmpty else {
                 throw GlobalError.validation(
                     i18nKey: "error.validation.yggdrasil_no_profiles",
                     level: .notification,
@@ -185,12 +146,10 @@ private extension YggdrasilAuthService {
             }
 
             authenticatedProfiles = profiles
-            isLoading = false
             authState = .authenticated(profile: profiles[0])
         } catch {
             let globalError = GlobalError.from(error)
             AppLog.common.error("Yggdrasil authentication failed: \(globalError.localizedDescription)")
-            isLoading = false
             authState = .error(globalError.localizedDescription)
         }
     }

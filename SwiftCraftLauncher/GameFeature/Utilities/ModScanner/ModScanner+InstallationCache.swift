@@ -22,10 +22,6 @@ extension ModScanner {
         func set(_ hashes: Set<String>, for directory: URL) {
             cache[directory.standardizedFileURL.path] = hashes
         }
-
-        func remove(for directory: URL) {
-            cache.removeValue(forKey: directory.standardizedFileURL.path)
-        }
     }
 
     actor ModInstallationCache {
@@ -72,10 +68,6 @@ extension ModScanner {
         Task {
             await DIContainer.shared.core.modInstallationCache.removeHash(hash, from: gameName)
         }
-    }
-
-    func getAllModsInstalled(for gameName: String) async -> Set<String> {
-        await DIContainer.shared.core.modInstallationCache.getAllModsInstalled(for: gameName)
     }
 
     func clearModCache(for gameName: String) async {

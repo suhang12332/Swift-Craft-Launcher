@@ -253,11 +253,6 @@ enum CommonService {
         return baseURL.appendingPathComponent(relativePath)
     }
 
-    static func mavenCoordinateToURL(_ coordinate: String, baseURL: URL) -> URL {
-        let relativePath = mavenCoordinateToRelativePathForURL(coordinate)
-        return baseURL.appendingPathComponent(relativePath)
-    }
-
     static func generateFabricClasspath(
         from loader: ModrinthLoader,
         librariesDir: URL,

@@ -14,7 +14,6 @@ final class ModrinthSearchViewModel {
     private(set) var results: [ModrinthProject] = []
     private(set) var isLoading: Bool = false
     private(set) var isLoadingMore: Bool = false
-    private(set) var error: GlobalError?
     /// Whether another page of results can be loaded.
     private(set) var hasMoreResults: Bool = false
 
@@ -60,7 +59,6 @@ final class ModrinthSearchViewModel {
                 } else {
                     isLoading = true
                 }
-                error = nil
 
                 try Task.checkCancellation()
 
@@ -156,7 +154,6 @@ final class ModrinthSearchViewModel {
             } catch {
                 let globalError = GlobalError.from(error)
                 if !Task.isCancelled {
-                    self.error = globalError
                     self.isLoading = false
                     self.isLoadingMore = false
                 }
@@ -228,7 +225,6 @@ final class ModrinthSearchViewModel {
     func clearResults() {
         searchTask?.cancel()
         results.removeAll()
-        error = nil
         isLoading = false
         isLoadingMore = false
         hasMoreResults = false

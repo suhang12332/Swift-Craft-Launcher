@@ -28,10 +28,7 @@ final class AppConstantsTests: XCTestCase {
 
     func testFileExtensions_values() {
         XCTAssertEqual(AppConstants.FileExtensions.jar, "jar")
-        XCTAssertEqual(AppConstants.FileExtensions.png, "png")
         XCTAssertEqual(AppConstants.FileExtensions.zip, "zip")
-        XCTAssertEqual(AppConstants.FileExtensions.json, "json")
-        XCTAssertEqual(AppConstants.FileExtensions.log, "log")
         XCTAssertEqual(AppConstants.FileExtensions.mrpack, "mrpack")
     }
 
@@ -130,10 +127,5 @@ final class AppConstantsTests: XCTestCase {
     func testBundle_identifier() {
         let identifier = Bundle.main.identifier
         XCTAssertFalse(identifier.isEmpty)
-    }
-
-    func testBundle_appCategory() {
-        let category = Bundle.main.appCategory
-        XCTAssertFalse(category.isEmpty)
     }
 }

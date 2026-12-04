@@ -15,8 +15,6 @@ import Foundation
 /// stay consistent.
 enum ResourceInstaller {
     struct InstalledFile {
-        /// The on-disk location of the downloaded file.
-        let url: URL
         /// The file name reported by Modrinth.
         let fileName: String
         /// The SHA-1 of the downloaded file, when it could be computed.
@@ -61,6 +59,6 @@ enum ResourceInstaller {
             }
         }
 
-        return InstalledFile(url: fileURL, fileName: primaryFile.filename, hash: hash)
+        return InstalledFile(fileName: primaryFile.filename, hash: hash)
     }
 }

@@ -54,18 +54,6 @@ extension String {
 }
 
 enum CommonUtil {
-    static func imageDataFromBase64(_ base64: String) -> Data? {
-        if base64.hasPrefix("data:image") {
-            if let base64String = base64.split(separator: ",").last,
-               let imageData = Data(base64Encoded: String(base64String)) {
-                return imageData
-            }
-        } else if let imageData = Data(base64Encoded: base64) {
-            return imageData
-        }
-        return nil
-    }
-
     /// Resolves a project icon string into a loadable URL, converting base64 data into a `data:` URI.
     static func iconURL(from iconUrl: String?) -> URL? {
         guard let iconUrl else { return nil }
@@ -353,23 +341,6 @@ enum CommonUtil {
             try newContent.write(to: optionsURL, atomically: true, encoding: .utf8)
         } catch {
             AppLog.common.error("Failed to update options.txt (game: \(gameName), key: \(key)): \(error.localizedDescription)")
-        }
-    }
-}
-
-extension ResourceType {
-    var overridesSubdirectory: String {
-        switch self {
-        case .mod:
-            return AppConstants.DirectoryNames.mods
-        case .datapack:
-            return AppConstants.DirectoryNames.datapacks
-        case .shader:
-            return AppConstants.DirectoryNames.shaderpacks
-        case .resourcepack:
-            return AppConstants.DirectoryNames.resourcepacks
-        case .modpack, .minecraftJavaServer:
-            return rawValue
         }
     }
 }

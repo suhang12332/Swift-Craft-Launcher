@@ -39,13 +39,6 @@ final class ResourceFeatureExtendedTests: XCTestCase {
     func testCategoryHeader_constants() {
         XCTAssertEqual(CategoryHeader.categories, "categories")
         XCTAssertEqual(CategoryHeader.features, "features")
-        XCTAssertEqual(CategoryHeader.environment, "environment")
-    }
-
-    func testFilterTitle_constants() {
-        XCTAssertEqual(FilterTitle.category, "filter.category")
-        XCTAssertEqual(FilterTitle.environment, "filter.environment")
-        XCTAssertEqual(FilterTitle.version, "filter.version")
     }
 
     func testModrinthConstants_UIConstants() {
@@ -58,14 +51,6 @@ final class ResourceFeatureExtendedTests: XCTestCase {
         XCTAssertEqual(ModrinthConstants.API.FacetType.projectType, "project_type")
         XCTAssertEqual(ModrinthConstants.API.FacetType.versions, "versions")
         XCTAssertEqual(ModrinthConstants.API.FacetType.categories, "categories")
-        XCTAssertEqual(ModrinthConstants.API.FacetType.clientSide, "client_side")
-        XCTAssertEqual(ModrinthConstants.API.FacetType.serverSide, "server_side")
-    }
-
-    func testModrinthConstants_FacetValue() {
-        XCTAssertEqual(ModrinthConstants.API.FacetValue.required, "required")
-        XCTAssertEqual(ModrinthConstants.API.FacetValue.optional, "optional")
-        XCTAssertEqual(ModrinthConstants.API.FacetValue.unsupported, "unsupported")
     }
 
     func testFilterOptions_init() {

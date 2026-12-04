@@ -51,6 +51,7 @@ final class YggdrasilModelsTests: XCTestCase {
         XCTAssertEqual(config.name, "test")
         XCTAssertNil(config.clientId)
         XCTAssertNil(config.clientSecret)
+        XCTAssertFalse(config.usesPKCE)
         XCTAssertEqual(config.scope, "openid")
     }
 
@@ -60,6 +61,7 @@ final class YggdrasilModelsTests: XCTestCase {
             baseURL: URL.require("https://littleskin.cn"),
             clientId: "1181",
             clientSecret: "secret",
+            usesPKCE: true,
             redirectURI: URL.require("https://example.com/callback"),
             authorizePath: "/oauth/authorize",
             tokenPath: "/oauth/token",
@@ -72,6 +74,7 @@ final class YggdrasilModelsTests: XCTestCase {
         XCTAssertEqual(config.name, "LittleSkin")
         XCTAssertEqual(config.clientId, "1181")
         XCTAssertEqual(config.clientSecret, "secret")
+        XCTAssertTrue(config.usesPKCE)
         XCTAssertEqual(config.parserId, .littleskin)
     }
 
@@ -106,6 +109,32 @@ final class YggdrasilModelsTests: XCTestCase {
 
         let url = config.authorizeURL
         XCTAssertTrue(url.absoluteString.contains("/oauth/authorize"))
+    }
+
+    func testServerConfig_authorizationURL_pkce() throws {
+        let config = YggdrasilServerConfig(
+            name: "Test",
+            baseURL: URL.require("https://example.com"),
+            clientId: "id",
+            redirectURI: URL.require("test://callback"),
+            authorizePath: "/auth",
+            tokenPath: "/token",
+            profilePath: "/profile",
+            scope: "openid",
+            parserId: .ely,
+            token: "/token/path",
+        )
+        let pkce = OAuth2PKCE(verifier: "verifier", challenge: "challenge")
+
+        let withoutPKCE = try XCTUnwrap(config.authorizationURL())
+        let withoutItems = URLComponents(url: withoutPKCE, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        XCTAssertNil(withoutItems.first { $0.name == "code_challenge" })
+        XCTAssertNil(withoutItems.first { $0.name == "code_challenge_method" })
+
+        let withPKCE = try XCTUnwrap(config.authorizationURL(pkce: pkce))
+        let withItems = URLComponents(url: withPKCE, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        XCTAssertEqual(withItems.first { $0.name == "code_challenge" }?.value, "challenge")
+        XCTAssertEqual(withItems.first { $0.name == "code_challenge_method" }?.value, "S256")
     }
 
     func testServerConfig_tokenURL() {
@@ -206,6 +235,7 @@ final class YggdrasilModelsTests: XCTestCase {
             baseURL: URL.require("https://test.com"),
             clientId: "id",
             clientSecret: "secret",
+            usesPKCE: true,
             redirectURI: URL.require("https://test.com/callback"),
             authorizePath: "/auth",
             tokenPath: "/token",
@@ -220,6 +250,7 @@ final class YggdrasilModelsTests: XCTestCase {
 
         XCTAssertEqual(decoded.name, "Test")
         XCTAssertEqual(decoded.clientId, "id")
+        XCTAssertTrue(decoded.usesPKCE)
         XCTAssertEqual(decoded.parserId, .ely)
     }
 

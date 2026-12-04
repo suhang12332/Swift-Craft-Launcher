@@ -152,23 +152,35 @@ jobs:
           path: xcodebuild.log
           retention-days: 7
 
-  # periphery:
-  #   runs-on: xcode-27
-  #
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v6
-  #
-  #     - name: Install Periphery
-  #       run: brew install peripheryapp/periphery/periphery
-  #
-  #     - name: Run Periphery scan
-  #       run: periphery scan --format github-actions --strict --verbose -- -skipPackagePluginValidation
-  #
-  #     - name: Upload results
-  #       if: failure()
-  #       uses: actions/upload-artifact@v7
-  #       with:
-  #         name: periphery-results
-  #         path: .periphery-results.json
-  #         retention-days: 7
+  # =========================
+  # outskirts (unused code)
+  # =========================
+  periphery:
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install outskirts
+        run: |
+          version=3.32.0
+          base="https://github.com/tiny-earth-moon/outskirts/releases/download/$version"
+          archive="outskirts-$version-macos-arm64.tar.gz"
+          curl -fsSL "$base/$archive" -o "$RUNNER_TEMP/$archive"
+          curl -fsSL "$base/$archive.sha256" -o "$RUNNER_TEMP/$archive.sha256"
+          (cd "$RUNNER_TEMP" && shasum -a 256 -c "$archive.sha256")
+          mkdir -p "$RUNNER_TEMP/outskirts"
+          tar xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/outskirts" --strip-components=1
+          echo "$RUNNER_TEMP/outskirts" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/outskirts/outskirts" version
+
+      - name: Run outskirts scan
+        run: |
+          outskirts scan \
+            --format github-actions \
+            --relative-results \
+            --strict \
+            --verbose \
+            --disable-update-check \
+            -- -skipPackagePluginValidation

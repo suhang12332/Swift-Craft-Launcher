@@ -39,10 +39,9 @@ enum YggdrasilServerPresets {
         YggdrasilServerConfig(
             name: "Ely.By",
             baseURL: URLConfig.API.Yggdrasil.elyBaseURL,
-            clientId: "swift-craft-launcher",
-            clientSecret: AppConstants.elyClientSecret,
-            // redirectURI: URLConfig.API.Authentication.redirectUri,
-            redirectURI: URLConfig.url("swift-craft-launcher://auth"),
+            clientId: "swift-craft-launcher-pkce",
+            usesPKCE: true,
+            redirectURI: URLConfig.API.Authentication.redirectUri,
             authorizePath: "/oauth2/v1",
             tokenPath: "/api/oauth2/v1/token",
             profilePath: "/api/account/v1/info",

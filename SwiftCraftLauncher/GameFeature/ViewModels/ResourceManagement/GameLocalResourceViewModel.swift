@@ -16,7 +16,6 @@ final class GameLocalResourceViewModel {
     private(set) var scannedResources: [ModrinthProjectDetail] = []
     private(set) var isLoadingResources = false
     private(set) var isLoadingMore = false
-    private(set) var hasLoaded = false
 
     private(set) var currentPage: Int = 1
     private(set) var hasMoreResults: Bool = true
@@ -171,7 +170,6 @@ final class GameLocalResourceViewModel {
         isLoadingMore = false
         currentPage = 1
         hasMoreResults = true
-        hasLoaded = false
         resourceDirectory = nil
         allFiles = []
     }
@@ -270,7 +268,10 @@ final class GameLocalResourceViewModel {
 
         let searchLower = searchText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !searchLower.isEmpty else { return filteredByType }
-        return filteredByType.filter { $0.title.lowercased().contains(searchLower) }
+        return filteredByType.filter { detail in
+            detail.title.lowercased().contains(searchLower)
+                || (detail.fileName?.lowercased().contains(searchLower) ?? false)
+        }
     }
 
     private func loadPage(page: Int, append: Bool, searchText: String?) async {

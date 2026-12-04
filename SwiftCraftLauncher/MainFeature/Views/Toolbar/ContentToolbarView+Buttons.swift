@@ -124,7 +124,6 @@ struct SkinToolbarButton: View {
 
 private struct MinecraftFriendsSheetPresentation: Identifiable {
     let id: String
-    let host: MinecraftFriendsSheetHostAdapter
 }
 
 struct MinecraftFriendsToolbarButton: View {
@@ -140,7 +139,7 @@ struct MinecraftFriendsToolbarButton: View {
             guard let p = currentPlayer else { return }
             let host = MinecraftFriendsSheetHostAdapter(player: p)
             viewModel.prepare(playerId: p.id, host: host)
-            presentation = MinecraftFriendsSheetPresentation(id: p.id, host: host)
+            presentation = MinecraftFriendsSheetPresentation(id: p.id)
         } label: {
             Label("minecraft.friends.toolbar.title".localized(), systemImage: "person.2")
         }
