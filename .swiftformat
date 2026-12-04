@@ -1,5 +1,5 @@
 # ==========================================
-# SwiftFormat 0.61.1
+# SwiftFormat 0.62.1
 # Swift Craft Launcher - STABLE SAFE MODE (NO STYLE REWRITE)
 # ==========================================
 
@@ -75,11 +75,7 @@
 --disable wrapSingleLineComments
 
 # ==========================================
-# IMPORTANT NOTE (ROOT CAUSE OF YOUR ERROR)
+# TRAILING CLOSURES
 # ==========================================
-# trailing_closure IS NOT CONTROLLED BY SwiftFormat RULES HERE
-# It is a STYLE RULE that SwiftFormat may still enforce regardless of config
-# => To fully remove it, you MUST either:
-#    1. Fix code manually, OR
-#    2. Use SwiftLint (recommended), OR
-#    3. Disable rule via Xcode/SwiftLint, NOT SwiftFormat
+# --disable trailingClosures keeps SwiftFormat from rewriting closure style.
+# The style itself is enforced by SwiftLint's opt-in trailing_closure rule.
