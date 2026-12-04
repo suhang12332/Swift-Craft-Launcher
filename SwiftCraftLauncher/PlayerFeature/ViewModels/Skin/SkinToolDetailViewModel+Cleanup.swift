@@ -27,14 +27,11 @@ extension SkinToolDetailViewModel {
         selectedSkinData = nil
         selectedSkinImage = nil
         selectedSkinPath = nil
-        showingSkinPreview = false
 
         selectedCapeId = nil
         selectedCapeImageURL = nil
         selectedCapeLocalPath = nil
         selectedCapeImage = nil
-        isCapeLoading = false
-        capeLoadCompleted = false
 
         publicSkinInfo = nil
         playerProfile = nil

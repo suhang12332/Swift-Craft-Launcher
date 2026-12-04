@@ -12,7 +12,6 @@ import UniformTypeIdentifiers
 @MainActor
 @Observable
 class GameCreationViewModel: BaseGameFormViewModel {
-    var iconImage: Image?
     var selectedGameVersion = ""
     var versionTime = ""
     var selectedModLoader = GameLoader.vanilla.displayName {
@@ -79,7 +78,6 @@ class GameCreationViewModel: BaseGameFormViewModel {
         }
         pendingIconData = nil
         pendingIconURL = nil
-        iconImage = nil
 
         availableVersions = []
         availableLoaderVersions = []

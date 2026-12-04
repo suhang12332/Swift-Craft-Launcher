@@ -51,11 +51,11 @@ class JavaDownloadManager {
 
             showDownloadWindow()
 
-            DIContainer.shared.system.javaRuntimeDownloader.setProgressCallback { @Sendable [weak self] fileName, completed, total in
+            DIContainer.shared.system.javaRuntimeDownloader.setProgressCallback { @Sendable [weak self] _, completed, total in
                 Task { @MainActor in
                     guard let self, !self.downloadState.isCancelled else { return }
                     let progress = total > 0 ? Double(completed) / Double(total) : 0.0
-                    self.downloadState.updateProgress(fileName: fileName, progress: progress)
+                    self.downloadState.updateProgress(progress: progress)
                 }
             }
 
@@ -85,7 +85,7 @@ class JavaDownloadManager {
                 return
             }
             if !downloadState.isCancelled {
-                downloadState.setError(error.localizedDescription)
+                downloadState.setError()
             }
         }
     }

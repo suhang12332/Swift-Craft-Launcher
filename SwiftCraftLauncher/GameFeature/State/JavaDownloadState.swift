@@ -16,17 +16,11 @@ class JavaDownloadState {
     /// The download progress as a value between 0 and 1.
     var progress: Double = 0
 
-    /// The name of the file currently being downloaded.
-    var currentFile: String = ""
-
     /// Indicates whether the download has been cancelled.
     var isCancelled = false
 
     /// The Java version being downloaded.
     var version: String = ""
-
-    /// A message describing the most recent error, if any.
-    var errorMessage: String = ""
 
     /// Indicates whether an error has occurred during the download.
     var hasError = false
@@ -35,10 +29,8 @@ class JavaDownloadState {
     func reset() {
         isDownloading = false
         progress = 0
-        currentFile = ""
         isCancelled = false
         version = ""
-        errorMessage = ""
         hasError = false
     }
 
@@ -50,7 +42,6 @@ class JavaDownloadState {
         progress = 0
         isCancelled = false
         hasError = false
-        errorMessage = ""
     }
 
     /// Cancels the current download.
@@ -59,19 +50,14 @@ class JavaDownloadState {
     }
 
     /// Updates the current download progress.
-    /// - Parameters:
-    ///   - fileName: The name of the file being downloaded.
-    ///   - progress: The current progress as a value between 0 and 1.
-    func updateProgress(fileName: String, progress: Double) {
-        currentFile = fileName
+    /// - Parameter progress: The current progress as a value between 0 and 1.
+    func updateProgress(progress: Double) {
         self.progress = progress
     }
 
     /// Records an error and stops the download.
-    /// - Parameter message: A description of the error.
-    func setError(_ message: String) {
+    func setError() {
         hasError = true
-        errorMessage = message
         isDownloading = false
     }
 }

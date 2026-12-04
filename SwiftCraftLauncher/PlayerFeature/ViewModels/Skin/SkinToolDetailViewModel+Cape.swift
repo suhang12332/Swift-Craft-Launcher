@@ -25,13 +25,9 @@ extension SkinToolDetailViewModel {
 
             if let capeURL = publicSkinInfo?.capeURL, !capeURL.isEmpty {
                 selectedCapeImageURL = capeURL
-                isCapeLoading = true
-                capeLoadCompleted = false
                 try Task.checkCancellation()
                 await downloadCapeTextureAndSetImage(from: capeURL, resolvedPlayer: resolvedPlayer)
                 try Task.checkCancellation()
-                isCapeLoading = false
-                capeLoadCompleted = true
                 return
             }
 
@@ -41,8 +37,6 @@ extension SkinToolDetailViewModel {
                 selectedCapeImageURL = nil
                 selectedCapeLocalPath = nil
                 selectedCapeImage = nil
-                isCapeLoading = false
-                capeLoadCompleted = true
                 return
             }
 
@@ -52,8 +46,6 @@ extension SkinToolDetailViewModel {
                 selectedCapeImageURL = nil
                 selectedCapeLocalPath = nil
                 selectedCapeImage = nil
-                isCapeLoading = false
-                capeLoadCompleted = true
                 return
             }
 
@@ -63,28 +55,19 @@ extension SkinToolDetailViewModel {
                 selectedCapeImageURL = nil
                 selectedCapeLocalPath = nil
                 selectedCapeImage = nil
-                isCapeLoading = false
-                capeLoadCompleted = true
                 return
             }
 
             try Task.checkCancellation()
 
             selectedCapeImageURL = activeCape.url
-            isCapeLoading = true
-            capeLoadCompleted = false
             try Task.checkCancellation()
             await downloadCapeTextureAndSetImage(from: activeCape.url, resolvedPlayer: resolvedPlayer)
             try Task.checkCancellation()
-            isCapeLoading = false
-            capeLoadCompleted = true
         } catch is CancellationError {
-            isCapeLoading = false
-            capeLoadCompleted = false
+            // Cancellation is expected when the view disappears.
         } catch {
             AppLog.player.error("Failed to load current active cape: \(error)")
-            isCapeLoading = false
-            capeLoadCompleted = false
         }
     }
 
@@ -148,6 +131,7 @@ extension SkinToolDetailViewModel {
                 AppLog.player.error("Failed to save cape to temp file: \(error)")
             }
         } catch is CancellationError {
+            // Cancellation is expected when the view disappears.
         } catch {
             AppLog.player.error("Cape download error: \(error.localizedDescription)")
         }

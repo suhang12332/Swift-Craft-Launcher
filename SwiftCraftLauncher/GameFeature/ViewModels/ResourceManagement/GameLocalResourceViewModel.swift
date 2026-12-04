@@ -16,7 +16,6 @@ final class GameLocalResourceViewModel {
     private(set) var scannedResources: [ModrinthProjectDetail] = []
     private(set) var isLoadingResources = false
     private(set) var isLoadingMore = false
-    private(set) var hasLoaded = false
 
     private(set) var currentPage: Int = 1
     private(set) var hasMoreResults: Bool = true
@@ -171,7 +170,6 @@ final class GameLocalResourceViewModel {
         isLoadingMore = false
         currentPage = 1
         hasMoreResults = true
-        hasLoaded = false
         resourceDirectory = nil
         allFiles = []
     }

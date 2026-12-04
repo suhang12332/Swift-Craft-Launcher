@@ -15,9 +15,6 @@ final class YggdrasilAuthService {
     /// The current authentication state.
     var authState: YggdrasilAuthState = .idle
 
-    /// Whether an authentication request is in progress.
-    var isLoading: Bool = false
-
     /// The currently selected Yggdrasil server configuration.
     var currentServer: YggdrasilServerConfig?
 
@@ -58,7 +55,6 @@ final class YggdrasilAuthService {
             return
         }
 
-        isLoading = true
         authState = .waitingForBrowser
 
         do {
@@ -73,7 +69,6 @@ final class YggdrasilAuthService {
             case .cancelled, .denied:
                 AppLog.common.info("User cancelled or denied Yggdrasil authorization")
                 authState = .idle
-                isLoading = false
             }
         } catch let error as OAuth2AuthorizationError {
             handleAuthorizationError(error)
@@ -85,7 +80,6 @@ final class YggdrasilAuthService {
     /// Clears the authentication state and cancels any active sessions.
     func logout() {
         authState = .idle
-        isLoading = false
         authorizationFlow.cancel()
         currentServer = nil
         authenticatedProfiles = []
@@ -110,7 +104,6 @@ private extension YggdrasilAuthService {
             message = "yggdrasil.error.login_failed_retry".localized()
         }
         authState = .error(message)
-        isLoading = false
     }
 
     func handleAuthorizationCode(_ code: String, server: YggdrasilServerConfig, pkce: OAuth2PKCE?) async {
@@ -153,12 +146,10 @@ private extension YggdrasilAuthService {
             }
 
             authenticatedProfiles = profiles
-            isLoading = false
             authState = .authenticated(profile: profiles[0])
         } catch {
             let globalError = GlobalError.from(error)
             AppLog.common.error("Yggdrasil authentication failed: \(globalError.localizedDescription)")
-            isLoading = false
             authState = .error(globalError.localizedDescription)
         }
     }

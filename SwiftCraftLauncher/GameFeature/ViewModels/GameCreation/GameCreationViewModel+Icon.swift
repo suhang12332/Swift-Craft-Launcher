@@ -47,7 +47,6 @@ extension GameCreationViewModel {
                 case .success(let (dataToWrite, tempURL)):
                     pendingIconURL = tempURL
                     pendingIconData = dataToWrite
-                    iconImage = nil
                 case let .failure(error):
                     handleFileReadError(error, context: "Image file")
                 }
@@ -101,7 +100,6 @@ extension GameCreationViewModel {
                         if let tempURL = result {
                             self.pendingIconURL = tempURL
                             self.pendingIconData = optimizedData
-                            self.iconImage = nil
                         } else {
                             self.handleFileReadError(
                                 NSError(

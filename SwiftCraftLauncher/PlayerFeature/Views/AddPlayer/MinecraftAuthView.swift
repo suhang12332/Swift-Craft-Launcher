@@ -32,15 +32,6 @@ struct MinecraftAuthView: View {
             }
         }
         .padding()
-        .onDisappear {
-            clearAllData()
-        }
-    }
-
-    private func clearAllData() {
-        if case .idle = container.system.minecraftAuthService.authState {
-            container.system.minecraftAuthService.isLoading = false
-        }
     }
 
     private var notAuthenticatedView: some View {

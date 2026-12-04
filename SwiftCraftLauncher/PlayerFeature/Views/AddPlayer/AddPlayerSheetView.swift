@@ -82,7 +82,6 @@ struct AddPlayerSheetView: View {
                     Button(
                         "common.cancel".localized(),
                     ) {
-                        container.system.minecraftAuthService.isLoading = false
                         container.system.yggdrasilAuthService.logout()
                         onCancel()
                     }
@@ -157,7 +156,6 @@ struct AddPlayerSheetView: View {
                         Button(
                             "addplayer.create".localized(),
                         ) {
-                            container.system.minecraftAuthService.isLoading = false
                             _ = playerListViewModel.addPlayer(name: playerName)
                             dismiss()
                         }
@@ -194,7 +192,6 @@ struct AddPlayerSheetView: View {
         isPlayerNameValid = false
         authenticatedProfile = nil
         isPremium = false
-        container.system.minecraftAuthService.isLoading = false
         container.system.yggdrasilAuthService.logout()
         viewModel.reset()
     }
