@@ -192,6 +192,7 @@ struct AddPlayerSheetView: View {
         isPlayerNameValid = false
         authenticatedProfile = nil
         isPremium = false
+        container.system.minecraftAuthService.clearAuthenticationData()
         container.system.yggdrasilAuthService.logout()
         viewModel.reset()
     }
