@@ -107,39 +107,4 @@ final class ServerAddressEditActionViewModel {
             }
         }
     }
-
-    func deleteServer(
-        serverToDelete: ServerAddress?,
-        gameName: String,
-        dismiss: @escaping () -> Void,
-        onRefresh: (() -> Void)?,
-    ) {
-        guard let serverToDelete else { return }
-        guard !isSaving, !isDeleting else { return }
-
-        isDeleting = true
-        deleteTask?.cancel()
-        deleteTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                var currentServers = try await DIContainer.shared.system.serverAddressService.loadServerAddresses(for: gameName)
-
-                try Task.checkCancellation()
-
-                currentServers.removeAll { $0.id == serverToDelete.id }
-                try await DIContainer.shared.system.serverAddressService.saveServerAddresses(currentServers, for: gameName)
-
-                try Task.checkCancellation()
-
-                isDeleting = false
-                dismiss()
-                onRefresh?()
-            } catch is CancellationError {
-                isDeleting = false
-            } catch {
-                isDeleting = false
-                DIContainer.shared.core.errorHandler.handle(GlobalError.from(error))
-            }
-        }
-    }
 }
