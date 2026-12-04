@@ -23,7 +23,7 @@ Doing so may put other users at risk.
 
 If you discover a vulnerability, please contact us privately through one of the following methods:
 
-- Recommended: join our QQ group and report to the group owner, or use the official Swift Craft Launcher email: `swiftcraftlauncher@outlook.com`
+- Recommended: join our QQ group and report to the group owner
 - Use GitHub's **Security Advisories** feature to submit a report
 - Contact a repository contributor
 

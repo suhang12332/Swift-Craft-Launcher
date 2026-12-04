@@ -23,7 +23,7 @@
 
 如果你發現了漏洞，請透過以下方式私下聯繫：
 
-- 最推薦：進入我們的 QQ 群跟群主回報，或使用 Swift Craft Launcher 官方信箱：`swiftcraftlauncher@outlook.com`
+- 最推薦：進入我們的 QQ 群跟群主回報
 - 或使用 GitHub 的 **Security Advisories** 功能提交報告
 - 提交給倉庫貢獻者
 

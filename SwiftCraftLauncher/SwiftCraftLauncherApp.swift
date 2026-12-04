@@ -23,21 +23,23 @@
 //  This program includes additional terms for source attribution and name usage.
 //  See doc/ADDITIONAL_TERMS.md in the project root for details.
 
+import Combine
 import SwiftUI
 import UserNotifications
 
 /// The entry point and root scene of SwiftCraftLauncher.
 @main
 struct SwiftCraftLauncherApp: App {
-    @State var playerListViewModel = PlayerListViewModel()
-    @State var gameRepository: GameRepository
-    @State var container = DIContainer.shared
+    @State private var playerListViewModel = PlayerListViewModel()
+    @State private(set) var gameRepository: GameRepository
+    @State private(set) var container = DIContainer.shared
     @State private var gameActionsProvider: GameActionsProvider
 
     @Environment(\.openSettings)
     private var openSettings
 
-    private let notificationCenterDelegate = NotificationCenterDelegate()
+    /// Keeps the app‑wide lifecycle subscriptions alive.
+    private var cancellables = Set<AnyCancellable>()
 
     /// Configures global services and applies app‑level settings.
     init() {
@@ -50,27 +52,23 @@ struct SwiftCraftLauncherApp: App {
             playerListViewModel: _playerListViewModel.wrappedValue,
         ))
         Self.configureURLCache()
-        Self.configureNotifications(delegate: notificationCenterDelegate)
+        Self.configureNotifications(delegate: NotificationCenterDelegate.shared)
+
+        NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
+            .sink { _ in ProgressDownloadManager.cleanup() }
+            .store(in: &cancellables)
+
+        DIContainer.shared.system.sparkleUpdateService.scheduleStartupCheckIfNeeded()
     }
 
     /// The app's scene hierarchy.
     var body: some Scene {
         Window(Bundle.main.appName, id: AppWindowID.main.rawValue) {
-            MainView()
-                .environment(playerListViewModel)
-                .environment(gameRepository)
-                .environment(container)
-                .environment(gameActionsProvider)
+            MainView().appDependencies(dependencies)
                 .environment(\.modPackInstallViewBuilder, .app)
                 .preferredColorScheme(container.ui.themeManager.preferredColorScheme)
                 .errorAlert(container.core.errorHandler)
                 .windowOpener(container.ui.windowManager)
-                .task {
-                    container.system.sparkleUpdateService.scheduleStartupCheckIfNeeded()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-                    ProgressDownloadManager.cleanup()
-                }
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified(showsTitle: false))
@@ -81,10 +79,7 @@ struct SwiftCraftLauncherApp: App {
         }
 
         Settings {
-            SettingsView()
-                .environment(playerListViewModel)
-                .environment(gameRepository)
-                .environment(container)
+            SettingsView().appDependencies(dependencies)
                 .preferredColorScheme(container.ui.themeManager.preferredColorScheme)
                 .errorAlert(container.core.errorHandler, source: .settings)
         }
@@ -99,14 +94,11 @@ struct SwiftCraftLauncherApp: App {
                 MenuBarExtraContentView {
                     openSettings()
                 }
-                .environment(playerListViewModel)
-                .environment(gameRepository)
-                .environment(container)
-                .environment(gameActionsProvider)
+                .appDependencies(dependencies)
             },
             label: {
                 HStack {
-                    Image("menu-png")
+                    Image(.menuPng)
                         .renderingMode(.template)
                         .scaledToFit()
                     if !gameRepository.games.isEmpty {
@@ -114,6 +106,16 @@ struct SwiftCraftLauncherApp: App {
                     }
                 }
             },
+        )
+    }
+
+    /// The dependencies shared by the main window, settings and menu bar scenes.
+    private var dependencies: AppDependencies {
+        AppDependencies(
+            playerListViewModel: playerListViewModel,
+            gameRepository: gameRepository,
+            container: container,
+            gameActionsProvider: gameActionsProvider,
         )
     }
 

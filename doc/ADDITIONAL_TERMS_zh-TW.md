@@ -1,6 +1,6 @@
 # 附加條款 - 來源說明與名稱使用要求
 
-*[简体中文](ADDITIONAL_TERMS.md) | [English](ADDITIONAL_TERMS_en.md)*
+*[简体中文](ADDITIONAL_TERMS_zh-CN.md) | [English](ADDITIONAL_TERMS.md)*
 
 根據 GNU Affero General Public License v3.0 第 7 條（Additional Terms），本檔案包含適用於本專案的附加條款。
 
@@ -38,16 +38,7 @@
 
 ## 軟體名稱使用要求
 
-### 1. 禁止使用相同名稱
-
-**禁止使用與本軟體相同或容易混淆的名稱**。基於本軟體建立的修改版本或衍生作品不得使用以下名稱：
-
-- "Swift Craft Launcher"
-- "SwiftCraftLauncher"
-- "Swift Craft"
-- 任何可能導致使用者混淆的相似名稱或變體
-
-### 2. 修改版本的命名要求
+### 1. 修改版本的命名要求
 
 如果您建立了本軟體的修改版本，必須：
 
@@ -55,16 +46,7 @@
 - **明確區分**：在軟體名稱中明確表明這是修改版本或分支版本
 - **避免混淆**：確保使用者能夠清楚區分您的版本與原始版本
 
-### 3. 允許的命名方式範例
-
-以下命名方式是被允許的：
-
-- "YourName's Swift Craft Launcher Fork"
-- "Modified Swift Craft Launcher"
-- "Swift Craft Launcher - Custom Edition"
-- 任何明確表明與原始專案不同的名稱
-
-### 4. 商標權聲明
+### 2. 商標權聲明
 
 本條款根據 AGPL-3.0 第 7 條(e)款，拒絕授予使用本軟體名稱的商標權。本條款不限制您使用本軟體的程式碼，但限制您使用可能導致混淆的相同或相似名稱。
 

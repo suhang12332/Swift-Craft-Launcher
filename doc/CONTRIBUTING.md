@@ -93,6 +93,33 @@ git diff --cached --name-only | grep '\.swift$' | xargs swiftformat
 
 完整配置见项目根目录 `.swiftlint.yml`。
 
+#### 4.2 使用 outskirts 检测未使用代码
+
+本项目使用 [outskirts](https://github.com/tiny-earth-moon/outskirts) 检测未使用的声明。CI 以 `--strict` 模式运行，任何告警都会导致构建失败。
+
+配置位于项目根目录 `.outskirts.yml`：
+
+- `project` / `schemes`：需要索引的 Xcode 工程与 scheme
+- `retain_public`：保留所有 `public` 声明
+- `retain_codable_properties` / `retain_equatable_properties`：保留由 `Codable` / `Equatable` 合成的属性
+- `retain_objc_accessible`：保留 `@objc` 可访问的成员
+- `disable_unused_localized_string_analysis`：跳过本地化字符串的未使用检查
+
+推送前可在本地运行（CI 使用 3.32.0 版本）：
+
+```bash
+version=3.32.0
+base="https://github.com/tiny-earth-moon/outskirts/releases/download/$version"
+curl -fsSL "$base/outskirts-$version-macos-arm64.tar.gz" -o /tmp/outskirts.tar.gz
+mkdir -p /tmp/outskirts && tar xzf /tmp/outskirts.tar.gz -C /tmp/outskirts --strip-components=1
+
+/tmp/outskirts/outskirts scan \
+  --strict --verbose --disable-update-check \
+  -- -skipPackagePluginValidation
+```
+
+确实未使用的声明请直接删除；若是误报（反射、`@objc` selector、协议见证等），请调整 `.outskirts.yml` 中的 `retain_*` 选项，不要删掉运行时仍然需要的代码。
+
 #### 4.3 风格要点
 
 - 语言是 Swift，UI 用 SwiftUI。请遵守 Swift 的命名规范（CamelCase、清晰的变量／函数名）
@@ -112,6 +139,7 @@ git diff --cached --name-only | grep '\.swift$' | xargs swiftformat
 - **SwiftFormat**：代码必须格式化正确。CI 会运行 `swiftformat . --swift-version 6.1` 并检查是否有文件被修改——如果有，CI 将失败。推送前请务必在本地运行 `swiftformat .`
 - **本地化**：所有语言的本地化字符串必须完整
 - **单元测试**：所有单元测试必须通过
+- **outskirts**：未使用代码扫描必须通过 `--strict` 检查（见 4.2）
 
 推送前可在本地运行以下检查：
 
