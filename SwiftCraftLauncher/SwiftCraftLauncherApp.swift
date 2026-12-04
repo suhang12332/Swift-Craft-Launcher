@@ -30,7 +30,7 @@ import UserNotifications
 /// The entry point and root scene of SwiftCraftLauncher.
 @main
 struct SwiftCraftLauncherApp: App {
-    @State private var playerListViewModel = PlayerListViewModel()
+    @State private var playerListViewModel: PlayerListViewModel
     @State private(set) var gameRepository: GameRepository
     @State private(set) var container = DIContainer.shared
     @State private var gameActionsProvider: GameActionsProvider
@@ -43,13 +43,16 @@ struct SwiftCraftLauncherApp: App {
 
     /// Configures global services and applies app‑level settings.
     init() {
+        let container = DIContainer.shared
+        let playerListViewModel = PlayerListViewModel()
         let repository = GameRepository()
         let gameLaunchUseCase = GameLaunchUseCase(gameRepository: repository)
+        _playerListViewModel = State(initialValue: playerListViewModel)
         _gameRepository = State(initialValue: repository)
         _gameActionsProvider = State(initialValue: GameActionsProvider(
-            container: _container.wrappedValue,
+            container: container,
             gameLaunchUseCase: gameLaunchUseCase,
-            playerListViewModel: _playerListViewModel.wrappedValue,
+            playerListViewModel: playerListViewModel,
         ))
         Self.configureURLCache()
         Self.configureNotifications(delegate: NotificationCenterDelegate.shared)
