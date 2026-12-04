@@ -24,7 +24,6 @@ struct ServerAddressEditView: View {
     @State private var isHidden: Bool
     @State private var acceptTextures: Bool
     @State private var actionViewModel = ServerAddressEditActionViewModel()
-    @State private var serverPendingDeletion: ServerAddress?
 
     var isNewServer: Bool {
         server == nil
@@ -55,21 +54,6 @@ struct ServerAddressEditView: View {
             header: { headerView },
             body: { bodyView },
             footer: { footerView },
-        )
-        .deleteConfirmationDialog(
-            pendingDeletion: $serverPendingDeletion,
-            title: "saveinfo.server.delete_title".localized(),
-            message: { server in
-                String(format: "saveinfo.server.delete_confirmation".localized(), server.name)
-            },
-            delete: { server in
-                actionViewModel.deleteServer(
-                    serverToDelete: server,
-                    gameName: gameName,
-                    dismiss: { dismiss() },
-                    onRefresh: onRefresh,
-                )
-            },
         )
         .onDisappear {
             actionViewModel.cancelInFlight()
@@ -117,10 +101,12 @@ struct ServerAddressEditView: View {
                 serverInfoCard(serverInfo)
             }
 
-            Text("saveinfo.server.name".localized())
-                .font(.headline)
-            TextField("saveinfo.server.name".localized(), text: $serverName)
-                .textFieldStyle(.roundedBorder)
+            VStack(alignment: .leading) {
+                Text("saveinfo.server.name".localized())
+                    .font(.headline)
+                TextField("saveinfo.server.name".localized(), text: $serverName)
+                    .textFieldStyle(.roundedBorder)
+            }
 
             HStack {
                 VStack(alignment: .leading) {
@@ -180,20 +166,13 @@ struct ServerAddressEditView: View {
                 dismiss()
             }
             .keyboardShortcut(.cancelAction)
-            .disabled(actionViewModel.isSaving || actionViewModel.isDeleting)
-            if !isNewServer {
-                Button("common.delete".localized()) {
-                    deleteServer()
-                }
-                .keyboardShortcut(.delete, modifiers: [])
-                .disabled(actionViewModel.isSaving || actionViewModel.isDeleting)
-            }
+            .disabled(actionViewModel.isSaving)
             Spacer()
             Button("common.save".localized()) {
                 saveServer()
             }
             .keyboardShortcut(.defaultAction)
-            .disabled(actionViewModel.isSaving || actionViewModel.isDeleting || !isFormValid)
+            .disabled(actionViewModel.isSaving || !isFormValid)
         }
     }
 
@@ -234,13 +213,5 @@ struct ServerAddressEditView: View {
         )
 
         actionViewModel.saveServer(request: request, dismiss: { dismiss() }, onRefresh: onRefresh)
-    }
-
-    private func deleteServer() {
-        guard server != nil else {
-            return
-        }
-
-        serverPendingDeletion = server
     }
 }
