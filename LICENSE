@@ -662,7 +662,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 -------------------------------------------------------------------------------
 
-                    ADDITIONAL TERMS - SOURCE ATTRIBUTION
+        ADDITIONAL TERMS - SOURCE ATTRIBUTION AND NAME USAGE
 
   This program is distributed under the GNU Affero General Public License
 v3.0 with the following additional terms (pursuant to Section 7 of the
@@ -687,9 +687,35 @@ based on this software, you must:
      - Provide a link to the original project in user-visible locations
        (such as About page, Settings page, or startup interface)
 
+  4. The following situations are considered fair use and do not require
+     the additional marking described above:
+     - Personal use and testing
+     - Contributions submitted to the original project repository
+     - Other fair use scenarios that comply with the AGPL-3.0
+
+  ADDITIONAL TERMS FOR SOFTWARE NAME USAGE:
+
+  1. If you create a modified version of this software, you must choose a
+     clearly different name for it and clearly indicate in the name that
+     it is a modified or forked version, so that users can distinguish it
+     from the original version.
+
+  2. Pursuant to Section 7(e) of the AGPL-3.0, no trademark rights are
+     granted for the use of this software's name. This does not restrict
+     your use of this software's code; it restricts only the use of the
+     same or confusingly similar names that may cause confusion.
+
   For the complete text of these additional terms, please see the file
 doc/ADDITIONAL_TERMS.md in the root directory of this distribution.
 
   These additional terms supplement but do not replace the terms of the
 GNU Affero General Public License v3.0. In case of conflict between these
 additional terms and the AGPL-3.0, the AGPL-3.0 shall prevail.
+
+  These additional terms are established pursuant to the following
+provisions of Section 7 of the AGPL-3.0:
+  - Section 7(b): Requiring preservation of specified reasonable legal
+    notices or author attributions
+  - Section 7(c): Prohibiting misrepresentation of the origin of the
+    material
+  - Section 7(e): Declining to grant rights under trademark law
