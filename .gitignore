@@ -152,5 +152,4 @@ DerivedData/
 *.key
 *.crt
 *.cer
-ed25519_priv.pem
 

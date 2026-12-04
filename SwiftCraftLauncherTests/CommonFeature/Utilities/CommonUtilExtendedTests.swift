@@ -43,6 +43,29 @@ final class CommonUtilExtendedTests: XCTestCase {
         XCTAssertFalse(result.isEmpty)
     }
 
+    func testURLIsWebURL_http() {
+        XCTAssertTrue(URL.require("http://example.com/path").isWebURL)
+    }
+
+    func testURLIsWebURL_https() {
+        XCTAssertTrue(URL.require("https://example.com/path").isWebURL)
+    }
+
+    func testURLIsWebURL_caseInsensitive() {
+        XCTAssertTrue(URL.require("HTTPS://example.com/path").isWebURL)
+    }
+
+    func testURLIsWebURL_otherScheme() {
+        XCTAssertFalse(URL.require("ftp://example.com/path").isWebURL)
+    }
+
+    func testStringIsWebURL() {
+        XCTAssertTrue("http://example.com/path".isWebURL)
+        XCTAssertTrue("https://example.com/path".isWebURL)
+        XCTAssertFalse("ftp://example.com/path".isWebURL)
+        XCTAssertFalse("not a url".isWebURL)
+    }
+
     func testIsMinecraftSnapshotVersion_weekly() {
         XCTAssertTrue(CommonUtil.isMinecraftSnapshotVersion("24w11a"))
     }

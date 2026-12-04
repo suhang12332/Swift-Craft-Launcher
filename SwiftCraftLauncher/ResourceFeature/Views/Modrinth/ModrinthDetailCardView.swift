@@ -193,7 +193,8 @@ struct ModrinthDetailCardView: View {
         VStack(alignment: .trailing, spacing: ModrinthConstants.UIConstants.spacing) {
             if query == ResourceType.minecraftJavaServer.rawValue,
                type == false {
-                serverPlayersInfoView
+                maxPlayersInfoView
+                onlinePlayersInfoView
             } else {
                 downloadInfoView
                 followerInfoView
@@ -231,37 +232,34 @@ struct ModrinthDetailCardView: View {
         return { isDisabled in onLocalDisableStateChanged(project, isDisabled) }
     }
 
-    private var serverPlayersInfoView: some View {
+    private var onlinePlayersInfoView: some View {
         ModrinthDetailCardInfoRowView(
-            icon: "person.2",
-            text: project.playersText,
-            iconColor: project.statusColor,
-            font: .subheadline,
+            icon: "person.fill",
+            text: project.onlinePlayersText,
+            iconColor: .secondary,
+        )
+    }
+
+    private var maxPlayersInfoView: some View {
+        ModrinthDetailCardInfoRowView(
+            icon: "person.2.fill",
+            text: project.maxPlayersText,
+            iconColor: .secondary,
         )
     }
 
     private var downloadInfoView: some View {
         ModrinthDetailCardInfoRowView(
             icon: "arrow.down.circle",
-            text: Self.formatNumber(project.downloads),
+            text: ModrinthProject.formatNumber(project.downloads),
         )
     }
 
     private var followerInfoView: some View {
         ModrinthDetailCardInfoRowView(
             icon: "star",
-            text: Self.formatNumber(project.follows),
+            text: ModrinthProject.formatNumber(project.follows),
         )
-    }
-
-    static func formatNumber(_ num: Int) -> String {
-        if num >= 1_000_000 {
-            return String(format: "%.1fM", Double(num) / 1_000_000)
-        } else if num >= 1000 {
-            return String(format: "%.1fk", Double(num) / 1000)
-        } else {
-            return "\(num)"
-        }
     }
 }
 

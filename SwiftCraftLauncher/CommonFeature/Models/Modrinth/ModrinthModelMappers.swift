@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 
 public extension ModrinthProjectDetail {
     /// Creates a `ModrinthProjectDetail` from the V3 API response format.
@@ -138,33 +137,9 @@ public extension ModrinthProject {
             iconUrl: detail.iconUrl,
             license: "",
             clientSide: "",
-            serverSide: "",
+            serverSide: detail.serverSide,
             fileName: detail.fileName,
         )
-    }
-
-    /// The color representing the server connection status.
-    var statusColor: Color? {
-        switch serverStatus {
-        case .checking:
-            return .blue.opacity(0.5)
-        case .success:
-            return .green
-        case .timeout, .failed:
-            return .red
-        case .unknown, nil:
-            return nil
-        }
-    }
-
-    /// The online player count text, or a placeholder when the player data is unavailable.
-    var playersText: String {
-        switch serverStatus {
-        case .checking, .unknown, .timeout, .failed:
-            return "-- / --"
-        default:
-            return "\(downloads) / \(follows)"
-        }
     }
 }
 
@@ -203,5 +178,31 @@ extension ModrinthProject {
             favicon: iconUrl,
             modinfo: nil,
         )
+    }
+
+    /// The maximum player count text, or a placeholder when the server is offline.
+    var maxPlayersText: String {
+        playerCountText(follows)
+    }
+
+    /// The online player count text, or a placeholder when the server is offline.
+    var onlinePlayersText: String {
+        playerCountText(downloads)
+    }
+
+    private func playerCountText(_ count: Int) -> String {
+        guard case .success = serverStatus else { return "--" }
+        return Self.formatNumber(count)
+    }
+
+    /// Formats large counts compactly for display, e.g. `1.2k` or `3.4M`.
+    static func formatNumber(_ num: Int) -> String {
+        if num >= 1_000_000 {
+            return String(format: "%.1fM", Double(num) / 1_000_000)
+        } else if num >= 1000 {
+            return String(format: "%.1fk", Double(num) / 1000)
+        } else {
+            return "\(num)"
+        }
     }
 }

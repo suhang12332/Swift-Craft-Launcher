@@ -14,7 +14,7 @@ import Foundation
 /// (authentication, mod platforms, GitHub, community, and so on).
 enum URLConfig {
     static func url(_ string: String) -> URL {
-        URL(string: string) ?? URL(string: "https://localhost") ?? URL(fileURLWithPath: "/")
+        URL(string: string) ?? URL(fileURLWithPath: "/")
     }
 
     enum API {

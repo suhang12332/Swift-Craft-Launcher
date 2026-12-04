@@ -169,8 +169,8 @@ extension ModrinthProjectTitleView {
             infoItems = items
         } else {
             infoItems = [
-                InfoItem(text: ModrinthDetailCardView.formatNumber(projectDetail.downloads)),
-                InfoItem(text: ModrinthDetailCardView.formatNumber(projectDetail.followers)),
+                InfoItem(text: ModrinthProject.formatNumber(projectDetail.downloads)),
+                InfoItem(text: ModrinthProject.formatNumber(projectDetail.followers)),
             ]
         }
 

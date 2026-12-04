@@ -24,6 +24,21 @@ extension ServerConnectionStatus {
 }
 
 extension URL {
+    /// Whether the URL uses the `http` scheme.
+    var isHTTP: Bool {
+        scheme?.lowercased() == "http"
+    }
+
+    /// Whether the URL uses the `https` scheme.
+    var isHTTPS: Bool {
+        scheme?.lowercased() == "https"
+    }
+
+    /// Whether the URL uses the `http` or `https` scheme.
+    var isWebURL: Bool {
+        isHTTP || isHTTPS
+    }
+
     func forceHTTPS() -> URL? {
         guard
             var components = URLComponents(
@@ -34,7 +49,7 @@ extension URL {
             return nil
         }
 
-        if components.scheme?.lowercased() == "http" {
+        if isHTTP {
             components.scheme = "https"
             return components.url
         }
@@ -44,6 +59,11 @@ extension URL {
 }
 
 extension String {
+    /// Whether the string can be parsed as an `http` or `https` URL.
+    var isWebURL: Bool {
+        URL(string: self)?.isWebURL == true
+    }
+
     /// Converts HTTP URLs in the string to HTTPS.
     func httpToHttps() -> String {
         autoreleasepool {
