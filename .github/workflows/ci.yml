@@ -163,7 +163,13 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Install Periphery
-        run: brew install periphery
+        run: |
+          curl -fsSL https://github.com/peripheryapp/periphery/releases/download/3.8.0/periphery-3.8.0.zip -o "$RUNNER_TEMP/periphery.zip"
+          mkdir -p "$RUNNER_TEMP/periphery"
+          unzip -o "$RUNNER_TEMP/periphery.zip" -d "$RUNNER_TEMP/periphery"
+          chmod +x "$RUNNER_TEMP/periphery/periphery"
+          echo "$RUNNER_TEMP/periphery" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/periphery/periphery" version
 
       - name: Run Periphery scan
         run: |
