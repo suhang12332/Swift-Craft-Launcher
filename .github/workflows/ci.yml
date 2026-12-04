@@ -153,7 +153,7 @@ jobs:
           retention-days: 7
 
   # =========================
-  # Periphery (unused code)
+  # outskirts (unused code)
   # =========================
   periphery:
     runs-on: xcode-27
@@ -162,34 +162,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Install Periphery
+      - name: Install outskirts
         run: |
-          curl -fsSL https://github.com/peripheryapp/periphery/releases/download/3.8.0/periphery-3.8.0.zip -o "$RUNNER_TEMP/periphery.zip"
-          mkdir -p "$RUNNER_TEMP/periphery"
-          unzip -o "$RUNNER_TEMP/periphery.zip" -d "$RUNNER_TEMP/periphery"
-          chmod +x "$RUNNER_TEMP/periphery/periphery"
-          echo "$RUNNER_TEMP/periphery" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/periphery/periphery" version
+          version=3.32.0
+          base="https://github.com/tiny-earth-moon/outskirts/releases/download/$version"
+          archive="outskirts-$version-macos-arm64.tar.gz"
+          curl -fsSL "$base/$archive" -o "$RUNNER_TEMP/$archive"
+          curl -fsSL "$base/$archive.sha256" -o "$RUNNER_TEMP/$archive.sha256"
+          (cd "$RUNNER_TEMP" && shasum -a 256 -c "$archive.sha256")
+          mkdir -p "$RUNNER_TEMP/outskirts"
+          tar xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/outskirts" --strip-components=1
+          echo "$RUNNER_TEMP/outskirts" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/outskirts/outskirts" version
 
-      - name: Run Periphery scan
+      - name: Run outskirts scan
         run: |
-          set -o pipefail
-          periphery scan \
+          outskirts scan \
             --format github-actions \
             --relative-results \
             --strict \
             --verbose \
             --disable-update-check \
-            --write-results periphery-results.txt \
-            -- -skipPackagePluginValidation 2>&1 | tee periphery-scan.log
-
-      - name: Upload results
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: periphery-results
-          path: |
-            periphery-results.txt
-            periphery-scan.log
-          if-no-files-found: ignore
-          retention-days: 7
+            -- -skipPackagePluginValidation
