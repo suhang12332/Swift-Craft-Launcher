@@ -12,7 +12,6 @@ import UniformTypeIdentifiers
 @MainActor
 @Observable
 class GameCreationViewModel: BaseGameFormViewModel {
-    var gameIcon = AppConstants.defaultGameIcon
     var iconImage: Image?
     var selectedGameVersion = ""
     var versionTime = ""

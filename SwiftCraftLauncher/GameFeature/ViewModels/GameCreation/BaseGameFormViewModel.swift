@@ -14,8 +14,6 @@ import SwiftUI
 class BaseGameFormViewModel {
     var isDownloading: Bool = false
     var isFormValid: Bool = false
-    var triggerConfirm: Bool = false
-    var triggerCancel: Bool = false
 
     let gameInstaller = GameInstaller()
     let gameNameValidator: GameNameValidator

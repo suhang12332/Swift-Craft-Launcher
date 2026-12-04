@@ -70,11 +70,6 @@ final class SparkleUpdateService: NSObject, SPUUpdaterDelegate, @unchecked Senda
         versionString = item.displayVersionString
     }
 
-    func updater(_: SPUUpdater, didFailToCheckForUpdatesWithError error: Error) {
-        AppLog.common.error("Update check failed: \(error.localizedDescription)")
-        updateAvailable = false
-    }
-
     func updater(_: SPUUpdater, willInstallUpdate item: SUAppcastItem) {
         AppLog.common.info("Starting update installation: \(item.versionString)")
     }
