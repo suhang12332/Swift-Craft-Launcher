@@ -34,7 +34,7 @@ struct StaticContributorAvatarView: View {
     }
 
     var body: some View {
-        if isRemoteAvatarURLString(avatar) {
+        if avatar.isWebURL {
             AvatarRemoteImageView(rawValue: avatar, size: size)
         } else {
             Text(avatar)
@@ -92,13 +92,8 @@ private func avatarPlaceholder(showLoading: Bool = false) -> some View {
         }
 }
 
-private func isRemoteAvatarURLString(_ value: String) -> Bool {
-    guard let scheme = URLComponents(string: value)?.scheme?.lowercased() else { return false }
-    return scheme == "http" || scheme == "https"
-}
-
 private func optimizedAvatarURL(from rawValue: String, size: CGFloat) -> URL? {
-    guard isRemoteAvatarURLString(rawValue), let url = URL(string: rawValue.httpToHttps()) else { return nil }
+    guard let url = URL(string: rawValue.httpToHttps()), url.isWebURL else { return nil }
 
     if url.host?.contains("github.com") == true || url.host?.contains("avatars.githubusercontent.com") == true {
         let pixelSize = Int(size * 2)

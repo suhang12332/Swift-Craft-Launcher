@@ -369,8 +369,7 @@ final class ModPackInstallViewModel: BaseGameFormViewModel {
     }
 
     var isURLValid: Bool {
-        guard let url = URL(string: urlString) else { return false }
-        return url.scheme == "http" || url.scheme == "https"
+        URL(string: urlString)?.isWebURL == true
     }
 
     var shouldShowProgress: Bool {

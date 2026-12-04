@@ -48,7 +48,7 @@ struct Player: Identifiable, Equatable, Codable {
 
     /// A Boolean value indicating whether the avatar is hosted remotely.
     var isRemote: Bool {
-        profile.avatar.hasPrefix("http://") || profile.avatar.hasPrefix("https://")
+        profile.avatar.isWebURL
     }
 
     /// The access token used for authentication.
