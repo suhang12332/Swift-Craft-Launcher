@@ -28,7 +28,8 @@ enum GameNameGenerator {
         gameVersion: String,
         includeTimestamp: Bool = true,
     ) -> String {
-        let baseName = "\(projectTitle ?? "ModPack")-\(gameVersion)"
+        let title = sanitizedNameComponent(projectTitle ?? "ModPack")
+        let baseName = "\(title.isEmpty ? "ModPack" : title)-\(gameVersion)"
 
         if includeTimestamp {
             let timestamp = DateFormatter.timestampFormatter.string(from: Date())
@@ -49,7 +50,8 @@ enum GameNameGenerator {
         modPackVersion: String,
         includeTimestamp: Bool = true,
     ) -> String {
-        let baseName = "\(modPackName)-\(modPackVersion)"
+        let name = sanitizedNameComponent(modPackName)
+        let baseName = "\(name.isEmpty ? "ModPack" : name)-\(modPackVersion)"
 
         if includeTimestamp {
             let timestamp = DateFormatter.timestampFormatter.string(from: Date())
@@ -82,5 +84,30 @@ enum GameNameGenerator {
             return "\(baseName)-\(timestamp)"
         }
         return baseName
+    }
+
+    /// Turns an arbitrary project or modpack name into a safe profile-name component.
+    ///
+    /// Modrinth titles commonly contain characters such as `:` that are rejected by
+    /// `GameNameValidator`, which would otherwise disable the install button for the
+    /// automatically generated default name.
+    private static func sanitizedNameComponent(_ raw: String) -> String {
+        let withoutPathCharacters = raw.replacingOccurrences(
+            of: "[:/\\\\]+",
+            with: " ",
+            options: .regularExpression,
+        )
+        var cleaned = withoutPathCharacters
+            .components(separatedBy: .controlCharacters)
+            .joined()
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+
+        while cleaned.contains("..") {
+            cleaned = cleaned.replacingOccurrences(of: "..", with: ".")
+        }
+
+        return cleaned.trimmingCharacters(in: CharacterSet(charactersIn: "."))
     }
 }
