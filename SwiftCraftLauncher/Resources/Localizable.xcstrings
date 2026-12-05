@@ -716,7 +716,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "微軟"
+            "value" : "Microsoft"
           }
         }
       }
@@ -1401,7 +1401,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "創建賬戶"
+            "value" : "創建帳戶"
           }
         }
       }
@@ -1538,7 +1538,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "• 離線賬戶無需網路驗證，可以在沒有網路的情況下遊戲"
+            "value" : "• 離線帳戶無需網路驗證，可以在沒有網路的情況下遊戲"
           }
         }
       }
@@ -1812,7 +1812,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "• 離線賬戶無法在正版伺服器中使用"
+            "value" : "• 離線帳戶無法在正版伺服器中使用"
           }
         }
       }
@@ -1949,7 +1949,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "• 每個玩家名只能創建一個離線賬戶"
+            "value" : "• 每個玩家名只能創建一個離線帳戶"
           }
         }
       }
@@ -2086,7 +2086,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "離線賬戶說明："
+            "value" : "離線帳戶說明："
           }
         }
       }
@@ -3045,7 +3045,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加賬戶"
+            "value" : "添加帳戶"
           }
         }
       }
@@ -6472,7 +6472,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub貢獻者"
+            "value" : "GitHub 貢獻者"
           }
         }
       }
@@ -7983,7 +7983,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該Microsoft帳戶未購買Minecraft或權限不足，請使用已購買Minecraft的帳戶登入"
+            "value" : "該 Microsoft 帳戶未購買 Minecraft 或權限不足，請使用已購買 Minecraft 的帳戶登入"
           }
         }
       }
@@ -8120,7 +8120,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minecraft存取權杖無效或已過期"
+            "value" : "Minecraft 存取權杖無效或已過期"
           }
         }
       }
@@ -8394,7 +8394,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minecraft認證失敗： Xbox Live權杖無效或已過期"
+            "value" : "Minecraft 認證失敗： Xbox Live 權杖無效或已過期"
           }
         }
       }
@@ -8532,7 +8532,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minecraft認證錯誤"
+            "value" : "Minecraft 認證錯誤"
           }
         }
       }
@@ -8669,7 +8669,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minecraft認證失敗： 該Microsoft帳戶未購買Minecraft"
+            "value" : "Minecraft 認證失敗： 該 Microsoft 帳戶未購買 Minecraft"
           }
         }
       }
@@ -8806,7 +8806,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該帳戶未購買Minecraft，請使用已購買Minecraft的Microsoft帳戶登入"
+            "value" : "該帳戶未購買 Minecraft，請使用已購買 Minecraft 的 Microsoft 帳戶登入"
           }
         }
       }
@@ -10041,7 +10041,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Java路徑未設置"
+            "value" : "Java 路徑未設定"
           }
         }
       }
@@ -10864,7 +10864,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載Authlib Injector失敗"
+            "value" : "下載 Authlib Injector 失敗"
           }
         }
       }
@@ -11275,7 +11275,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載客戶端JAR檔案失敗"
+            "value" : "下載客戶端 JAR 檔案失敗"
           }
         }
       }
@@ -11686,7 +11686,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HTTP請求失敗"
+            "value" : "HTTP 請求失敗"
           }
         }
       }
@@ -11823,7 +11823,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下載JAR檔案失敗"
+            "value" : "下載 JAR 檔案失敗"
           }
         }
       }
@@ -11960,7 +11960,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法打開JAR檔案： %@"
+            "value" : "無法打開 JAR 檔案： %@"
           }
         }
       }
@@ -12371,7 +12371,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法解析MANIFEST.MF內容"
+            "value" : "無法解析 MANIFEST.MF 內容"
           }
         }
       }
@@ -16484,7 +16484,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Java路徑選取失敗"
+            "value" : "Java 路徑選取失敗"
           }
         }
       }
@@ -16758,7 +16758,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計算檔案SHA1失敗"
+            "value" : "計算檔案 SHA1 失敗"
           }
         }
       }
@@ -17995,7 +17995,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IP地理位置檢測失敗"
+            "value" : "IP 地理位置檢測失敗"
           }
         }
       }
@@ -18132,7 +18132,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minecraft認證服務暫時不可用，請稍後重試"
+            "value" : "Minecraft 認證服務暫時不可用，請稍後重試"
           }
         }
       }
@@ -18406,7 +18406,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "網路URL錯誤"
+            "value" : "網路 URL 錯誤"
           }
         }
       }
@@ -20326,7 +20326,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無效的用戶名：用戶名不能為空"
+            "value" : "無效的使用者名稱：使用者名稱不能為空"
           }
         }
       }
@@ -20737,7 +20737,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asset資源未找到"
+            "value" : "Asset 資源未找到"
           }
         }
       }
@@ -21149,7 +21149,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "客戶端JAR檔案不存在"
+            "value" : "客戶端 JAR 檔案不存在"
           }
         }
       }
@@ -21834,7 +21834,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少Forge版本"
+            "value" : "缺少 Forge 版本"
           }
         }
       }
@@ -22384,7 +22384,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少NeoForge版本"
+            "value" : "缺少 NeoForge 版本"
           }
         }
       }
@@ -23071,7 +23071,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "找不到處理器JAR檔案： %@"
+            "value" : "找不到處理器 JAR 檔案： %@"
           }
         }
       }
@@ -23346,7 +23346,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少Quilt版本"
+            "value" : "缺少 Quilt 版本"
           }
         }
       }
@@ -23894,7 +23894,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法開啟ZIP檔案"
+            "value" : "無法開啟 ZIP 檔案"
           }
         }
       }
@@ -24579,7 +24579,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編碼categoryIds失敗"
+            "value" : "編碼 categoryIds 失敗"
           }
         }
       }
@@ -24716,7 +24716,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編碼gameVersions失敗"
+            "value" : "編碼 gameVersions 失敗"
           }
         }
       }
@@ -24853,7 +24853,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編碼modLoaderTypes失敗"
+            "value" : "編碼 modLoaderTypes 失敗"
           }
         }
       }
@@ -25401,7 +25401,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少Fabric載入器版本"
+            "value" : "缺少 Fabric 載入器版本"
           }
         }
       }
@@ -26361,7 +26361,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇的檔案不是有效的Java可執行檔案"
+            "value" : "選擇的檔案不是有效的 Java 可執行檔案"
           }
         }
       }
@@ -26498,7 +26498,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無效的Maven坐標： %@"
+            "value" : "無效的 Maven 坐標： %@"
           }
         }
       }
@@ -26635,7 +26635,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無效的項目ID"
+            "value" : "無效的項目 ID"
           }
         }
       }
@@ -26909,7 +26909,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析IP地理位置響應失敗"
+            "value" : "解析 IP 地理位置響應失敗"
           }
         }
       }
@@ -27046,7 +27046,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法編碼遊戲數據為JSON"
+            "value" : "無法編碼遊戲數據為 JSON"
           }
         }
       }
@@ -27183,7 +27183,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析JSON失敗"
+            "value" : "解析 JSON 失敗"
           }
         }
       }
@@ -27320,7 +27320,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析manifest.json失敗"
+            "value" : "解析 manifest.json 失敗"
           }
         }
       }
@@ -27457,7 +27457,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未找到manifest URL"
+            "value" : "未找到 manifest URL"
           }
         }
       }
@@ -27594,7 +27594,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析Minecraft帳戶資料響應失敗： %@"
+            "value" : "解析 Minecraft 帳戶資料響應失敗： %@"
           }
         }
       }
@@ -27731,7 +27731,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "序列化Minecraft認證請求失敗： %@"
+            "value" : "序列化 Minecraft 認證請求失敗： %@"
           }
         }
       }
@@ -27868,7 +27868,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析Minecraft訪問令牌響應失敗： %@"
+            "value" : "解析 Minecraft 訪問令牌響應失敗： %@"
           }
         }
       }
@@ -28005,7 +28005,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法啟用mmap: %@"
+            "value" : "無法啟用 mmap: %@"
           }
         }
       }
@@ -28142,7 +28142,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存mod緩存失敗： %@"
+            "value" : "儲存 mod 緩存失敗： %@"
           }
         }
       }
@@ -28553,7 +28553,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "處理器缺少JAR檔案配置"
+            "value" : "處理器缺少 JAR 檔案配置"
           }
         }
       }
@@ -28828,7 +28828,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "項目ID不能為空"
+            "value" : "項目 ID 不能為空"
           }
         }
       }
@@ -29378,7 +29378,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "構建搜索URL失敗"
+            "value" : "構建搜索 URL 失敗"
           }
         }
       }
@@ -29515,7 +29515,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SHA1校驗失敗"
+            "value" : "SHA1 校驗失敗"
           }
         }
       }
@@ -29789,7 +29789,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SQL執行失敗： %@"
+            "value" : "SQL 執行失敗： %@"
           }
         }
       }
@@ -29926,7 +29926,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法準備SQL語句： %@"
+            "value" : "無法準備 SQL 語句： %@"
           }
         }
       }
@@ -30748,7 +30748,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用戶名編碼失敗"
+            "value" : "使用者名稱編碼失敗"
           }
         }
       }
@@ -31022,7 +31022,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析 %@ 版本清單失敗： %@"
+            "value" : "解析 %@ 版本清單失敗：%@"
           }
         }
       }
@@ -31296,7 +31296,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "序列化Xbox Live認證請求失敗： %@"
+            "value" : "序列化 Xbox Live 認證請求失敗：%@"
           }
         }
       }
@@ -31433,7 +31433,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析Xbox Live令牌響應失敗： %@"
+            "value" : "解析 Xbox Live 令牌響應失敗：%@"
           }
         }
       }
@@ -31570,7 +31570,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "序列化XSTS認證請求失敗： %@"
+            "value" : "序列化 XSTS 認證請求失敗：%@"
           }
         }
       }
@@ -31707,7 +31707,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析XSTS令牌響應失敗： %@"
+            "value" : "解析 XSTS 令牌失敗：%@"
           }
         }
       }
@@ -31981,7 +31981,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解析Yggdrasil玩家資料失敗：格式無法識別"
+            "value" : "解析 Yggdrasil 玩家資料失敗：格式無法識別"
           }
         }
       }
@@ -32118,7 +32118,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在ZIP檔案中未找到Zulu資料夾"
+            "value" : "在 ZIP 檔案中未找到 Zulu 資料夾"
           }
         }
       }
@@ -32256,7 +32256,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fabric加載器"
+            "value" : "Fabric 加載器"
           }
         }
       }
@@ -34179,7 +34179,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge加載器"
+            "value" : "Forge 加載器"
           }
         }
       }
@@ -34316,7 +34316,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您正在使用第三方帳號。啟動遊戲時需要authlib-injector才能連接認證伺服器。\n\n點擊繼續則不使用authlib-injector啟動遊戲，可能無法登入或同步皮膚。\n\n若要使用authlib-injector，請前往啟動器設定中的玩家設定進行下載。"
+            "value" : "您正在使用第三方帳號。啟動遊戲時需要 authlib-injector 才能連接認證伺服器。\n\n點擊繼續則不使用 authlib-injector 啟動遊戲，可能無法登入或同步皮膚。\n\n若要使用 authlib-injector，請前往啟動器設定中的玩家設定進行下載。"
           }
         }
       }
@@ -34453,7 +34453,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未找到Authlib Injector"
+            "value" : "未找到 Authlib Injector"
           }
         }
       }
@@ -40640,7 +40640,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub討論區"
+            "value" : "GitHub 討論區"
           }
         }
       }
@@ -40778,7 +40778,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QQ群"
+            "value" : "QQ 群"
           }
         }
       }
@@ -42564,7 +42564,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無效的回調URL"
+            "value" : "無效的回調 URL"
           }
         }
       }
@@ -43112,7 +43112,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在驗證賬戶信息"
+            "value" : "正在驗證帳戶信息"
           }
         }
       }
@@ -43249,7 +43249,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請點擊「前往購買」按鈕來購買Minecraft"
+            "value" : "請點擊「前往購買」按鈕來購買 Minecraft"
           }
         }
       }
@@ -43798,7 +43798,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用Microsoft帳戶登入Minecraft"
+            "value" : "使用 Microsoft 帳戶登入 Minecraft"
           }
         }
       }
@@ -48327,7 +48327,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "貼上整合包檔案的直鏈下載地址（.zip或.mrpack）。連結應直接指向檔案，而非下載頁面或重定向URL。"
+            "value" : "貼上整合包檔案的直鏈下載地址（.zip 或.mrpack）。連結應直接指向檔案，而非下載頁面或重定向 URL。"
           }
         }
       }
@@ -51630,7 +51630,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PNG 64×64或舊版64×32"
+            "value" : "PNG 64×64 或舊版 64×32"
           }
         }
       }
@@ -59443,7 +59443,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定Minecraft的最小和最大記憶體分配。最小值（Xms）是遊戲啟動時分配的初始記憶體，最大值（Xmx）是遊戲可以使用的最大記憶體。"
+            "value" : "設定 Minecraft 的最小和最大記憶體分配。最小值（Xms）是遊戲啟動時分配的初始記憶體，最大值（Xmx）是遊戲可以使用的最大記憶體。"
           }
         }
       }
@@ -61364,7 +61364,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "G1垃圾回收器，平衡性能和延遲，適合大多數場景"
+            "value" : "G1 垃圾回收器，平衡性能和延遲，適合大多數場景"
           }
         }
       }
@@ -62186,7 +62186,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shenandoah垃圾回收器，低暫停時間，適合需要穩定性能的場景"
+            "value" : "Shenandoah 垃圾回收器，低暫停時間，適合需要穩定性能的場景"
           }
         }
       }
@@ -62460,7 +62460,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZGC垃圾回收器，極低延遲，適合對響應時間要求極高的場景"
+            "value" : "ZGC 垃圾回收器，極低延遲，適合對響應時間要求極高的場景"
           }
         }
       }
@@ -62598,7 +62598,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記憶體設置："
+            "value" : "記憶體設定："
           }
         }
       }
@@ -63150,7 +63150,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基礎JVM優化，提升效能"
+            "value" : "基礎 JVM 優化，提升效能"
           }
         }
       }
@@ -63426,7 +63426,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大優化，包括Aikar標誌，獲得最佳效能"
+            "value" : "最大優化，包括 Aikar 標誌，獲得最佳效能"
           }
         }
       }
@@ -63564,7 +63564,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Java路徑："
+            "value" : "Java 路徑："
           }
         }
       }
@@ -63702,7 +63702,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Java可執行檔案的路徑。點擊選擇或重置為預設路徑。"
+            "value" : "Java 可執行檔案的路徑。點擊選擇或重置為預設路徑。"
           }
         }
       }
@@ -63977,7 +63977,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暫無JRE"
+            "value" : "暫無 JRE"
           }
         }
       }
@@ -64253,7 +64253,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Java執行環境："
+            "value" : "Java 執行環境："
           }
         }
       }
@@ -64801,7 +64801,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通用"
+            "value" : "一般"
           }
         }
       }
@@ -65488,7 +65488,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請前往系統設定 -> 一般 -> 語言與地區 -> 應用程式 處修改。翻譯由機器生成，未經人工審核，可能不準確。如果你發現問題，請使用「幫助/回報問題」。"
+            "value" : "請前往系統設定 -> 一般 -> 語言與地區 -> 應用程式 處修改。翻譯由機器生成，未經人工審核，可能不準確。如果你發現問題，請使用「輔助說明/回報問題」。"
           }
         }
       }
@@ -66584,7 +66584,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "啟用後，三方登入和微軟登入將使用獨立的無痕瀏覽器工作階段，不會共享系統瀏覽器的Cookie，每次登入可能需要重新輸入帳號密碼。"
+            "value" : "啟用後，三方登入和 Microsoft 登入將使用獨立的無痕瀏覽器工作階段，不會共享系統瀏覽器的 Cookie，每次登入可能需要重新輸入帳號密碼。"
           }
         }
       }
@@ -68504,7 +68504,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該路徑的設置只會影響到遊戲存檔、mod、光影等其他資源的儲存位置。"
+            "value" : "該路徑的設定只會影響到遊戲存檔、mod、光影等其他資源的儲存位置。"
           }
         }
       }
@@ -73862,7 +73862,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未選擇Yggdrasil伺服器"
+            "value" : "未選擇 Yggdrasil 伺服器"
           }
         }
       }
@@ -74273,7 +74273,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇Yggdrasil登入皮膚站"
+            "value" : "選擇 Yggdrasil 登入皮膚站"
           }
         }
       }
@@ -74410,7 +74410,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇用於帳號驗證和資料獲取的Yggdrasil伺服器。現階段對第三方伺服器的支援較少，我們計劃在未来對接更多伺服器。"
+            "value" : "選擇用於帳號驗證和資料獲取的 Yggdrasil 伺服器。現階段對第三方伺服器的支援較少，我們計劃在未来對接更多伺服器。"
           }
         }
       }
