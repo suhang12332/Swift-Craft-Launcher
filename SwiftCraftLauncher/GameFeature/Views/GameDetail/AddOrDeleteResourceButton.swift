@@ -21,7 +21,6 @@ struct AddOrDeleteResourceButton: View {
     private var playerListViewModel
     @Binding var isResourceDisabled: Bool
     @Binding var selectedItem: SidebarItem
-    var onResourceChanged: (() -> Void)?
 
     @State private var viewModel: AddOrDeleteResourceButtonViewModel
     @State private var serverToEdit: ServerAddress?
@@ -34,7 +33,6 @@ struct AddOrDeleteResourceButton: View {
         query: String,
         type: Bool,
         selectedItem: Binding<SidebarItem>,
-        onResourceChanged: (() -> Void)? = nil,
         scannedDetailIds: Set<String> = [],
         onScannedHashAdded: ((String) -> Void)? = nil,
         isResourceDisabled: Binding<Bool> = .constant(false),
@@ -46,7 +44,6 @@ struct AddOrDeleteResourceButton: View {
         self.query = query
         self.type = type
         _selectedItem = selectedItem
-        self.onResourceChanged = onResourceChanged
         self.scannedDetailIds = scannedDetailIds
         _isResourceDisabled = isResourceDisabled
 
@@ -58,7 +55,6 @@ struct AddOrDeleteResourceButton: View {
                 gameInfo: gameInfo,
                 query: query,
                 type: type,
-                onResourceChanged: onResourceChanged,
                 onResourceUpdated: onResourceUpdated,
                 onToggleDisableState: onToggleDisableState,
                 setIsResourceDisabled: { isResourceDisabled.wrappedValue = $0 },
@@ -86,7 +82,6 @@ struct AddOrDeleteResourceButton: View {
                         server: server,
                         gameName: gameInfo?.gameName ?? "",
                         serverInfo: project.serverInfo,
-                        onRefresh: onResourceChanged,
                     )
                 }
             }

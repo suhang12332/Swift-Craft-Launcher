@@ -11,5 +11,5 @@ import Foundation
 extension Notification.Name {
     static let playerUpdated = Notification.Name("SwiftCraftLauncher.PlayerUpdated")
 
-    static let localResourceImported = Notification.Name("SwiftCraftLauncher.LocalResourceImported")
+    static let localResourceChanged = Notification.Name("SwiftCraftLauncher.LocalResourceChanged")
 }

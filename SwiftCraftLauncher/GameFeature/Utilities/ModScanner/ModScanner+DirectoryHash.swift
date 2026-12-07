@@ -17,14 +17,15 @@ extension ModScanner {
     }
 
     /// Rebuilds the hash set for a directory, updating both the general cache and the mod installation cache when applicable.
-    /// - Parameter notify: When `true`, posts `.localResourceImported` after the rebuild. Initial cache population passes `false`
-    ///   so opening a game does not trigger a redundant UI refresh.
+    /// - Parameter notify: When `true`, posts `.localResourceChanged` after the rebuild if the hash set changed.
+    ///   Initial cache population passes `false` so opening a game does not trigger a redundant UI refresh.
     func rebuildDirectoryHashes(
         dir: URL,
         gameNameHint: String? = nil,
         notify: Bool = true,
     ) async throws -> Set<String> {
         let standardizedDir = dir.standardizedFileURL
+        let previousHashes = await DIContainer.shared.core.directoryHashCache.get(for: standardizedDir)
         let jarFiles = try readJarZipFiles(from: standardizedDir)
 
         let concurrentCount = DIContainer.shared.ui.gameSettingsManager.concurrentDownloads
@@ -63,10 +64,12 @@ extension ModScanner {
             )
         }
 
-        if notify {
+        // A pure rename keeps file contents intact, so the hash set is unchanged and the resource set
+        // did not really change. Toggling `.disable` is exactly that; announcing it only re-scans the UI.
+        if notify, previousHashes != hashes {
             await MainActor.run {
                 NotificationCenter.default.post(
-                    name: .localResourceImported,
+                    name: .localResourceChanged,
                     object: nil,
                     userInfo: ["gameName": resolvedGameName],
                 )

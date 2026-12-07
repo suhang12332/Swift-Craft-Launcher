@@ -80,7 +80,7 @@ struct SaveInfoView: View {
                 }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .localResourceImported)) { notification in
+        .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
             guard notification.userInfo?["gameName"] as? String == gameName else { return }
             manager.loadData()
         }
