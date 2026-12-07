@@ -18,7 +18,9 @@ import Observation
 @Observable
 final class PlayerStore {
     private(set) var players: [Player] = []
-    private(set) var currentPlayer: Player?
+
+    /// Derived from `players` so the two can never disagree about who is current.
+    var currentPlayer: Player? { players.first { $0.isCurrent } }
 
     private let persistence = DIContainer.shared.ui.playerDataManager
 
@@ -32,20 +34,20 @@ final class PlayerStore {
     func reload() throws {
         var loaded = try persistence.loadPlayersThrowing()
 
-        guard let current = loaded.first(where: { $0.isCurrent }) else {
+        guard loaded.contains(where: { $0.isCurrent }) else {
             guard !loaded.isEmpty else {
-                commit([], current: nil)
+                commit([])
                 return
             }
 
             loaded[0].isCurrent = true
-            try persistence.savePlayersThrowing(loaded)
-            commit(loaded, current: loaded[0])
+            try persistence.saveProfilesThrowing(loaded)
+            commit(loaded)
             AppLog.player.debug("No current player found, selected first player: \(loaded[0].name)")
             return
         }
 
-        commit(loaded, current: current)
+        commit(loaded)
     }
 
     /// Persists `player`, then replaces its in-memory copy.
@@ -62,7 +64,7 @@ final class PlayerStore {
 
         var next = players
         next[index] = player
-        commit(next, current: currentPlayer?.id == player.id ? player : currentPlayer)
+        commit(next)
         AppLog.player.debug("Player updated in store: \(player.name)")
     }
 
@@ -84,9 +86,9 @@ final class PlayerStore {
             next[i].isCurrent = (i == index)
         }
 
-        try persistence.savePlayersThrowing(next)
+        try persistence.saveProfilesThrowing(next)
 
-        commit(next, current: next[index])
+        commit(next)
     }
 
     /// The player with the given identifier, if it is currently loaded.
@@ -97,8 +99,7 @@ final class PlayerStore {
         players.first { $0.id == id }
     }
 
-    private func commit(_ players: [Player], current: Player?) {
+    private func commit(_ players: [Player]) {
         self.players = players
-        currentPlayer = current
     }
 }
