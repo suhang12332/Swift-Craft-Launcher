@@ -210,6 +210,6 @@ struct ServerAddressEditView: View {
             acceptTextures: acceptTextures,
         )
 
-        actionViewModel.saveServer(request: request, dismiss: { dismiss() })
+        actionViewModel.saveServer(request: request) { dismiss() }
     }
 }
