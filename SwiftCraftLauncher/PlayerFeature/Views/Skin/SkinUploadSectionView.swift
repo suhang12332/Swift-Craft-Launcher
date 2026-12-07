@@ -68,10 +68,10 @@ struct SkinUploadSectionView: View {
 
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Drop skin file here or click to select")
+                    Text("skin.upload.drop_hint".localized())
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    Text("PNG 64×64 or legacy 64×32")
+                    Text("skin.upload.format_hint".localized())
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }

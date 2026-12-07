@@ -51,7 +51,7 @@ extension BaseGameFormViewModel {
             i18nKey: "error.filesystem.file_access_failed",
             level: .notification,
         )
-        handleNonCriticalError(globalError, message: "error.file.access.failed".localized())
+        handleNonCriticalError(globalError, message: "error.filesystem.file_access_failed".localized())
     }
 
     func handleFileReadError(_: Error, context _: String) {
@@ -59,6 +59,6 @@ extension BaseGameFormViewModel {
             i18nKey: "error.filesystem.file_read_failed",
             level: .notification,
         )
-        handleNonCriticalError(globalError, message: "error.file.read.failed".localized())
+        handleNonCriticalError(globalError, message: "error.filesystem.file_read_failed".localized())
     }
 }

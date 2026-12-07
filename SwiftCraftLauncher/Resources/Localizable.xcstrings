@@ -7300,140 +7300,140 @@
         }
       }
     },
-    "Drop skin file here or click to select" : {
+    "skin.upload.drop_hint" : {
       "comment" : "Skin file drop area instruction",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسحب ملف السكن هنا أو انقر للاختيار"
+            "value" : "اسحب ملف السكن هنا"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Træk skin-fil her eller klik for at vælge"
+            "value" : "Træk skin-fil her"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skin-Datei hier ablegen oder zum Auswählen klicken"
+            "value" : "Skin-Datei hier ablegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop skin file here or click to select"
+            "value" : "Drop skin file here"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suelta el archivo de skin aquí o haz clic para seleccionar"
+            "value" : "Suelta el archivo de skin aquí"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pudota skin-tiedosto tähän tai klikkaa valitaksesi"
+            "value" : "Pudota skin-tiedosto tähän"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déposez le fichier skin ici ou cliquez pour sélectionner"
+            "value" : "Déposez le fichier skin ici"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "स्किन फ़ाइल यहाँ छोड़ें या चुनने के लिए क्लिक करें"
+            "value" : "स्किन फ़ाइल यहाँ छोड़ें"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rilascia il file skin qui o clicca per selezionare"
+            "value" : "Rilascia il file skin qui"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スキンファイルをここにドロップするか、クリックして選択"
+            "value" : "スキンファイルをここにドロップ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스킨 파일을 여기에 드롭하거나 클릭하여 선택"
+            "value" : "스킨 파일을 여기에 드롭"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slipp skin-fil her eller klikk for å velge"
+            "value" : "Slipp skin-fil her"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep skin-bestand hierheen of klik om te selecteren"
+            "value" : "Sleep skin-bestand hierheen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upuść plik skóry tutaj lub kliknij, aby wybrać"
+            "value" : "Upuść plik skóry tutaj"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solte o arquivo de skin aqui ou clique para selecionar"
+            "value" : "Solte o arquivo de skin aqui"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите файл скина сюда или нажмите для выбора"
+            "value" : "Перетащите файл скина сюда"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Släpp skin-fil här eller klicka för att välja"
+            "value" : "Släpp skin-fil här"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วางไฟล์สกินที่นี่หรือคลิกเพื่อเลือก"
+            "value" : "วางไฟล์สกินที่นี่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skin dosyasını buraya bırakın veya seçmek için tıklayın"
+            "value" : "Skin dosyasını buraya bırakın"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thả tệp skin vào đây hoặc nhấp để chọn"
+            "value" : "Thả tệp skin vào đây"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将皮肤文件拖放到此处或点击选择"
+            "value" : "将皮肤文件拖放到此处"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將皮膚檔案拖放到此處或點擊選擇"
+            "value" : "將皮膚檔案拖放到此處"
           }
         }
       }
@@ -46546,6 +46546,144 @@
         }
       }
     },
+    "modpack.install.unavailable" : {
+      "comment" : "Mod pack installation unavailable error",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تثبيت حزمة التعديلات غير متاح."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation af modpakke er ikke tilgængelig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Installation des Modpacks ist nicht verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mod pack installation is unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La instalación del modpack no está disponible."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modipaketin asennus ei ole käytettävissä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'installation du modpack n'est pas disponible."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडपैक इंस्टॉलेशन उपलब्ध नहीं है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'installazione del modpack non è disponibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モッドパックのインストールは利用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모드팩 설치를 사용할 수 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installasjon av modpakke er ikke tilgjengelig."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installatie van modpacks is niet beschikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalacja modpacka jest niedostępna."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A instalação do modpack não está disponível."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установка модпака недоступна."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation av modpaket är inte tillgänglig."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การติดตั้งมอดแพ็กไม่พร้อมใช้งาน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mod paketi yüklemesi kullanılamıyor."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể cài đặt modpack."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整合包安装不可用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整合包安裝無法使用。"
+          }
+        }
+      }
+    },
     "modpack.processing.subtitle.local" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -51359,7 +51497,7 @@
         }
       }
     },
-    "PNG 64×64 or legacy 64×32" : {
+    "skin.upload.format_hint" : {
       "comment" : "PNG image format specification for skin files",
       "extractionState" : "manual",
       "localizations" : {

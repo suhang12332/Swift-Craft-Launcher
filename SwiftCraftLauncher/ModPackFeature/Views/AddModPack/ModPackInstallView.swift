@@ -254,7 +254,7 @@ struct ModPackInstallView: View {
 
     private func errorView(message: String) -> some View {
         VStack(spacing: 24) {
-            Image(systemName: "square.and.arrow.up.trianglebadge.exclamationmark")
+            Image(systemName: "square.and.arrow.down.badge.xmark")
                 .symbolRenderingMode(.multicolor)
                 .symbolVariant(.none)
                 .foregroundStyle(.secondary)
