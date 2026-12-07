@@ -11,26 +11,35 @@ import XCTest
 /// Verifies that `.localResourceChanged` is only posted when the directory's resource set really changed,
 /// so that a pure rename (toggling a resource's `.disable` suffix) does not re-scan the UI.
 final class ModScannerDirectoryHashNotificationTests: XCTestCase {
-    private var temporaryProfile: URL!
+    private var temporaryProfile: URL?
 
     override func setUpWithError() throws {
-        // Resolve symlinks (`/var` -> `/private/var`) so FSEvents-reported paths match the watch prefix.
-        temporaryProfile = FileManager.default.temporaryDirectory
+        let profile = FileManager.default.temporaryDirectory
             .resolvingSymlinksInPath()
             .appendingPathComponent("HashNotificationTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(
-            at: temporaryProfile.appendingPathComponent("mods", isDirectory: true),
+            at: profile.appendingPathComponent("mods", isDirectory: true),
             withIntermediateDirectories: true,
         )
+        temporaryProfile = profile
     }
 
     override func tearDownWithError() throws {
-        try? FileManager.default.removeItem(at: temporaryProfile)
+        if let temporaryProfile {
+            try? FileManager.default.removeItem(at: temporaryProfile)
+        }
         temporaryProfile = nil
     }
 
+    private var profileURL: URL {
+        guard let temporaryProfile else {
+            preconditionFailure("setUpWithError must run before the test body")
+        }
+        return temporaryProfile
+    }
+
     private var modsDirectory: URL {
-        temporaryProfile.appendingPathComponent("mods", isDirectory: true)
+        profileURL.appendingPathComponent("mods", isDirectory: true)
     }
 
     private func writeJar(_ name: String, contents: String) throws -> URL {
@@ -114,7 +123,7 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         try await rebuild(notify: false)
 
         let registry = DIContainer.shared.core.modDirectoryWatcherRegistry
-        await registry.setActiveGameDirectory(temporaryProfile)
+        await registry.setActiveGameDirectory(profileURL)
         await registry.ensureWatching(directoryURL: modsDirectory, gameNameHint: "HashNotificationTests")
 
         let added = expectation(forNotification: .localResourceChanged, object: nil)
@@ -128,7 +137,7 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         try await rebuild(notify: false)
 
         let registry = DIContainer.shared.core.modDirectoryWatcherRegistry
-        await registry.setActiveGameDirectory(temporaryProfile)
+        await registry.setActiveGameDirectory(profileURL)
         await registry.ensureWatching(directoryURL: modsDirectory, gameNameHint: "HashNotificationTests")
 
         let notExpected = expectation(forNotification: .localResourceChanged, object: nil)
