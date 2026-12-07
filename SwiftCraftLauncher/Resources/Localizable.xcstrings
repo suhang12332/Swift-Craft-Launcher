@@ -35138,7 +35138,7 @@
       }
     },
     "favorites.filter" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
