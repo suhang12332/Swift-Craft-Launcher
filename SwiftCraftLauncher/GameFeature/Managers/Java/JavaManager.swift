@@ -50,13 +50,12 @@ class JavaManager {
     }
 
     func canJavaRun(at javaPath: String) async -> Bool {
-        guard let result = await runJavaCommand(at: javaPath, arguments: ["-version"]) else {
-            AppLog.game.error("Java launch verification failed to start: \(javaPath)")
+        guard let exitCode = await runJavaCommand(at: javaPath) else {
             return false
         }
 
-        guard result.exitCode == 0 else {
-            AppLog.game.error("Java launch verification failed, exit code: \(result.exitCode)")
+        guard exitCode == 0 else {
+            AppLog.game.error("Java launch verification failed, exit code: \(exitCode)")
             return false
         }
 
@@ -64,27 +63,33 @@ class JavaManager {
         return true
     }
 
-    private func runJavaCommand(at javaPath: String, arguments: [String]) async -> (exitCode: Int32, output: Data)? {
-        await Task.detached(priority: .userInitiated) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: javaPath)
-            process.arguments = arguments
+    private func runJavaCommand(at javaPath: String) async -> Int32? {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: javaPath)
+        process.arguments = ["-version"]
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
 
-            let pipe = Pipe()
-            process.standardOutput = pipe
-            process.standardError = pipe
+        do {
+            try process.run()
+        } catch {
+            AppLog.game.error("Failed to run Java command at \(javaPath): \(error.localizedDescription)")
+            return nil
+        }
 
-            do {
-                try process.run()
-                process.waitUntilExit()
+        let deadline = Date().addingTimeInterval(5)
+        while process.isRunning, Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
 
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                return (process.terminationStatus, data)
-            } catch {
-                AppLog.game.error("Failed to run Java command at \(javaPath): \(error.localizedDescription)")
-                return nil
-            }
-        }.value
+        guard !process.isRunning else {
+            AppLog.game.error("Java launch verification timed out: \(javaPath)")
+            process.terminate()
+            return nil
+        }
+
+        return process.terminationStatus
     }
 
     /// Ensures a Java runtime exists for the specified version, downloading if necessary.
