@@ -144,35 +144,15 @@ class PlayerDataManager {
         AppLog.player.debug("Player deleted (ID: \(id))")
     }
 
-    /// Saves an array of players, throwing on failure.
+    /// Persists only the profiles, leaving Keychain credentials untouched.
     ///
-    /// Profiles and credentials are persisted separately. Deleting a player's
-    /// credential is handled by ``deletePlayer(byID:)``.
+    /// Use this when a change touches profile fields alone — switching the current player,
+    /// for example — so credentials are not rewritten on every such change.
     ///
-    /// - Parameter players: The players to save.
-    /// - Throws: A `GlobalError` if saving fails.
-    func savePlayersThrowing(_ players: [Player]) throws {
-        var profiles: [UserProfile] = []
-        var credentials: [AuthCredential] = []
-
-        for player in players {
-            profiles.append(player.profile)
-            if let credential = player.credential {
-                credentials.append(credential)
-            }
-        }
-
-        try profileStore.saveProfilesThrowing(profiles)
-
-        for credential in credentials where !credentialStore.saveCredential(credential) {
-            throw GlobalError.validation(
-                i18nKey: "error.validation.credential_save_failed",
-                level: .notification,
-                message: "Failed to save credential to Keychain for userId: \(credential.userId)",
-            )
-        }
-
-        AppLog.player.debug("Player data saved")
+    /// - Parameter players: The players whose profiles should be written.
+    /// - Throws: A `GlobalError` if the profiles cannot be encoded.
+    func saveProfilesThrowing(_ players: [Player]) throws {
+        try profileStore.saveProfilesThrowing(players.map(\.profile))
     }
 
     /// Persists an existing player's profile and credential.
