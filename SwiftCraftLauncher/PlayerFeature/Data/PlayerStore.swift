@@ -68,7 +68,7 @@ final class PlayerStore {
         AppLog.player.debug("Player updated in store: \(player.name)")
     }
 
-    /// Marks `id` as the current player and persists the selection.
+    /// Sets `id` as the current player and persists the selection.
     ///
     /// - Parameter id: The identifier of the player to select.
     /// - Throws: A `GlobalError` if the player is unknown or the selection cannot be persisted.
