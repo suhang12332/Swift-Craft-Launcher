@@ -34,7 +34,7 @@ final class PlayerStore {
     func reload() throws {
         var loaded = try persistence.loadPlayersThrowing()
 
-        guard loaded.contains(where: { $0.isCurrent }) else {
+        guard loaded.contains(where: \.isCurrent) else {
             guard !loaded.isEmpty else {
                 commit([])
                 return
