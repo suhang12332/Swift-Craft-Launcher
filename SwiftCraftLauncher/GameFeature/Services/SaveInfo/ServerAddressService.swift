@@ -225,5 +225,17 @@ class ServerAddressService {
         try encodedData.write(to: serversDatURL)
 
         AppLog.game.debug("Successfully saved \(servers.count) server addresses to servers.dat")
+
+        // `servers.dat` lives in the profile root, outside every directory the file system watcher
+        // covers, so no FSEvents callback announces this change. Posting here keeps every write path
+        // (add, edit, delete, and one-click installs from Modrinth) covered in a single place instead
+        // of making each caller remember to post.
+        await MainActor.run {
+            NotificationCenter.default.post(
+                name: .localResourceChanged,
+                object: nil,
+                userInfo: ["gameName": gameName],
+            )
+        }
     }
 }

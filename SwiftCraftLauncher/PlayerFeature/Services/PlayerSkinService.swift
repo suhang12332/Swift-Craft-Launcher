@@ -90,10 +90,9 @@ enum PlayerSkinService {
     /// - Returns: `true` if the update was successful.
     private static func updatePlayerSkinInfo(uuid: String, skinInfo: PublicSkinInfo) async -> Bool {
         do {
-            let dataManager = DIContainer.shared.ui.playerDataManager
-            let players = try dataManager.loadPlayersThrowing()
+            let store = await DIContainer.shared.ui.playerStore
 
-            guard let player = players.first(where: { $0.id == uuid }) else {
+            guard let player = await store.player(id: uuid) else {
                 AppLog.player.error("Player not found for UUID: \(uuid)")
                 return false
             }
@@ -105,11 +104,9 @@ enum PlayerSkinService {
                 isCurrent: player.isCurrent,
             )
 
-            let updatedCredential = player.credential
+            let updatedPlayer = Player(profile: updatedProfile, credential: player.credential)
 
-            let updatedPlayer = Player(profile: updatedProfile, credential: updatedCredential)
-
-            try dataManager.updatePlayer(updatedPlayer)
+            try await store.update(updatedPlayer)
 
             return true
         } catch {

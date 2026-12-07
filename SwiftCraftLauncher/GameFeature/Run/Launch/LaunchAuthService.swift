@@ -89,9 +89,8 @@ struct LaunchAuthService {
     }
 
     private func persistPlayer(_ player: Player) -> Error? {
-        let dataManager = DIContainer.shared.ui.playerDataManager
         do {
-            try dataManager.updatePlayer(player)
+            try DIContainer.shared.ui.playerStore.update(player)
             AppLog.game.debug("Updated token info in player data manager")
             return nil
         } catch {

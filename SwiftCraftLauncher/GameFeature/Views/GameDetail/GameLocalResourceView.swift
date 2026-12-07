@@ -36,7 +36,6 @@ struct GameLocalResourceView: View {
                 viewModel: viewModel,
                 selectedItem: $selectedItem,
                 selectedProjectId: $selectedProjectId,
-                onResourceChanged: viewModel.refreshResources,
             )
             if viewModel.isLoadingMore {
                 loadingMoreIndicator
@@ -66,7 +65,7 @@ struct GameLocalResourceView: View {
         .onDisappear {
             viewModel.onDisappear()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .localResourceImported)) { notification in
+        .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
             guard notification.userInfo?["gameName"] as? String == game.gameName else { return }
             viewModel.refreshResources()
         }

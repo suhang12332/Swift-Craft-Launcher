@@ -41,7 +41,7 @@ final class ServerAddressEditActionViewModel {
         let acceptTextures: Bool
     }
 
-    func saveServer(request: SaveRequest, dismiss: @escaping () -> Void, onRefresh: (() -> Void)?) {
+    func saveServer(request: SaveRequest, dismiss: @escaping () -> Void) {
         let trimmedName = request.name.trimmingCharacters(in: .whitespaces)
         let trimmedAddress = request.address.trimmingCharacters(in: .whitespaces)
 
@@ -98,7 +98,6 @@ final class ServerAddressEditActionViewModel {
 
                 isSaving = false
                 dismiss()
-                onRefresh?()
             } catch is CancellationError {
                 isSaving = false
             } catch {

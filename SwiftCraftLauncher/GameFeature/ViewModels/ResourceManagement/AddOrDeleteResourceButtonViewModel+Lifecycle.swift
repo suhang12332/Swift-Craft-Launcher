@@ -103,7 +103,6 @@ extension AddOrDeleteResourceButtonViewModel {
             if let servers {
                 try? await DIContainer.shared.system.serverAddressService.saveServerAddresses(servers, for: gameName)
             }
-            onResourceChanged?()
         }
     }
 

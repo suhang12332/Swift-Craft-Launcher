@@ -41,13 +41,13 @@ struct MinecraftFriendsMicrosoftPlayerSideEffects {
         )
     }
 
-    /// Persists the given player. `PlayerDataManager` posts the `playerUpdated`
-    /// notification after a successful save.
+    /// Persists the given player through ``PlayerStore``, which commits the same value to the
+    /// in-memory list that every view observes.
     ///
     /// - Parameter updated: The player to persist.
     func persistPlayerIfNeeded(_ updated: Player) {
         do {
-            try dataManager.updatePlayer(updated)
+            try DIContainer.shared.ui.playerStore.update(updated)
         } catch {
             reportGlobalError(error)
         }

@@ -38,7 +38,6 @@ final class AddOrDeleteResourceButtonViewModel {
     let query: String
     let type: Bool
 
-    let onResourceChanged: (() -> Void)?
     let onToggleDisableState: ((Bool) -> Void)?
     let onResourceUpdated: ((String, String, String, String?) -> Void)?
     let setIsResourceDisabled: (Bool) -> Void
@@ -54,7 +53,6 @@ final class AddOrDeleteResourceButtonViewModel {
         gameInfo: GameVersionInfo?,
         query: String,
         type: Bool,
-        onResourceChanged: (() -> Void)?,
         onResourceUpdated: ((String, String, String, String?) -> Void)?,
         onToggleDisableState: ((Bool) -> Void)?,
         setIsResourceDisabled: @escaping (Bool) -> Void,
@@ -66,7 +64,6 @@ final class AddOrDeleteResourceButtonViewModel {
         self.gameInfo = gameInfo
         self.query = query
         self.type = type
-        self.onResourceChanged = onResourceChanged
         self.onResourceUpdated = onResourceUpdated
         self.onToggleDisableState = onToggleDisableState
         self.setIsResourceDisabled = setIsResourceDisabled

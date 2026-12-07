@@ -53,9 +53,8 @@ final class ContentToolbarViewModel {
 
             if validatedPlayer.authAccessToken != player.authAccessToken {
                 AppLog.main.info("Token updated for player \(player.name), saving to data manager")
-                let dataManager = DIContainer.shared.ui.playerDataManager
                 do {
-                    try dataManager.updatePlayer(validatedPlayer)
+                    try DIContainer.shared.ui.playerStore.update(validatedPlayer)
                     AppLog.main.debug("Token info updated in player data manager")
                 } catch {
                     AppLog.main.error("Failed to save updated token: \(error.localizedDescription)")

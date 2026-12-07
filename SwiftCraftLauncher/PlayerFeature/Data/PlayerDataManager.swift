@@ -144,55 +144,25 @@ class PlayerDataManager {
         AppLog.player.debug("Player deleted (ID: \(id))")
     }
 
-    /// Saves an array of players, throwing on failure.
+    /// Persists only the profiles, leaving Keychain credentials untouched.
     ///
-    /// Profiles and credentials are persisted separately. Deleting a player's
-    /// credential is handled by ``deletePlayer(byID:)``.
+    /// Use this when a change touches profile fields alone — switching the current player,
+    /// for example — so credentials are not rewritten on every such change.
     ///
-    /// - Parameter players: The players to save.
-    /// - Throws: A `GlobalError` if saving fails.
-    func savePlayersThrowing(_ players: [Player]) throws {
-        var profiles: [UserProfile] = []
-        var credentials: [AuthCredential] = []
-
-        for player in players {
-            profiles.append(player.profile)
-            if let credential = player.credential {
-                credentials.append(credential)
-            }
-        }
-
-        try profileStore.saveProfilesThrowing(profiles)
-
-        for credential in credentials where !credentialStore.saveCredential(credential) {
-            throw GlobalError.validation(
-                i18nKey: "error.validation.credential_save_failed",
-                level: .notification,
-                message: "Failed to save credential to Keychain for userId: \(credential.userId)",
-            )
-        }
-
-        AppLog.player.debug("Player data saved")
+    /// - Parameter players: The players whose profiles should be written.
+    /// - Throws: A `GlobalError` if the profiles cannot be encoded.
+    func saveProfilesThrowing(_ players: [Player]) throws {
+        try profileStore.saveProfilesThrowing(players.map(\.profile))
     }
 
-    /// Updates an existing player's profile and credential.
+    /// Persists an existing player's profile and credential.
+    ///
+    /// This layer only touches disk; the in-memory list is committed by ``PlayerStore`` after
+    /// this call returns, so a failure leaves observers on the previous value.
     ///
     /// - Parameter updatedPlayer: The player with updated values.
     /// - Throws: A `GlobalError` if the update fails.
     func updatePlayer(_ updatedPlayer: Player) throws {
-        try persistPlayer(updatedPlayer)
-
-        NotificationCenter.default.post(
-            name: .playerUpdated,
-            object: nil,
-            userInfo: ["updatedPlayer": updatedPlayer],
-        )
-    }
-
-    /// Persists a player without posting a `playerUpdated` notification.
-    ///
-    /// Use this for internal updates where the caller performs a full reload.
-    private func persistPlayer(_ updatedPlayer: Player) throws {
         try profileStore.updateProfile(updatedPlayer.profile)
 
         if let credential = updatedPlayer.credential {
