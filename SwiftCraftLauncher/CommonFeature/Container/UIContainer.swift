@@ -25,6 +25,7 @@ final class UIContainer: @unchecked Sendable {
     @Lazy var gameSettingsManager: GameSettingsManager = .init()
     @Lazy var playerSettingsManager: PlayerSettingsManager = .init()
     @Lazy var playerDataManager: PlayerDataManager = .init()
+    @MainActorLazy var playerStore: PlayerStore = .init()
     @MainActorLazy var themeManager: ThemeManager = .init()
     @Lazy var languageManager: LanguageManager = .init()
 

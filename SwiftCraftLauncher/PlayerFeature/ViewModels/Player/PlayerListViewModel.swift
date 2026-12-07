@@ -10,14 +10,17 @@ import Observation
 import SwiftUI
 
 /// Manages the player list and coordinates with ``PlayerDataManager`` for persistence.
+///
+/// The list itself lives in ``PlayerStore`` so every reader observes a single copy; this type
+/// keeps the call-site API — validation, error reporting, and logging — and forwards to it.
 @MainActor
 @Observable
 class PlayerListViewModel {
-    var players: [Player] = []
-    var currentPlayer: Player?
+    var players: [Player] { store.players }
+    var currentPlayer: Player? { store.currentPlayer }
 
-    /// Notification observer token.
-    ///
+    private var store: PlayerStore { DIContainer.shared.ui.playerStore }
+
     /// Notification observer token.
     ///
     /// `@ObservationIgnored` — internal bookkeeping, not observable state.
@@ -61,18 +64,7 @@ class PlayerListViewModel {
     ///
     /// - Throws: A `GlobalError` if loading fails.
     func loadPlayersThrowing() throws {
-        players = try DIContainer.shared.ui.playerDataManager.loadPlayersThrowing()
-
-        if let current = players.first(where: { $0.isCurrent }) {
-            currentPlayer = current
-        } else if !players.isEmpty {
-            players[0].isCurrent = true
-            currentPlayer = players[0]
-            try DIContainer.shared.ui.playerDataManager.savePlayersThrowing(players)
-            AppLog.player.debug("No current player found, selected first player: \(players[0].name)")
-        } else {
-            currentPlayer = nil
-        }
+        try store.reload()
 
         let count = players.count
         let playerName = currentPlayer?.name ?? "none"
@@ -219,21 +211,8 @@ class PlayerListViewModel {
     /// - Parameter playerId: The identifier of the player to set as current.
     /// - Throws: A `GlobalError` if the player is not found.
     func setCurrentPlayerThrowing(byID playerId: String) throws {
-        guard let index = players.firstIndex(where: { $0.id == playerId })
-        else {
-            throw GlobalError.player(
-                i18nKey: "error.player.not_found",
-                level: .notification,
-                message: "Player with ID \"\(playerId)\" not found in player list",
-            )
-        }
+        try store.select(id: playerId)
 
-        for i in 0 ..< players.count {
-            players[i].isCurrent = (i == index)
-        }
-        currentPlayer = players[index]
-
-        try DIContainer.shared.ui.playerDataManager.savePlayersThrowing(players)
         let playerName = currentPlayer?.name ?? "unknown"
         AppLog.player.debug(
             "Set player (ID: \(playerId), name: \(playerName)) as current player, data saved.",
@@ -281,15 +260,7 @@ class PlayerListViewModel {
     /// - Parameter updatedPlayer: The player with updated values.
     /// - Throws: A `GlobalError` if the update fails.
     func updatePlayerInListThrowing(_ updatedPlayer: Player) throws {
-        AppLog.player.info("[updatePlayerInListThrowing] Current player info before update:")
-        if let index = players.firstIndex(where: { $0.id == updatedPlayer.id }) {
-            players[index] = updatedPlayer
-
-            if let currentPlayer, currentPlayer.id == updatedPlayer.id {
-                self.currentPlayer = updatedPlayer
-            }
-
-            AppLog.player.debug("Player info updated in list: \(updatedPlayer.name)")
-        }
+        store.apply(updatedPlayer)
+        AppLog.player.debug("Player info updated in list: \(updatedPlayer.name)")
     }
 }
