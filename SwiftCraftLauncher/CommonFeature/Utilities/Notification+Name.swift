@@ -9,7 +9,5 @@ import Foundation
 
 /// Centralized notification name definitions for the application.
 extension Notification.Name {
-    static let playerUpdated = Notification.Name("SwiftCraftLauncher.PlayerUpdated")
-
     static let localResourceChanged = Notification.Name("SwiftCraftLauncher.LocalResourceChanged")
 }

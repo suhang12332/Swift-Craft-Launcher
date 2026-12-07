@@ -9,10 +9,11 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// Manages the player list and coordinates with ``PlayerDataManager`` for persistence.
+/// Coordinates player-list operations on top of ``PlayerStore``.
 ///
-/// The list itself lives in ``PlayerStore`` so every reader observes a single copy; this type
-/// keeps the call-site API — validation, error reporting, and logging — and forwards to it.
+/// State and persistence belong to the store, so every feature observes one copy of the list.
+/// This type keeps the existing call-site API — validation, error reporting, and logging —
+/// and forwards reads to the store.
 @MainActor
 @Observable
 class PlayerListViewModel {
@@ -21,38 +22,7 @@ class PlayerListViewModel {
 
     private var store: PlayerStore { DIContainer.shared.ui.playerStore }
 
-    /// Notification observer token.
-    ///
-    /// `@ObservationIgnored` — internal bookkeeping, not observable state.
-    /// `nonisolated(unsafe)` — written once during `init` and read once during the
-    /// nonisolated `deinit`, with no concurrent access.
-    @ObservationIgnored nonisolated(unsafe) private var notificationObserver: NSObjectProtocol?
-    private var hasLoadedPlayers = false
-
-    init() {
-        setupNotifications()
-    }
-
-    deinit {
-        if let observer = notificationObserver {
-            NotificationCenter.default.removeObserver(observer)
-        }
-    }
-
-    private func setupNotifications() {
-        notificationObserver = NotificationCenter.default.addObserver(
-            forName: .playerUpdated,
-            object: nil,
-            queue: .main,
-        ) { [weak self] notification in
-            let updatedPlayer = notification.userInfo?["updatedPlayer"] as? Player
-            MainActor.assumeIsolated {
-                if let updatedPlayer {
-                    self?.updatePlayerInList(updatedPlayer)
-                }
-            }
-        }
-    }
+    @ObservationIgnored private var hasLoadedPlayers = false
 
     /// Loads the player list on first invocation; subsequent calls are ignored.
     func loadPlayersIfNeeded() {
@@ -240,27 +210,5 @@ class PlayerListViewModel {
     /// - Returns: `true` if a matching player exists.
     func playerExists(name: String) -> Bool {
         (try? DIContainer.shared.ui.playerDataManager.playerExistsThrowing(name: name)) ?? false
-    }
-
-    /// Updates a player in the local list.
-    ///
-    /// - Parameter updatedPlayer: The player with updated values.
-    func updatePlayerInList(_ updatedPlayer: Player) {
-        do {
-            try updatePlayerInListThrowing(updatedPlayer)
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.player.error("Failed to update player in list: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-        }
-    }
-
-    /// Updates a player in the local list, throwing on failure.
-    ///
-    /// - Parameter updatedPlayer: The player with updated values.
-    /// - Throws: A `GlobalError` if the update fails.
-    func updatePlayerInListThrowing(_ updatedPlayer: Player) throws {
-        store.apply(updatedPlayer)
-        AppLog.player.debug("Player info updated in list: \(updatedPlayer.name)")
     }
 }

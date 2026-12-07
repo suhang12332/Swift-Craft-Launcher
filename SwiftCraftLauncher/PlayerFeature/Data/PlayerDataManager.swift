@@ -175,24 +175,14 @@ class PlayerDataManager {
         AppLog.player.debug("Player data saved")
     }
 
-    /// Updates an existing player's profile and credential.
+    /// Persists an existing player's profile and credential.
+    ///
+    /// This layer only touches disk; the in-memory list is committed by ``PlayerStore`` after
+    /// this call returns, so a failure leaves observers on the previous value.
     ///
     /// - Parameter updatedPlayer: The player with updated values.
     /// - Throws: A `GlobalError` if the update fails.
     func updatePlayer(_ updatedPlayer: Player) throws {
-        try persistPlayer(updatedPlayer)
-
-        NotificationCenter.default.post(
-            name: .playerUpdated,
-            object: nil,
-            userInfo: ["updatedPlayer": updatedPlayer],
-        )
-    }
-
-    /// Persists a player without posting a `playerUpdated` notification.
-    ///
-    /// Use this for internal updates where the caller performs a full reload.
-    private func persistPlayer(_ updatedPlayer: Player) throws {
         try profileStore.updateProfile(updatedPlayer.profile)
 
         if let credential = updatedPlayer.credential {
