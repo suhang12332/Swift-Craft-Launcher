@@ -86,7 +86,6 @@ struct ModrinthDetailCardView: View {
     let query: String
     let type: Bool // false = local, true = server
     @Binding var selectedItem: SidebarItem
-    var onResourceChanged: (() -> Void)?
     /// Callback for local resource enable/disable state changes.
     var onLocalDisableStateChanged: ((ModrinthProject, Bool) -> Void)?
     /// Update callback: updates the current item's hash and list entry without a full scan. Parameters: (projectId, oldFileName, newFileName, newHash).
@@ -214,7 +213,6 @@ struct ModrinthDetailCardView: View {
                     query: query,
                     type: type,
                     selectedItem: $selectedItem,
-                    onResourceChanged: onResourceChanged,
                     scannedDetailIds: scannedDetailIds,
                     onScannedHashAdded: onScannedHashAdded,
                     isResourceDisabled: $isResourceDisabled,

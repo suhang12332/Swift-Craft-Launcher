@@ -15,7 +15,6 @@ struct GameLocalResourceListContent: View {
 
     @Binding var selectedItem: SidebarItem
     @Binding var selectedProjectId: String?
-    let onResourceChanged: () -> Void
 
     var body: some View {
         ForEach(
@@ -30,7 +29,6 @@ struct GameLocalResourceListContent: View {
                 query: query,
                 type: false,
                 selectedItem: $selectedItem,
-                onResourceChanged: onResourceChanged,
                 onLocalDisableStateChanged: { project, isDisabled in
                     guard let oldFileName = project.fileName else { return }
                     viewModel.handleLocalDisableStateChanged(

@@ -14,7 +14,6 @@ struct ServerAddressEditView: View {
     let server: ServerAddress?
     let gameName: String
     let serverInfo: MinecraftServerInfo?
-    let onRefresh: (() -> Void)?
     @Environment(\.dismiss)
     private var dismiss
 
@@ -29,11 +28,10 @@ struct ServerAddressEditView: View {
         server == nil
     }
 
-    init(server: ServerAddress? = nil, gameName: String, serverInfo: MinecraftServerInfo? = nil, onRefresh: (() -> Void)? = nil) {
+    init(server: ServerAddress? = nil, gameName: String, serverInfo: MinecraftServerInfo? = nil) {
         self.server = server
         self.gameName = gameName
         self.serverInfo = serverInfo
-        self.onRefresh = onRefresh
         if let server {
             _serverName = State(initialValue: server.name)
             _serverAddress = State(initialValue: server.address)
@@ -212,6 +210,6 @@ struct ServerAddressEditView: View {
             acceptTextures: acceptTextures,
         )
 
-        actionViewModel.saveServer(request: request, dismiss: { dismiss() }, onRefresh: onRefresh)
+        actionViewModel.saveServer(request: request, dismiss: { dismiss() })
     }
 }

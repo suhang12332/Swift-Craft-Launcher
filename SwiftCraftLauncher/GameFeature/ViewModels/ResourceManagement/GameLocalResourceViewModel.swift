@@ -95,7 +95,6 @@ final class GameLocalResourceViewModel {
     }
 
     func handleLocalDisableStateChanged(projectId: String, oldFileName: String, isDisabled: Bool) {
-        suppressNextFileRefresh = true
         let newFileName: String = {
             if isDisabled {
                 return oldFileName + ".disable"
