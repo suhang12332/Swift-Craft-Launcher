@@ -72,15 +72,11 @@ enum ModrinthService {
             decoder.configureForModrinth()
             return try decoder.decode(MinecraftVersionManifest.self, from: data)
         } catch {
-            if error is GlobalError {
-                throw error
-            } else {
-                throw GlobalError.validation(
-                    i18nKey: "error.validation.version_info_parse_failed",
-                    level: .notification,
-                    message: "Failed to parse Minecraft version manifest for version '\(version)': \(error.localizedDescription)",
-                )
-            }
+            throw GlobalError.validation(
+                i18nKey: "error.validation.version_info_parse_failed",
+                level: .notification,
+                message: "Failed to parse Minecraft version manifest for version '\(version)': \(error.localizedDescription)",
+            )
         }
     }
 

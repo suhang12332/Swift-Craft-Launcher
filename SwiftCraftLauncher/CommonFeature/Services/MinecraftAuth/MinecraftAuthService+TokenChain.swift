@@ -214,14 +214,6 @@ extension MinecraftAuthService {
                 level: .notification,
                 message: "Failed to parse Minecraft entitlements response: \(decodingError.localizedDescription)",
             )
-        } catch let globalError as GlobalError {
-            throw globalError
-        } catch {
-            throw GlobalError.validation(
-                i18nKey: "error.validation.entitlements_check_unknown_error",
-                level: .notification,
-                message: "Unexpected error checking Minecraft ownership: \(error.localizedDescription)",
-            )
         }
     }
 
