@@ -98,30 +98,28 @@ final class ModrinthSearchViewModel {
                         query: query,
                     )
                 } else {
-                    do {
-                        let cfParams = ModrinthToCurseForgeSearchAdapter.convertToSearchParams(
-                            projectType: projectType,
-                            versions: filterOptions.versions,
-                            categories: filterOptions.categories,
-                            resolutions: filterOptions.resolutions,
-                            loaders: filterOptions.loaders,
-                            query: query,
-                        )
-                        let cfResult = try await CurseForgeService.searchProjectsThrowing(
-                            gameId: 432, // Minecraft
-                            classId: cfParams.classId,
-                            categoryId: nil,
-                            categoryIds: cfParams.categoryIds,
-                            gameVersion: nil,
-                            gameVersions: cfParams.gameVersions,
-                            searchFilter: cfParams.searchFilter,
-                            modLoaderType: nil,
-                            modLoaderTypes: cfParams.modLoaderTypes,
-                            index: offset,
-                            pageSize: pageSize,
-                        )
-                        result = CFToModrinthAdapter.convertSearchResult(cfResult)
-                    }
+                    let cfParams = ModrinthToCurseForgeSearchAdapter.convertToSearchParams(
+                        projectType: projectType,
+                        versions: filterOptions.versions,
+                        categories: filterOptions.categories,
+                        resolutions: filterOptions.resolutions,
+                        loaders: filterOptions.loaders,
+                        query: query,
+                    )
+                    let cfResult = try await CurseForgeService.searchProjectsThrowing(
+                        gameId: 432, // Minecraft
+                        classId: cfParams.classId,
+                        categoryId: nil,
+                        categoryIds: cfParams.categoryIds,
+                        gameVersion: nil,
+                        gameVersions: cfParams.gameVersions,
+                        searchFilter: cfParams.searchFilter,
+                        modLoaderType: nil,
+                        modLoaderTypes: cfParams.modLoaderTypes,
+                        index: offset,
+                        pageSize: pageSize,
+                    )
+                    result = CFToModrinthAdapter.convertSearchResult(cfResult)
                 }
 
                 try Task.checkCancellation()
