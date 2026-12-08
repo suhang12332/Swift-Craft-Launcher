@@ -48,7 +48,7 @@ extension ModPackExporter {
         // "other files + scan failures".
         var filesToCopy: [(file: URL, relativePath: String)] = []
 
-        let processedCounter = ProcessedCounter()
+        let processedCounter = AtomicCounter()
         let scanTotal = max(filesToScan.count, 1)
 
         for file in filesOutsideScanScope {

@@ -10,8 +10,8 @@ import XCTest
 
 @MainActor
 final class ModPackExporterActorTests: XCTestCase {
-    func testProcessedCounter_increment() async {
-        let counter = ModPackExporter.ProcessedCounter()
+    func testAtomicCounter_increment() async {
+        let counter = AtomicCounter()
         let count1 = await counter.increment()
         let count2 = await counter.increment()
         let count3 = await counter.increment()
