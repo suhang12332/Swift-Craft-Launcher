@@ -65,20 +65,6 @@ public enum SHA1Calculator {
             try sha1(ofFileAt: url)
         }.value
     }
-
-    /// Computes the SHA1 hash of a file, returning `nil` on failure.
-    /// - Parameter url: The file URL.
-    /// - Returns: A lowercase hexadecimal SHA1 string, or `nil` if the computation fails.
-    public static func sha1Silent(ofFileAt url: URL) -> String? {
-        do {
-            return try sha1(ofFileAt: url)
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.common.error("Failed to calculate file hash: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            return nil
-        }
-    }
 }
 
 extension Data {
