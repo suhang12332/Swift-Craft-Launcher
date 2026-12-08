@@ -32,7 +32,7 @@ struct GameToolbarItems: View {
             ResourceFilterMenus.favoritesFilterButton(filterState: filterState)
                 .id(controlActiveState)
         } else {
-            if game.modLoader != GameLoader.vanilla.displayName {
+            if !game.isVanilla {
                 ResourceFilterMenus.localResourceFilterMenu(filterState: filterState)
                     .id(controlActiveState)
             }

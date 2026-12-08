@@ -30,12 +30,12 @@ func filterCompatibleGames(
         let localLoader = game.modLoader.lowercased()
         let match: Bool = {
             switch (resourceTypeLowercased, localLoader) {
-            case (ResourceType.datapack.rawValue, GameLoader.vanilla.displayName):
+            case (ResourceType.datapack.rawValue, _) where game.isVanilla:
                 return supportedVersions.contains(game.gameVersion)
                     && supportedLoaders.contains(ResourceType.datapack.rawValue)
-            case (ResourceType.shader.rawValue, let loader) where loader != GameLoader.vanilla.displayName:
+            case (ResourceType.shader.rawValue, _) where !game.isVanilla:
                 return supportedVersions.contains(game.gameVersion)
-            case (ResourceType.resourcepack.rawValue, GameLoader.vanilla.displayName):
+            case (ResourceType.resourcepack.rawValue, _) where game.isVanilla:
                 return supportedVersions.contains(game.gameVersion)
                     && supportedLoaders.contains("minecraft")
             case (ResourceType.resourcepack.rawValue, _),

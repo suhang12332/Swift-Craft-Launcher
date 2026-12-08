@@ -72,7 +72,7 @@ struct GameActions {
     }
 
     var isModded: Bool {
-        game.modLoader != GameLoader.vanilla.displayName
+        !game.isVanilla
     }
 
     func refreshStatus() {

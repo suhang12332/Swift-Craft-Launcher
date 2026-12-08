@@ -90,7 +90,7 @@ struct GameCreationView: View {
     private var formContentView: some View {
         VStack {
             gameIconAndVersionSection
-            if viewModel.selectedModLoader != GameLoader.vanilla.displayName {
+            if !GameLoader.isVanilla(viewModel.selectedModLoader) {
                 loaderVersionPicker
             }
             gameNameSection

@@ -11,7 +11,7 @@ import Foundation
 /// Starts and stops Minecraft game processes.
 struct GameProcessLauncher {
     func launch(command: [String], player: Player, game: GameVersionInfo) async throws {
-        if game.modLoader != GameLoader.vanilla.displayName,
+        if !game.isVanilla,
            AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
             AVCaptureDevice.requestAccess(for: .audio) { _ in }
         }

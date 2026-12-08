@@ -74,7 +74,7 @@ enum GameNameGenerator {
         includeTimestamp: Bool = true,
     ) -> String {
         let baseName: String
-        if modLoader.lowercased() == GameLoader.vanilla.displayName {
+        if GameLoader.isVanilla(modLoader) {
             baseName = "\(gameVersion)-\(modLoader.lowercased())"
         } else {
             baseName = "\(gameVersion)-\(modLoader.lowercased())-\(loaderVersion)"

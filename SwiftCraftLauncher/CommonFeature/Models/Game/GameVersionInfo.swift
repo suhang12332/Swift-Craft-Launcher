@@ -36,6 +36,9 @@ struct GameVersionInfo: Codable, Identifiable, Hashable, Sendable {
     /// The mod loader type (e.g., Forge, Fabric).
     let modLoader: String
 
+    /// Whether this instance uses the vanilla loader.
+    var isVanilla: Bool { GameLoader.isVanilla(modLoader) }
+
     /// The date and time the version was last played.
     var lastPlayed: Date
 

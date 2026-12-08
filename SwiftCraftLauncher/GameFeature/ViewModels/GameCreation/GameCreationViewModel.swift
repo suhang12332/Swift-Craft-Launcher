@@ -55,7 +55,7 @@ class GameCreationViewModel: BaseGameFormViewModel {
     }
 
     override func computeIsFormValid() -> Bool {
-        let isLoaderVersionValid = selectedModLoader == GameLoader.vanilla.displayName || !selectedLoaderVersion.isEmpty
+        let isLoaderVersionValid = GameLoader.isVanilla(selectedModLoader) || !selectedLoaderVersion.isEmpty
         return gameNameValidator.isFormValid && isLoaderVersionValid && !isLoadingLoaderVersions
     }
 
