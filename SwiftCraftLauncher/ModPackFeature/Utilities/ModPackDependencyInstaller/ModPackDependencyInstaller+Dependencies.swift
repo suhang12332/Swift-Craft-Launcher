@@ -16,12 +16,10 @@ extension ModPackDependencyInstaller {
         resourceDir: URL,
         onProgressUpdate: (@Sendable (String, Int, Int, DownloadType) -> Void)?,
     ) async -> [ModrinthIndexProjectDependency] {
-        let requiredDependencies = dependencies.filter { $0.dependencyType == "required" }
-
         onProgressUpdate?(
             "modpack.progress.dependencies_installation_started".localized(),
             0,
-            requiredDependencies.count,
+            dependencies.count,
             .dependencies,
         )
 
@@ -29,7 +27,7 @@ extension ModPackDependencyInstaller {
         let completedCount = AtomicCounter()
 
         let results = await withTaskGroup(of: (Int, ModrinthIndexProjectDependency?).self) { group in
-            for (index, dep) in requiredDependencies.enumerated() {
+            for (index, dep) in dependencies.enumerated() {
                 group.addTask {
                     await semaphore.wait()
                     defer { Task { await semaphore.signal() } }
@@ -39,7 +37,7 @@ extension ModPackDependencyInstaller {
                         onProgressUpdate?(
                             "modpack.progress.dependency_skipped".localized(),
                             currentCount,
-                            requiredDependencies.count,
+                            dependencies.count,
                             .dependencies,
                         )
                         return (index, nil)
@@ -50,7 +48,7 @@ extension ModPackDependencyInstaller {
                     if success {
                         let currentCount = await completedCount.increment()
                         let dependencyName = dep.projectId ?? "Unknown dependency"
-                        onProgressUpdate?(dependencyName, currentCount, requiredDependencies.count, .dependencies)
+                        onProgressUpdate?(dependencyName, currentCount, dependencies.count, .dependencies)
                         return (index, nil)
                     }
 
@@ -74,8 +72,8 @@ extension ModPackDependencyInstaller {
 
         onProgressUpdate?(
             "modpack.progress.dependencies_installation_completed".localized(),
-            requiredDependencies.count,
-            requiredDependencies.count,
+            dependencies.count,
+            dependencies.count,
             .dependencies,
         )
 

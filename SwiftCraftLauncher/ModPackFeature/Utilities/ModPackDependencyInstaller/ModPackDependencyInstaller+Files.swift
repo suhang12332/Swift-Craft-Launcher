@@ -16,7 +16,7 @@ extension ModPackDependencyInstaller {
         gameInfo _: GameVersionInfo,
         onProgressUpdate: (@Sendable (String, Int, Int, DownloadType) -> Void)?,
     ) async -> [ModrinthIndexFile] {
-        let filesToDownload = filterDownloadableFiles(files)
+        let filesToDownload = files
 
         onProgressUpdate?("modpack.progress.files_download_started".localized(), 0, filesToDownload.count, .files)
 
@@ -58,10 +58,6 @@ extension ModPackDependencyInstaller {
         onProgressUpdate?("modpack.progress.files_download_completed".localized(), filesToDownload.count, filesToDownload.count, .files)
 
         return []
-    }
-
-    private static func filterDownloadableFiles(_ files: [ModrinthIndexFile]) -> [ModrinthIndexFile] {
-        files.filter(\.isClientInstallable)
     }
 
     private static func downloadSingleFile(
