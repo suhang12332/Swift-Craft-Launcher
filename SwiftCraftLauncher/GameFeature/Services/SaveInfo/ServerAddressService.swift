@@ -142,9 +142,7 @@ class ServerAddressService {
 
     private func generateStableServerId(name: String, address: String, port: Int) -> String {
         let content = "\(name)|\(address)|\(port)"
-        guard let data = content.data(using: .utf8) else {
-            return UUID().uuidString
-        }
+        let data = Data(content.utf8)
 
         let hash = SHA256.hash(data: data)
         var bytes = Array(hash.prefix(16))

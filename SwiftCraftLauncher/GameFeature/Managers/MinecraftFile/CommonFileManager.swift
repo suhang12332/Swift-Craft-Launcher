@@ -135,7 +135,7 @@ class CommonFileManager: @unchecked Sendable {
         // Parse data fields from version.json
         if let data {
             for (key, sidedEntry) in data {
-                processorData[key] = Self.extractClientValue(from: sidedEntry.client) ?? sidedEntry.client
+                processorData[key] = Self.extractClientValue(from: sidedEntry.client)
             }
         }
 
@@ -187,8 +187,8 @@ class CommonFileManager: @unchecked Sendable {
 
     /// Extracts client-side data from a sided data field value.
     /// - Parameter value: The data field value to parse.
-    /// - Returns: The extracted client data, or `nil` if parsing fails.
-    static func extractClientValue(from value: String) -> String? {
+    /// - Returns: The extracted client data.
+    static func extractClientValue(from value: String) -> String {
         // Convert Maven coordinate format to path
         if value.contains(":"), !value.hasPrefix("["), !value.hasPrefix("{") {
             return CommonService.convertMavenCoordinateToPath(value)
