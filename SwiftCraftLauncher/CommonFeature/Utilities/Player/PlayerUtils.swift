@@ -52,7 +52,7 @@ enum PlayerUtils {
     ///
     /// - Parameter username: The player's username.
     /// - Returns: A 32-character hex UUID string without hyphens.
-    /// - Throws: A `GlobalError` if the username is empty or encoding fails.
+    /// - Throws: A `GlobalError` if the username is empty.
     static func generateOfflineUUID(for username: String) throws -> String {
         guard !username.isEmpty else {
             throw GlobalError.player(
@@ -62,13 +62,7 @@ enum PlayerUtils {
             )
         }
 
-        guard let data = (offlinePrefix + username).data(using: .utf8) else {
-            throw GlobalError.validation(
-                i18nKey: "error.validation.username_encode_failed",
-                level: .notification,
-                message: "Failed to encode \"\(offlinePrefix + username)\" to UTF-8 data",
-            )
-        }
+        let data = Data((offlinePrefix + username).utf8)
 
         var bytes = [UInt8](Insecure.MD5.hash(data: data))
         bytes[6] = (bytes[6] & 0x0F) | 0x30

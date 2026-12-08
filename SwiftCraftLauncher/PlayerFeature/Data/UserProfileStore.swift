@@ -53,8 +53,6 @@ class UserProfileStore {
 
     /// Adds a new user profile.
     ///
-    /// If this is the first profile, it is automatically marked as the current profile.
-    ///
     /// - Parameter profile: The profile to add.
     /// - Throws: A `GlobalError` if a profile with the same identifier already exists.
     func addProfile(_ profile: UserProfile) throws {
@@ -68,14 +66,7 @@ class UserProfileStore {
             )
         }
 
-        if profiles.isEmpty {
-            var newProfile = profile
-            newProfile.isCurrent = true
-            profiles.append(newProfile)
-        } else {
-            profiles.append(profile)
-        }
-
+        profiles.append(profile)
         try saveProfilesThrowing(profiles)
     }
 
@@ -101,22 +92,15 @@ class UserProfileStore {
 
     /// Deletes a user profile by its identifier.
     ///
-    /// When the current profile is deleted, the first remaining profile becomes current.
-    ///
     /// - Parameter id: The identifier of the profile to delete.
     /// - Throws: A `GlobalError` if the profile cannot be found.
     func deleteProfile(byID id: String) throws {
         var profiles = try loadProfilesThrowing()
         let initialCount = profiles.count
-        let isDeletingCurrentUser = profiles.contains { $0.id == id && $0.isCurrent }
 
         profiles.removeAll { $0.id == id }
 
         if profiles.count < initialCount {
-            if isDeletingCurrentUser, !profiles.isEmpty {
-                profiles[0].isCurrent = true
-            }
-
             try saveProfilesThrowing(profiles)
         } else {
             throw GlobalError.player(

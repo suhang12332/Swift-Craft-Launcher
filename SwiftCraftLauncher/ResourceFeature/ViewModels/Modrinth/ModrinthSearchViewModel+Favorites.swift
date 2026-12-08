@@ -100,14 +100,11 @@ extension ModrinthSearchViewModel {
 
         try Task.checkCancellation()
 
-        let hits: [ModrinthProject]
-        do {
-            let mods = try await CurseForgeService.fetchModsByIdsThrowing(ids: modIds)
-            let matchingMods = mods.filter { matches($0, params: params) }
-            hits = CFToModrinthAdapter.convertSearchResult(
-                CurseForgeSearchResult(data: matchingMods, pagination: nil),
-            ).hits
-        }
+        let mods = try await CurseForgeService.fetchModsByIdsThrowing(ids: modIds)
+        let matchingMods = mods.filter { matches($0, params: params) }
+        let hits = CFToModrinthAdapter.convertSearchResult(
+            CurseForgeSearchResult(data: matchingMods, pagination: nil),
+        ).hits
 
         return sortedByProjectId(hits)
     }

@@ -104,7 +104,8 @@ class ServerAddressService {
                 continue
             }
 
-            let (address, port) = parseIPAndPort(ip)
+            let (address, optionalPort) = CommonUtil.parseServerAddressComponents(ip)
+            let port = optionalPort ?? 0
 
             let hidden = serverData["hidden"]?.boolValue ?? false
             let icon = serverData["icon"]?.stringValue
@@ -128,23 +129,9 @@ class ServerAddressService {
         return servers
     }
 
-    private func parseIPAndPort(_ ipString: String) -> (String, Int) {
-        let components = ipString.split(separator: ":")
-
-        if components.count == 2,
-           let port = Int(components[1]),
-           port > 0 {
-            return (String(components[0]), port)
-        }
-
-        return (ipString, 0)
-    }
-
     private func generateStableServerId(name: String, address: String, port: Int) -> String {
         let content = "\(name)|\(address)|\(port)"
-        guard let data = content.data(using: .utf8) else {
-            return UUID().uuidString
-        }
+        let data = Data(content.utf8)
 
         let hash = SHA256.hash(data: data)
         var bytes = Array(hash.prefix(16))

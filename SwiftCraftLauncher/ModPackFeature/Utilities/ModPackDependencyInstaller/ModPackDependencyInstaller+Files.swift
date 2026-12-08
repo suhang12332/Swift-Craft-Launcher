@@ -16,7 +16,7 @@ extension ModPackDependencyInstaller {
         gameInfo _: GameVersionInfo,
         onProgressUpdate: (@Sendable (String, Int, Int, DownloadType) -> Void)?,
     ) async -> [ModrinthIndexFile] {
-        let filesToDownload = filterDownloadableFiles(files)
+        let filesToDownload = files
 
         onProgressUpdate?("modpack.progress.files_download_started".localized(), 0, filesToDownload.count, .files)
 
@@ -58,10 +58,6 @@ extension ModPackDependencyInstaller {
         onProgressUpdate?("modpack.progress.files_download_completed".localized(), filesToDownload.count, filesToDownload.count, .files)
 
         return []
-    }
-
-    private static func filterDownloadableFiles(_ files: [ModrinthIndexFile]) -> [ModrinthIndexFile] {
-        files.filter(\.isClientInstallable)
     }
 
     private static func downloadSingleFile(
@@ -113,13 +109,9 @@ extension ModPackDependencyInstaller {
                 ).absoluteString
             }
 
-            let subDirectory: String
-            let convertedDetail: ModrinthProjectDetail?
-            do {
-                let effectiveModDetail = try await CurseForgeService.fetchModDetailThrowing(modId: projectId)
-                subDirectory = effectiveModDetail.directoryName
-                convertedDetail = CFToModrinthAdapter.convertProjectDetail(effectiveModDetail)
-            }
+            let effectiveModDetail = try await CurseForgeService.fetchModDetailThrowing(modId: projectId)
+            let subDirectory = effectiveModDetail.directoryName
+            let convertedDetail = CFToModrinthAdapter.convertProjectDetail(effectiveModDetail)
 
             let destinationPath = resourceDir
                 .appendingPathComponent(subDirectory)
@@ -137,8 +129,14 @@ extension ModPackDependencyInstaller {
                 headers: CurseForgeService.getHeaders(),
             )
 
-            if let hash = await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile),
-               let convertedDetail {
+            // CurseForge hash algo 1 is SHA-1, which the download already verified.
+            let hash: String? = if let fileHash = fileDetail.hash, fileHash.algo == 1, !fileHash.value.isEmpty {
+                fileHash.value
+            } else {
+                await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile)
+            }
+
+            if let hash, let convertedDetail {
                 var detailWithFile = convertedDetail
                 detailWithFile.fileName = fileDetail.fileName
                 detailWithFile.type = detailWithFile.projectType
@@ -172,7 +170,13 @@ extension ModPackDependencyInstaller {
             return false
         }
 
-        if let hash = await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile),
+        let hash: String? = if let expectedSha1 = file.hashes["sha1"], !expectedSha1.isEmpty {
+            expectedSha1
+        } else {
+            await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile)
+        }
+
+        if let hash,
            var detailWithFile = try? await ModrinthService.fetchModrinthDetailThrowing(by: hash) {
             let fileUrl = URL(fileURLWithPath: file.path)
             detailWithFile.fileName = fileUrl.lastPathComponent

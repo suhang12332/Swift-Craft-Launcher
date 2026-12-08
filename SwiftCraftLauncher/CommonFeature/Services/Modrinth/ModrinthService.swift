@@ -72,15 +72,11 @@ enum ModrinthService {
             decoder.configureForModrinth()
             return try decoder.decode(MinecraftVersionManifest.self, from: data)
         } catch {
-            if error is GlobalError {
-                throw error
-            } else {
-                throw GlobalError.validation(
-                    i18nKey: "error.validation.version_info_parse_failed",
-                    level: .notification,
-                    message: "Failed to parse Minecraft version manifest for version '\(version)': \(error.localizedDescription)",
-                )
-            }
+            throw GlobalError.validation(
+                i18nKey: "error.validation.version_info_parse_failed",
+                level: .notification,
+                message: "Failed to parse Minecraft version manifest for version '\(version)': \(error.localizedDescription)",
+            )
         }
     }
 
@@ -89,6 +85,17 @@ enum ModrinthService {
     }
 
     static func fetchModrinthDetailThrowing(by hash: String) async throws -> ModrinthProjectDetail {
+        let (_, detail) = try await fetchModrinthVersionAndDetailThrowing(by: hash)
+        return detail
+    }
+
+    /// Fetches both the exact version matching a file hash and its project detail.
+    ///
+    /// The `/version_file/{hash}` endpoint already returns the version, so callers
+    /// that need it can avoid downloading the project's full version list.
+    static func fetchModrinthVersionAndDetailThrowing(
+        by hash: String,
+    ) async throws -> (version: ModrinthProjectDetailVersion, detail: ModrinthProjectDetail) {
         let url = URLConfig.API.Modrinth.versionFile(hash: hash)
         let data = try await APIClient.get(url: url)
 
@@ -96,6 +103,7 @@ enum ModrinthService {
         decoder.configureForModrinth()
         let version = try decoder.decode(ModrinthProjectDetailVersion.self, from: data)
 
-        return try await Self.fetchProjectDetailsThrowing(id: version.projectId)
+        let detail = try await Self.fetchProjectDetailsThrowing(id: version.projectId)
+        return (version, detail)
     }
 }

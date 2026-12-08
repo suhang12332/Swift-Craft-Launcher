@@ -213,10 +213,10 @@ class GameVersionDatabase: @unchecked Sendable {
     }
 
     private func decodeGameFromStatement(_ statement: OpaquePointer, columnIndex: Int32) -> GameVersionInfo? {
-        guard let jsonString = SQLiteDatabase.stringColumn(statement, index: columnIndex),
-              let jsonData = jsonString.data(using: .utf8) else {
+        guard let jsonString = SQLiteDatabase.stringColumn(statement, index: columnIndex) else {
             return nil
         }
+        let jsonData = Data(jsonString.utf8)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
         return try? decoder.decode(GameVersionInfo.self, from: jsonData)

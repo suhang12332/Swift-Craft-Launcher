@@ -95,14 +95,7 @@ class ModScanner: @unchecked Sendable {
 
     /// Computes the SHA1 used for cache and Modrinth lookups.
     func requiredSHA1Hash(for fileURL: URL) async throws -> String {
-        guard let hash = try await Self.sha1HashThrowing(of: fileURL) else {
-            throw GlobalError.validation(
-                i18nKey: "error.validation.file_hash_calculation_failed",
-                level: .silent,
-                message: "SHA1 hash calculation returned nil for file: \(fileURL.path)",
-            )
-        }
-        return hash
+        try await Self.sha1HashThrowing(of: fileURL)
     }
 
     /// Returns a cached mod detail for the given hash, or `nil` if absent.
@@ -147,7 +140,7 @@ class ModScanner: @unchecked Sendable {
     }
 
     /// Computes the SHA-1 hash of the file at the given URL, throwing on I/O errors.
-    static func sha1HashThrowing(of url: URL) async throws -> String? {
+    static func sha1HashThrowing(of url: URL) async throws -> String {
         try await SHA1Calculator.sha1InBackground(ofFileAt: url)
     }
 }

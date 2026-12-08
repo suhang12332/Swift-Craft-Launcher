@@ -26,6 +26,13 @@ enum DependencyResolver {
         let fetchVersionById: (@Sendable (String) async throws -> ModrinthProjectDetailVersion)?
     }
 
+    /// A resolved dependency plus the candidate versions fetched for it, so the
+    /// installed check does not need to request the same version list again.
+    private struct ResolvedDependency {
+        let version: ModrinthProjectDetailVersion
+        let candidateVersions: [ModrinthProjectDetailVersion]
+    }
+
     /// Resolves missing dependencies for a project.
     static func resolveThrowing(_ context: Context) async throws -> ModrinthProjectDependency {
         let versions = try await context.fetchVersions(context.id)
@@ -43,7 +50,7 @@ enum DependencyResolver {
         )
 
         let missingVersions = try await filterInstalled(
-            dependencyVersions: allDependencyVersions,
+            dependencies: allDependencyVersions,
             context: context,
         )
 
@@ -54,9 +61,9 @@ enum DependencyResolver {
     private static func resolveDependencyVersions(
         requiredDeps: [ModrinthVersionDependency],
         context: Context,
-    ) async throws -> [ModrinthProjectDetailVersion] {
+    ) async throws -> [ResolvedDependency] {
         let maxConcurrentTasks = 10
-        var allVersions: [ModrinthProjectDetailVersion] = []
+        var allVersions: [ResolvedDependency] = []
         var currentIndex = 0
 
         while currentIndex < requiredDeps.count {
@@ -64,22 +71,29 @@ enum DependencyResolver {
             let batch = Array(requiredDeps[currentIndex ..< endIndex])
             currentIndex = endIndex
 
-            let batchResults: [ModrinthProjectDetailVersion] = await withTaskGroup(
-                of: ModrinthProjectDetailVersion?.self,
+            let batchResults: [ResolvedDependency] = await withTaskGroup(
+                of: ResolvedDependency?.self,
             ) { group in
                 for dep in batch {
                     guard let projectId = dep.projectId else { continue }
                     group.addTask {
                         do {
                             if let versionId = dep.versionId, let fetchVersionById = context.fetchVersionById {
-                                return try await fetchVersionById(versionId)
+                                let version = try await fetchVersionById(versionId)
+                                return ResolvedDependency(
+                                    version: version,
+                                    candidateVersions: [version],
+                                )
                             } else {
                                 let depVersions = try await context.fetchVersions(projectId)
                                 guard let first = depVersions.first else {
                                     AppLog.common.error("No compatible dependency version found (ID: \(projectId))")
                                     return nil
                                 }
-                                return first
+                                return ResolvedDependency(
+                                    version: first,
+                                    candidateVersions: depVersions,
+                                )
                             }
                         } catch {
                             let globalError = GlobalError.from(error)
@@ -91,10 +105,10 @@ enum DependencyResolver {
                     }
                 }
 
-                var results: [ModrinthProjectDetailVersion] = []
+                var results: [ResolvedDependency] = []
                 for await result in group {
-                    if let version = result {
-                        results.append(version)
+                    if let dependency = result {
+                        results.append(dependency)
                     }
                 }
                 return results
@@ -107,22 +121,23 @@ enum DependencyResolver {
     }
 
     /// Filters out dependency versions that are already installed.
+    ///
+    /// Uses the candidate versions already fetched during resolution instead of
+    /// requesting each dependency's version list a second time.
     private static func filterInstalled(
-        dependencyVersions: [ModrinthProjectDetailVersion],
+        dependencies: [ResolvedDependency],
         context: Context,
     ) async throws -> [ModrinthProjectDetailVersion] {
         var missing: [ModrinthProjectDetailVersion] = []
 
-        for version in dependencyVersions {
-            let isInstalled = await ModrinthService.isProjectInstalledByAnyCompatibleVersion(
-                projectId: version.projectId,
-                selectedVersions: context.selectedVersions,
-                selectedLoaders: context.selectedLoaders,
+        for dependency in dependencies {
+            let isInstalled = await ModrinthService.isAnyVersionInstalled(
+                versions: dependency.candidateVersions,
                 type: context.type,
                 modsDir: context.cachePath,
             )
             if !isInstalled {
-                missing.append(version)
+                missing.append(dependency.version)
             }
         }
 

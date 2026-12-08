@@ -52,7 +52,6 @@ struct SkinPreviewWindowView: View {
                 skinImage: image,
                 capeImage: $capeBinding,
                 playerModel: data.playerModel,
-                rotationDuration: 0,
                 backgroundColor: NSColor.clear,
                 onSkinDropped: { _ in },
                 onCapeDropped: { _ in },

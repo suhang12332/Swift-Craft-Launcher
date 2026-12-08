@@ -25,9 +25,7 @@ struct MinecraftFriendsMicrosoftPlayerSideEffects {
     ///
     /// - Parameter player: The player to modify in place.
     func loadCredentialFromDiskIfMissing(into player: inout Player) {
-        if player.credential == nil {
-            player.credential = dataManager.loadCredential(userId: player.id)
-        }
+        player = dataManager.playerWithCredentialLoaded(player)
     }
 
     /// Reports a missing Minecraft access token to the error handler.

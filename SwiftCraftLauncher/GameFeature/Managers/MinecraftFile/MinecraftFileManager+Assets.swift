@@ -35,11 +35,11 @@ extension MinecraftFileManager {
 
             try await withThrowingTaskGroup(of: Void.self) { group in
                 for (path, asset) in currentChunk {
-                    group.addTask { [weak self] in
+                    group.addTask {
                         await semaphore.wait()
                         defer { Task { await semaphore.signal() } }
 
-                        try await self?.downloadAsset(
+                        try await self.downloadAsset(
                             asset: asset,
                             path: path,
                             objectsDirectory: AppPaths.objectsDirectory,

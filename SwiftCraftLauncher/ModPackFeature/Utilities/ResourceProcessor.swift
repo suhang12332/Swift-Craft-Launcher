@@ -147,30 +147,19 @@ enum ModrinthResourceIdentifier {
             return ModrinthLookupResult(info: cached, fileHash: hash)
         }
 
-        guard let detail = try? await ModrinthService.fetchModrinthDetailThrowing(by: hash) else {
+        guard let lookup = try? await ModrinthService.fetchModrinthVersionAndDetailThrowing(by: hash) else {
             return nil
         }
 
-        do {
-            let versions = try await ModrinthService.fetchProjectVersionsThrowing(id: detail.id)
-            if let matchingVersion = versions.first(where: { version in
-                version.files.contains { $0.hashes.sha1 == hash }
-            }) {
-                let info = ModrinthModInfo(
-                    projectDetail: detail,
-                    version: matchingVersion,
-                )
-                await infoCache.set(info: info, for: hash)
-                return ModrinthLookupResult(
-                    info: info,
-                    fileHash: hash,
-                )
-            } else {
-                return nil
-            }
-        } catch {
-            return nil
-        }
+        let info = ModrinthModInfo(
+            projectDetail: lookup.detail,
+            version: lookup.version,
+        )
+        await infoCache.set(info: info, for: hash)
+        return ModrinthLookupResult(
+            info: info,
+            fileHash: hash,
+        )
     }
 }
 

@@ -46,4 +46,9 @@ enum GameLoader: String, CaseIterable, Identifiable, Codable {
         default: displayName
         }
     }
+
+    /// Whether the given loader name refers to vanilla, case-insensitively.
+    static func isVanilla(_ loaderName: String) -> Bool {
+        Self(rawValue: loaderName.lowercased()) == .vanilla
+    }
 }

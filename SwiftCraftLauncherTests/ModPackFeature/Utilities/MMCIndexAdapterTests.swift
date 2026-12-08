@@ -96,10 +96,7 @@ final class MMCIndexAdapterTests: XCTestCase {
         )
         try FileManager.default.copyItem(at: packJsonURL, to: directory.appendingPathComponent("mmc-pack.json"))
 
-        guard let cfgData = "[General]\nname=My MMC Modpack\niconKey=grass\n".data(using: .utf8) else {
-            XCTFail("Failed to create cfg data")
-            return
-        }
+        let cfgData = Data("[General]\nname=My MMC Modpack\niconKey=grass\n".utf8)
         try cfgData.write(to: directory.appendingPathComponent("instance.cfg"))
 
         let result = await adapter.parseToModrinthIndexInfo(extractedPath: directory)
@@ -119,10 +116,7 @@ final class MMCIndexAdapterTests: XCTestCase {
         )
         try FileManager.default.copyItem(at: packJsonURL, to: directory.appendingPathComponent("mmc-pack.json"))
 
-        guard let cfgData = "[General]\nname=Config Name\n".data(using: .utf8) else {
-            XCTFail("Failed to create cfg data")
-            return
-        }
+        let cfgData = Data("[General]\nname=Config Name\n".utf8)
         try cfgData.write(to: directory.appendingPathComponent("instance.cfg"))
 
         let result = await adapter.parseToModrinthIndexInfo(extractedPath: directory)

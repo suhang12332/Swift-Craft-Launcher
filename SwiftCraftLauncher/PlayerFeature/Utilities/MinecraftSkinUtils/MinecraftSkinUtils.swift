@@ -148,7 +148,7 @@ struct MinecraftSkinUtils: View {
 
                 let cacheKeyValue = cacheKey
                 let renderedCache = await Task.detached {
-                    await Self.renderAndCacheImage(ciImage, for: cacheKeyValue, context: Self.ciContext)
+                    Self.renderAndCacheImage(ciImage, for: cacheKeyValue, context: Self.ciContext)
                 }.value
 
                 await MainActor.run {

@@ -125,28 +125,19 @@ enum ProcessorExecutor {
         _ coordinate: String,
         librariesDir: URL,
     ) throws -> URL {
-        let relativePath: String
-
-        if coordinate.contains("@") {
-            relativePath = CommonService.parseMavenCoordinateWithAtSymbol(
+        guard
+            let relativePath = CommonService.mavenCoordinateToRelativePath(
                 coordinate,
             )
-        } else {
-            guard
-                let path = CommonService.mavenCoordinateToRelativePath(
+        else {
+            throw GlobalError.validation(
+                i18nKey: String(
+                    format: "error.validation.invalid_maven_coordinate",
                     coordinate,
-                )
-            else {
-                throw GlobalError.validation(
-                    i18nKey: String(
-                        format: "error.validation.invalid_maven_coordinate",
-                        coordinate,
-                    ),
-                    level: .notification,
-                    message: "invalid maven coordinate: \(coordinate)",
-                )
-            }
-            relativePath = path
+                ),
+                level: .notification,
+                message: "invalid maven coordinate: \(coordinate)",
+            )
         }
 
         return librariesDir.appendingPathComponent(relativePath)
@@ -164,13 +155,9 @@ enum ProcessorExecutor {
         command.append(mainClass)
 
         if let args {
-            let processedArgs: [String] = args.compactMap { arg in
-                guard let extractedValue = CommonFileManager.extractClientValue(from: arg) else {
-                    AppLog.game.error("Unable to extract client value: \(arg)")
-                    return nil
-                }
-                return processPlaceholders(
-                    extractedValue,
+            let processedArgs: [String] = args.map { arg in
+                processPlaceholders(
+                    CommonFileManager.extractClientValue(from: arg),
                     gameVersion: gameVersion,
                     librariesDir: librariesDir,
                     data: data,
@@ -215,12 +202,14 @@ enum ProcessorExecutor {
             for (key, value) in data {
                 let placeholder = "{\(key)}"
                 if processedArg.range(of: placeholder).location != NSNotFound {
-                    let replacementValue =
-                        value.contains(":") && !value.hasPrefix("/")
-                        ? (
-                            CommonFileManager.extractClientValue(from: value).map {
-                                librariesDir.appendingPathComponent($0).path
-                            } ?? value) : value
+                    let replacementValue: String
+                    if value.contains(":"), !value.hasPrefix("/") {
+                        replacementValue = librariesDir
+                            .appendingPathComponent(CommonFileManager.extractClientValue(from: value))
+                            .path
+                    } else {
+                        replacementValue = value
+                    }
 
                     processedArg.replaceOccurrences(
                         of: placeholder,
@@ -254,28 +243,40 @@ enum ProcessorExecutor {
         process.standardOutput = outputPipe
         process.standardError = errorPipe
 
+        setupOutputHandlers(outputPipe: outputPipe, errorPipe: errorPipe)
+
+        let terminationStatus: Int32
         do {
-            try process.run()
+            terminationStatus = try await withCheckedThrowingContinuation { continuation in
+                process.terminationHandler = { finishedProcess in
+                    continuation.resume(returning: finishedProcess.terminationStatus)
+                }
 
-            setupOutputHandlers(outputPipe: outputPipe, errorPipe: errorPipe)
-
-            process.waitUntilExit()
-
-            outputPipe.fileHandleForReading.readabilityHandler = nil
-            errorPipe.fileHandleForReading.readabilityHandler = nil
-
-            if process.terminationStatus != 0 {
-                throw GlobalError.download(
-                    i18nKey: "error.download.processor_execution_failed",
-                    level: .notification,
-                    message: "process terminated with status \(process.terminationStatus), javaPath: \(javaPath)",
-                )
+                do {
+                    try process.run()
+                } catch {
+                    process.terminationHandler = nil
+                    continuation.resume(throwing: error)
+                }
             }
         } catch {
+            outputPipe.fileHandleForReading.readabilityHandler = nil
+            errorPipe.fileHandleForReading.readabilityHandler = nil
             throw GlobalError.download(
                 i18nKey: "error.download.processor_start_failed",
                 level: .notification,
                 message: "failed to start java process at: \(javaPath)",
+            )
+        }
+
+        outputPipe.fileHandleForReading.readabilityHandler = nil
+        errorPipe.fileHandleForReading.readabilityHandler = nil
+
+        if terminationStatus != 0 {
+            throw GlobalError.download(
+                i18nKey: "error.download.processor_execution_failed",
+                level: .notification,
+                message: "process terminated with status \(terminationStatus), javaPath: \(javaPath)",
             )
         }
     }

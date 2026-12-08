@@ -85,21 +85,16 @@ final class ModPackInstallCoordinator {
             )
             return false
         }
-        let extractedPath: URL
-        let indexInfo: ModrinthIndexInfo
-        let iconPath: String?
-        do {
-            guard let preparedPack = await resolvePreparedPack(input) else {
-                input.setProcessing(false)
-                return false
-            }
-            extractedPath = preparedPack.extractedPath
-            indexInfo = preparedPack.indexInfo
-            iconPath = await downloadOptionalIcon(
-                projectDetailForIcon: preparedPack.projectDetailForIcon,
-                gameName: input.gameName,
-            )
+        guard let preparedPack = await resolvePreparedPack(input) else {
+            input.setProcessing(false)
+            return false
         }
+        let extractedPath = preparedPack.extractedPath
+        let indexInfo = preparedPack.indexInfo
+        let iconPath = await downloadOptionalIcon(
+            projectDetailForIcon: preparedPack.projectDetailForIcon,
+            gameName: input.gameName,
+        )
 
         let profileCreated = await MinecraftFileManager.createProfileDirectories(for: input.gameName)
         guard profileCreated else {
@@ -208,27 +203,25 @@ final class ModPackInstallCoordinator {
         resourceDir: URL,
         input: RunInput,
     ) async -> Bool {
-        let overridesTotal = await calculateOverridesTotal(extractedPath: extractedPath)
-        if overridesTotal > 0 {
-            input.modPackInstallState.isInstalling = true
-            input.modPackInstallState.overridesTotal = overridesTotal
-        }
-        try? await Task.sleep(nanoseconds: 100_000_000)
-
-        return await ModPackDependencyInstaller.installOverrides(
+        await ModPackDependencyInstaller.installOverrides(
             extractedPath: extractedPath,
             resourceDir: resourceDir,
-        ) { fileName, completed, total, type in
-            Task { @MainActor in
-                self.updateInstallProgress(
-                    modPackInstallState: input.modPackInstallState,
-                    fileName: fileName,
-                    completed: completed,
-                    total: total,
-                    type: type,
-                )
-            }
-        }
+            onTotal: { total in
+                input.modPackInstallState.isInstalling = true
+                input.modPackInstallState.overridesTotal = total
+            },
+            onProgressUpdate: { fileName, completed, total, type in
+                Task { @MainActor in
+                    self.updateInstallProgress(
+                        modPackInstallState: input.modPackInstallState,
+                        fileName: fileName,
+                        completed: completed,
+                        total: total,
+                        type: type,
+                    )
+                }
+            },
+        )
     }
 
     private func installFilesStep(
@@ -238,7 +231,7 @@ final class ModPackInstallCoordinator {
         input: RunInput,
     ) async -> Bool {
         let failedFiles = await ModPackDependencyInstaller.installModPackFiles(
-            files: indexInfo.files,
+            files: indexInfo.clientFiles,
             resourceDir: resourceDir,
             gameInfo: gameInfo,
         ) { fileName, completed, total, type in
@@ -270,7 +263,7 @@ final class ModPackInstallCoordinator {
         input: RunInput,
     ) async -> Bool {
         let failedDependencies = await ModPackDependencyInstaller.installModPackDependencies(
-            dependencies: indexInfo.dependencies,
+            dependencies: indexInfo.requiredDependencies,
             gameInfo: gameInfo,
             resourceDir: resourceDir,
         ) { fileName, completed, total, type in
@@ -365,32 +358,6 @@ final class ModPackInstallCoordinator {
             modPackInstallState: input.modPackInstallState,
         )
         return false
-    }
-
-    private func calculateOverridesTotal(extractedPath: URL) async -> Int {
-        var overridesPath = extractedPath.appendingPathComponent("overrides")
-        if !FileManager.default.fileExists(atPath: overridesPath.path) {
-            let possiblePaths = ["overrides", "Override", "override", "minecraft"]
-            for pathName in possiblePaths {
-                let testPath = extractedPath.appendingPathComponent(pathName)
-                if FileManager.default.fileExists(atPath: testPath.path) {
-                    overridesPath = testPath
-                    break
-                }
-            }
-        }
-
-        guard FileManager.default.fileExists(atPath: overridesPath.path) else {
-            return 0
-        }
-
-        do {
-            let allFiles = try InstanceFileCopier.getAllFiles(in: overridesPath)
-            return allFiles.count
-        } catch {
-            AppLog.modPack.error("Failed to calculate overrides total: \(error.localizedDescription)")
-            return 0
-        }
     }
 
     private func updateInstallProgress(

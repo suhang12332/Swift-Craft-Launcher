@@ -57,29 +57,26 @@ enum NotificationManager {
     /// Requests authorization to display notifications.
     /// - Throws: A `GlobalError` when authorization is denied or fails.
     static func requestAuthorization() async throws {
+        let granted: Bool
         do {
-            let granted = try await UNUserNotificationCenter.current()
+            granted = try await UNUserNotificationCenter.current()
                 .requestAuthorization(options: [.alert, .sound, .badge])
-
-            if granted {
-                AppLog.common.info("Notification permission granted")
-            } else {
-                throw GlobalError.configuration(
-                    i18nKey: "error.configuration.notification_permission_denied",
-                    level: .notification,
-                    message: "User denied notification permission",
-                )
-            }
         } catch {
-            if error is GlobalError {
-                throw error
-            } else {
-                throw GlobalError.configuration(
-                    i18nKey: "error.configuration.notification_permission_request_failed",
-                    level: .notification,
-                    message: "Notification permission request failed: \(error.localizedDescription)",
-                )
-            }
+            throw GlobalError.configuration(
+                i18nKey: "error.configuration.notification_permission_request_failed",
+                level: .notification,
+                message: "Notification permission request failed: \(error.localizedDescription)",
+            )
+        }
+
+        if granted {
+            AppLog.common.info("Notification permission granted")
+        } else {
+            throw GlobalError.configuration(
+                i18nKey: "error.configuration.notification_permission_denied",
+                level: .notification,
+                message: "User denied notification permission",
+            )
         }
     }
 

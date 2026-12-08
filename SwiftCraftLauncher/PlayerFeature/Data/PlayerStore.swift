@@ -36,18 +36,52 @@ final class PlayerStore {
 
         guard loaded.contains(where: \.isCurrent) else {
             guard !loaded.isEmpty else {
-                commit([])
+                players = []
                 return
             }
 
             loaded[0].isCurrent = true
             try persistence.saveProfilesThrowing(loaded)
-            commit(loaded)
+            players = loaded
             AppLog.player.debug("No current player found, selected first player: \(loaded[0].name)")
             return
         }
 
-        commit(loaded)
+        players = loaded
+    }
+
+    /// Adds a player and reloads the list from disk.
+    ///
+    /// The reload promotes the first player when the list was empty, keeping the
+    /// "always have a current player" rule in one place.
+    func addPlayer(
+        name: String,
+        uuid: String? = nil,
+        isOnline: Bool,
+        avatarName: String,
+        accToken: String = "",
+        refreshToken: String = "",
+        xuid: String = "",
+    ) throws {
+        try persistence.addPlayer(
+            name: name,
+            uuid: uuid,
+            isOnline: isOnline,
+            avatarName: avatarName,
+            accToken: accToken,
+            refreshToken: refreshToken,
+            xuid: xuid,
+        )
+        try reload()
+    }
+
+    /// Deletes a player and reloads the list from disk.
+    ///
+    /// The reload promotes the first remaining player when the current one was
+    /// deleted, keeping the selection rule in one place.
+    func deletePlayer(byID id: String) throws {
+        try persistence.deletePlayer(byID: id)
+        try reload()
     }
 
     /// Persists `player`, then replaces its in-memory copy.
@@ -64,7 +98,7 @@ final class PlayerStore {
 
         var next = players
         next[index] = player
-        commit(next)
+        players = next
         AppLog.player.debug("Player updated in store: \(player.name)")
     }
 
@@ -88,7 +122,7 @@ final class PlayerStore {
 
         try persistence.saveProfilesThrowing(next)
 
-        commit(next)
+        players = next
     }
 
     /// The player with the given identifier, if it is currently loaded.
@@ -97,9 +131,5 @@ final class PlayerStore {
     /// - Returns: The matching player, or `nil` when it is not in the loaded list.
     func player(id: String) -> Player? {
         players.first { $0.id == id }
-    }
-
-    private func commit(_ players: [Player]) {
-        self.players = players
     }
 }

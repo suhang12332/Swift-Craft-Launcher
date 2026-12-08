@@ -91,6 +91,8 @@ final class SkinLibraryStore {
                 if let nextCursor {
                     SQLiteDatabase.bind(statement, index: index, value: nextCursor.lastUsedAt)
                     index += 1
+                    SQLiteDatabase.bind(statement, index: index, value: nextCursor.lastUsedAt)
+                    index += 1
                     SQLiteDatabase.bind(statement, index: index, value: nextCursor.sha1)
                     index += 1
                 }

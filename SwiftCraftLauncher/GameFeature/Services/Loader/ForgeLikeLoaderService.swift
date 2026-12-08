@@ -49,7 +49,10 @@ enum ForgeLikeLoaderService {
 
         fileManager.onProgressUpdate = { name, completed, _ in onProgressUpdate(name, completed, totalTasks) }
 
-        try await fileManager.downloadForgeJarsThrowing(libraries: profile.libraries)
+        try await fileManager.downloadLoaderJarsThrowing(
+            libraries: profile.libraries,
+            loaderName: config.labelName,
+        )
 
         if let processors = profile.processors, totalProcessors > 0 {
             try await fileManager.executeProcessors(

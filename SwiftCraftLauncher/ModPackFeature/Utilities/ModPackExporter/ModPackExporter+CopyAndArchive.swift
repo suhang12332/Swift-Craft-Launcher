@@ -26,7 +26,7 @@ extension ModPackExporter {
             progressCallback?(updatedProgress)
         }
 
-        let processedCounter = ProcessedCounter()
+        let processedCounter = AtomicCounter()
 
         try await withThrowingTaskGroup(of: Void.self) { group in
             let semaphore = AsyncSemaphore(value: maxConcurrentExportOperations)
@@ -146,16 +146,6 @@ extension ModPackExporter {
                 scanProgress: scanProgress,
                 copyProgress: copyProgress,
             )
-        }
-    }
-
-    /// Thread-safe counter for processed scan and copy items.
-    actor ProcessedCounter {
-        private var count = 0
-
-        func increment() -> Int {
-            count += 1
-            return count
         }
     }
 }

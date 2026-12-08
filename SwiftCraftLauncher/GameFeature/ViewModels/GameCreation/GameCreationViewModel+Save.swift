@@ -15,7 +15,7 @@ extension GameCreationViewModel {
             return
         }
 
-        let loaderVersion = selectedModLoader == GameLoader.vanilla.displayName ? selectedModLoader : selectedLoaderVersion
+        let loaderVersion = GameLoader.isVanilla(selectedModLoader) ? selectedModLoader : selectedLoaderVersion
 
         var finalGameName = gameNameValidator.gameName.trimmingCharacters(in: .whitespacesAndNewlines)
         if finalGameName.isEmpty {

@@ -107,13 +107,7 @@ final class SkinToolDetailViewModel {
     /// Returns a player with credentials loaded from the Keychain when needed.
     func playerWithCredentialIfNeeded(_ player: Player?) -> Player? {
         guard let p = player, p.isOnlineAccount else { return player }
-        var copy = p
-        if copy.credential == nil {
-            if let c = DIContainer.shared.ui.playerDataManager.loadCredential(userId: p.id) {
-                copy.credential = c
-            }
-        }
-        return copy
+        return DIContainer.shared.ui.playerDataManager.playerWithCredentialLoaded(p)
     }
 
     /// Re-evaluates whether there are unsaved skin or cape changes.
@@ -151,12 +145,16 @@ final class SkinToolDetailViewModel {
         loadCapeTask = nil
 
         if let imageURL, id != nil {
+            selectedCapeImageURL = imageURL
             selectedCapeImage = nil
+            deleteTemporaryCapeFile()
+            selectedCapeLocalPath = nil
             downloadCapeTask?.cancel()
             downloadCapeTask = Task {
                 await self.downloadCapeTextureAndSetImage(from: imageURL, resolvedPlayer: resolvedPlayer)
             }
         } else {
+            selectedCapeImageURL = nil
             selectedCapeLocalPath = nil
             selectedCapeImage = nil
         }

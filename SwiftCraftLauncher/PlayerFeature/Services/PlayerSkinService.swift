@@ -122,7 +122,13 @@ enum PlayerSkinService {
     /// - Throws: A `GlobalError` if the profile fetch fails.
     static func fetchCurrentPlayerSkinFromServicesThrowing(player: Player) async throws -> PublicSkinInfo? {
         let profile = try await fetchPlayerProfileThrowing(player: player)
+        return publicSkinInfo(from: profile)
+    }
 
+    /// Builds `PublicSkinInfo` from an already-fetched Minecraft profile.
+    ///
+    /// Callers that already hold a profile can avoid a second `/minecraft/profile` request.
+    static func publicSkinInfo(from profile: MinecraftProfileResponse) -> PublicSkinInfo? {
         guard !profile.skins.isEmpty else {
             AppLog.player.error("Player has no skin information")
             return nil
@@ -206,11 +212,9 @@ enum PlayerSkinService {
         let boundary = "Boundary-\(UUID().uuidString)"
         var body = Data()
         func appendField(name: String, value: String) {
-            if let fieldData =
-                "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n"
-                    .data(using: .utf8) {
-                body.append(fieldData)
-            }
+            body.append(
+                Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8),
+            )
         }
         func appendFile(
             name: String,
@@ -220,9 +224,7 @@ enum PlayerSkinService {
         ) {
             var part = Data()
             func appendString(_ s: String) {
-                if let d = s.data(using: .utf8) {
-                    part.append(d)
-                }
+                part.append(Data(s.utf8))
             }
             appendString("--\(boundary)\r\n")
             appendString(
@@ -243,9 +245,7 @@ enum PlayerSkinService {
             mime: "image/png",
             data: imageData,
         )
-        if let closing = "--\(boundary)--\r\n".data(using: .utf8) {
-            body.append(closing)
-        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
 
         do {
             _ = try await APIClient.post(

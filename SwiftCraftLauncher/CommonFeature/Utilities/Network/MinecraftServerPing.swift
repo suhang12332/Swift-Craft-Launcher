@@ -240,9 +240,7 @@ enum MinecraftServerPing {
             return nil
         }
 
-        guard let jsonData = jsonString.data(using: .utf8) else {
-            return nil
-        }
+        let jsonData = Data(jsonString.utf8)
 
         do {
             let decoder = JSONDecoder()
@@ -303,9 +301,7 @@ enum MinecraftServerPing {
 
     /// Encodes a string with a VarInt length prefix.
     private static func encodeString(_ string: String) -> Data {
-        guard let utf8Data = string.data(using: .utf8) else {
-            return encodeVarInt(0)
-        }
+        let utf8Data = Data(string.utf8)
 
         var result = Data()
         result.append(encodeVarInt(Int32(utf8Data.count)))

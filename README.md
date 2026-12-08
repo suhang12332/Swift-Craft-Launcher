@@ -22,6 +22,15 @@
 
 Swift Craft Launcher is a native macOS Minecraft launcher built with SwiftUI, offering a streamlined and efficient gaming experience. Designed for modern macOS systems, it provides comprehensive mod loader support, Microsoft account authentication, and intuitive game management.
 
+## Why Make Swift Craft Launcher?
+
+The Mac has plenty of Minecraft launchers already, and for most people one of them will be enough. What they don't offer is what this project wanted from a launcher on macOS:
+
+- A native app that behaves like a system-level macOS application, tuned for macOS rather than being a cross-platform program that happens to run on it
+- Deep integration with the system: native windows, menus and controls, Microsoft account sign-in, and native skin rendering
+
+Swift Craft Launcher isn't being built to strictly compete with the other launchers out there. It exists as an addition to that market.
+
 ![Mod List](https://raw.githubusercontent.com/suhang12332/Swift-Craft-Launcher-Assets/refs/heads/main/imagebed/readme/mod-list-fabulously-optimized.png)
 
 | **Create Instance** | **Install Mod (Global Resource)** |

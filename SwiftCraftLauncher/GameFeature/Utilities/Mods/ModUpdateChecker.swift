@@ -13,12 +13,6 @@ enum ModUpdateChecker {
     struct UpdateCheckResult {
         /// Whether a newer version is available.
         let hasUpdate: Bool
-        /// The SHA-1 hash of the currently installed file.
-        let currentHash: String?
-        /// The SHA-1 hash of the latest available file.
-        let latestHash: String?
-        /// The latest available version metadata.
-        let latestVersion: ModrinthProjectDetailVersion?
     }
 
     /// Checks whether a locally installed mod has an update available.
@@ -38,12 +32,7 @@ enum ModUpdateChecker {
             for: resourceType,
             gameName: gameInfo.gameName,
         ) else {
-            return UpdateCheckResult(
-                hasUpdate: false,
-                currentHash: nil,
-                latestHash: nil,
-                latestVersion: nil,
-            )
+            return UpdateCheckResult(hasUpdate: false)
         }
 
         let currentHash = await getCurrentInstalledHash(
@@ -52,12 +41,7 @@ enum ModUpdateChecker {
         )
 
         guard let currentHash else {
-            return UpdateCheckResult(
-                hasUpdate: false,
-                currentHash: nil,
-                latestHash: nil,
-                latestVersion: nil,
-            )
+            return UpdateCheckResult(hasUpdate: false)
         }
 
         let loaderFilters = [gameInfo.modLoader.lowercased()]
@@ -75,32 +59,15 @@ enum ModUpdateChecker {
                   let primaryFile = ModrinthService.filterPrimaryFiles(
                       from: latestVersion.files,
                   ) else {
-                return UpdateCheckResult(
-                    hasUpdate: false,
-                    currentHash: currentHash,
-                    latestHash: nil,
-                    latestVersion: nil,
-                )
+                return UpdateCheckResult(hasUpdate: false)
             }
 
             let latestHash = primaryFile.hashes.sha1
 
-            let hasUpdate = currentHash != latestHash
-
-            return UpdateCheckResult(
-                hasUpdate: hasUpdate,
-                currentHash: currentHash,
-                latestHash: latestHash,
-                latestVersion: latestVersion,
-            )
+            return UpdateCheckResult(hasUpdate: currentHash != latestHash)
         } catch {
             AppLog.game.error("Failed to check mod updates: \(error.localizedDescription)")
-            return UpdateCheckResult(
-                hasUpdate: false,
-                currentHash: currentHash,
-                latestHash: nil,
-                latestVersion: nil,
-            )
+            return UpdateCheckResult(hasUpdate: false)
         }
     }
 

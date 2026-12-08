@@ -71,8 +71,6 @@ struct CapeSelectionView: View {
     @Binding var selectedCapeImage: NSImage?
     let onCapeSelected: (String?, String?) -> Void
 
-    @State private var viewModel: CapeSelectionViewModel
-
     init(
         playerProfile: MinecraftProfileResponse?,
         selectedCapeId: Binding<String?>,
@@ -85,12 +83,6 @@ struct CapeSelectionView: View {
         _selectedCapeImageURL = selectedCapeImageURL
         _selectedCapeImage = selectedCapeImage
         self.onCapeSelected = onCapeSelected
-        _viewModel = State(
-            wrappedValue: CapeSelectionViewModel(
-                selectedCapeImageURL: selectedCapeImageURL,
-                selectedCapeImage: selectedCapeImage,
-            ),
-        )
     }
 
     var body: some View {
@@ -113,9 +105,6 @@ struct CapeSelectionView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .onDisappear {
-            viewModel.cancel()
-        }
     }
 
     private func capeOption(id: String?, name: String, imageURL: String? = nil, isSystemOption: Bool = false) -> some View {
@@ -125,7 +114,6 @@ struct CapeSelectionView: View {
             guard !isSelected else { return }
 
             selectedCapeId = id
-            viewModel.loadCapeImageIfNeeded(imageURL: imageURL)
             onCapeSelected(id, imageURL)
         } label: {
             VStack(spacing: 6) {
