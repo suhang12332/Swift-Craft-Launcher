@@ -71,7 +71,7 @@ extension GameCreationViewModel {
             }
             await updateAvailableVersions(compatibleVersions)
 
-            if newLoader != GameLoader.vanilla.displayName, !selectedGameVersion.isEmpty {
+            if !GameLoader.isVanilla(newLoader), !selectedGameVersion.isEmpty {
                 await updateLoaderVersions(for: newLoader, gameVersion: selectedGameVersion)
             } else {
                 await MainActor.run {
@@ -101,7 +101,7 @@ extension GameCreationViewModel {
 
     /// Fetches available loader versions for the specified loader and game version.
     func updateLoaderVersions(for loader: String, gameVersion: String) async {
-        guard loader != GameLoader.vanilla.displayName, !gameVersion.isEmpty else {
+        guard !GameLoader.isVanilla(loader), !gameVersion.isEmpty else {
             availableLoaderVersions = []
             selectedLoaderVersion = ""
             updateDefaultGameName()
@@ -123,7 +123,7 @@ extension GameCreationViewModel {
     func updateDefaultGameName() {
         guard !selectedGameVersion.isEmpty else { return }
 
-        let loaderVersion = selectedModLoader == GameLoader.vanilla.displayName ? selectedModLoader : selectedLoaderVersion
+        let loaderVersion = GameLoader.isVanilla(selectedModLoader) ? selectedModLoader : selectedLoaderVersion
         guard !loaderVersion.isEmpty else { return }
 
         let generatedName = GameNameGenerator.generateGameName(

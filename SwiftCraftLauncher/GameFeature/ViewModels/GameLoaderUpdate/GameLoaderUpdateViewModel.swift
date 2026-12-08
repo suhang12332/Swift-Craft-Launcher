@@ -56,7 +56,7 @@ final class GameLoaderUpdateViewModel: BaseGameFormViewModel {
 
     /// Whether the user can change the loader type (only for vanilla games).
     var canChangeLoaderType: Bool {
-        existingGame.modLoader == GameLoader.vanilla.displayName
+        existingGame.isVanilla
     }
 
     /// The mod loader types available for selection (excludes vanilla), filtered by game version.
@@ -72,7 +72,7 @@ final class GameLoaderUpdateViewModel: BaseGameFormViewModel {
         self.existingGame = existingGame
         self.mode = mode
         selectedModLoader = existingGame.modLoader
-        selectedLoaderVersion = existingGame.modLoader == GameLoader.vanilla.displayName ? "" : existingGame.modVersion
+        selectedLoaderVersion = existingGame.isVanilla ? "" : existingGame.modVersion
 
         super.init(
             configuration: GameFormConfiguration(
@@ -156,7 +156,7 @@ final class GameLoaderUpdateViewModel: BaseGameFormViewModel {
 
     /// Fetches the loader versions available for the selected loader at the game's Minecraft version.
     func refreshLoaderVersions() async {
-        guard selectedModLoader != GameLoader.vanilla.displayName else {
+        guard !GameLoader.isVanilla(selectedModLoader) else {
             availableLoaderVersions = []
             selectedLoaderVersion = ""
             return
@@ -217,7 +217,7 @@ final class GameLoaderUpdateViewModel: BaseGameFormViewModel {
         case .repair:
             input = .init(
                 selectedModLoader: existingGame.modLoader,
-                specifiedLoaderVersion: existingGame.modLoader == GameLoader.vanilla.displayName ? existingGame.modLoader : existingGame.modVersion,
+                specifiedLoaderVersion: existingGame.isVanilla ? existingGame.modLoader : existingGame.modVersion,
             )
         }
 

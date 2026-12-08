@@ -51,7 +51,7 @@ struct ContentView: View {
             selectedVersions: $filterState.selectedVersions,
             selectedLoaders: $filterState.selectedLoaders,
             gameVersion: game.gameVersion,
-            gameLoader: game.modLoader.lowercased() == GameLoader.vanilla.displayName ? nil : game.modLoader,
+            gameLoader: game.isVanilla ? nil : game.modLoader,
             dataSource: filterState.dataSource,
         )
         .id(detailState.gameResourcesType)

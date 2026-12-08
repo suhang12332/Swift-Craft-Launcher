@@ -50,8 +50,8 @@ final class SidebarNavigationHandler {
         }
 
         let game = gameRepository.getGame(by: gameId)
-        if let loader = game?.modLoader.lowercased() {
-            if loader == GameLoader.vanilla.displayName {
+        if let loader = game?.modLoader {
+            if GameLoader.isVanilla(loader) {
                 if isUnsupportedForVanilla(detailState.gameResourcesType) {
                     detailState.gameResourcesType = ResourceType.datapack.rawValue
                 }
@@ -115,7 +115,7 @@ final class SidebarNavigationHandler {
 
     /// Returns the default resource type for the given mod loader.
     private func defaultResourceType(for modLoader: String) -> String {
-        modLoader == GameLoader.vanilla.displayName
+        GameLoader.isVanilla(modLoader)
             ? ResourceType.datapack.rawValue
             : ResourceType.mod.rawValue
     }

@@ -78,7 +78,7 @@ enum CurseForgeManifestBuilder {
     /// Builds the mod loader entries for the manifest.
     private static func buildModLoaders(gameInfo: GameVersionInfo) -> [ModLoader] {
         let loaderType = gameInfo.modLoader.lowercased()
-        guard loaderType != GameLoader.vanilla.displayName else { return [] }
+        guard !GameLoader.isVanilla(loaderType) else { return [] }
 
         let loaderVersion = gameInfo.modVersion
         if !loaderVersion.isEmpty {
