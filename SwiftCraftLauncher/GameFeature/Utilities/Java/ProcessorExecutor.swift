@@ -203,7 +203,7 @@ enum ProcessorExecutor {
                 let placeholder = "{\(key)}"
                 if processedArg.range(of: placeholder).location != NSNotFound {
                     let replacementValue: String
-                    if value.contains(":") && !value.hasPrefix("/") {
+                    if value.contains(":"), !value.hasPrefix("/") {
                         replacementValue = librariesDir
                             .appendingPathComponent(CommonFileManager.extractClientValue(from: value))
                             .path

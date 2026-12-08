@@ -203,7 +203,7 @@ final class ModPackInstallCoordinator {
         resourceDir: URL,
         input: RunInput,
     ) async -> Bool {
-        return await ModPackDependencyInstaller.installOverrides(
+        await ModPackDependencyInstaller.installOverrides(
             extractedPath: extractedPath,
             resourceDir: resourceDir,
             onTotal: { total in
