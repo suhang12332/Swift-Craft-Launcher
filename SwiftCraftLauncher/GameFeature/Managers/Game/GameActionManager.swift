@@ -59,12 +59,7 @@ class GameActionManager {
 
                 sessionStore.removeGameState(gameId: gameId)
 
-                let profileDir = AppPaths.profileDirectory(gameName: gameName)
-                if FileManager.default.fileExists(atPath: profileDir.path) {
-                    try FileManager.default.removeItem(at: profileDir)
-                } else {
-                    AppLog.game.error("Game directory not found when deleting game, skipping file deletion: \(profileDir.path)")
-                }
+                try MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
 
                 await modScanner.clearModCache(for: gameName)
 
@@ -103,10 +98,7 @@ class GameActionManager {
             do {
                 let modScanner = DIContainer.shared.core.modScanner
 
-                let profileDir = AppPaths.profileDirectory(gameName: name)
-                if FileManager.default.fileExists(atPath: profileDir.path) {
-                    try FileManager.default.removeItem(at: profileDir)
-                }
+                try MinecraftFileManager.cleanupGameDirectories(gameName: name)
 
                 await modScanner.clearModCache(for: name)
 
