@@ -143,7 +143,6 @@ struct SkinUploadSectionView: View {
                 skinImage: image,
                 capeImage: $selectedCapeImage,
                 playerModel: playerModel,
-                rotationDuration: 0,
                 backgroundColor: NSColor.clear,
                 onSkinDropped: { dropped in
                     onSkinDropped(dropped)
@@ -155,7 +154,6 @@ struct SkinUploadSectionView: View {
                 texturePath: skinPath,
                 capeImage: $selectedCapeImage,
                 playerModel: playerModel,
-                rotationDuration: 0,
                 backgroundColor: NSColor.clear,
                 onSkinDropped: { dropped in
                     onSkinDropped(dropped)
