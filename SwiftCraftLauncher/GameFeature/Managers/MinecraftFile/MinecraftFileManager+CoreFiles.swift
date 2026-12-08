@@ -183,23 +183,19 @@ extension MinecraftFileManager {
             )
         }
 
+        // Reuse of an existing file (including SHA1 verification) is handled by
+        // the download layer, so a corrupt native jar gets re-downloaded here.
+        try await downloadAndSaveFile(
+            from: nativeURL,
+            to: destinationURL,
+            sha1: nativeArtifact.sha1,
+            fileNameForNotification: library.name,
+            type: .core,
+            i18nKey: "error.download.native_library_failed",
+            errorMessage: "Failed to download native library \(library.name) from \(nativeURL.absoluteString)",
+        )
+
         let fileManager = FileManager.default
-        if !fileManager.fileExists(atPath: destinationURL.path) {
-            try await downloadAndSaveFile(
-                from: nativeURL,
-                to: destinationURL,
-                sha1: nativeArtifact.sha1,
-                fileNameForNotification: library.name,
-                type: .core,
-                i18nKey: "error.download.native_library_failed",
-                errorMessage: "Failed to download native library \(library.name) from \(nativeURL.absoluteString)",
-            )
-        } else {
-            await incrementCompletedFilesCount(
-                fileName: library.name,
-                type: .core,
-            )
-        }
 
         if !fileManager.fileExists(atPath: nativesDir.path) {
             try fileManager.createDirectory(at: nativesDir, withIntermediateDirectories: true)
