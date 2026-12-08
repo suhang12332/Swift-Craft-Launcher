@@ -76,7 +76,6 @@ public class GitHubService {
 
 /// Errors that can occur during GitHub service operations.
 public enum GitHubServiceError: Error {
-    case httpError(statusCode: Int)
     case invalidResponse
     case announcementNotSuccessful
 }
