@@ -113,13 +113,9 @@ extension ModPackDependencyInstaller {
                 ).absoluteString
             }
 
-            let subDirectory: String
-            let convertedDetail: ModrinthProjectDetail?
-            do {
-                let effectiveModDetail = try await CurseForgeService.fetchModDetailThrowing(modId: projectId)
-                subDirectory = effectiveModDetail.directoryName
-                convertedDetail = CFToModrinthAdapter.convertProjectDetail(effectiveModDetail)
-            }
+            let effectiveModDetail = try await CurseForgeService.fetchModDetailThrowing(modId: projectId)
+            let subDirectory = effectiveModDetail.directoryName
+            let convertedDetail = CFToModrinthAdapter.convertProjectDetail(effectiveModDetail)
 
             let destinationPath = resourceDir
                 .appendingPathComponent(subDirectory)

@@ -85,21 +85,16 @@ final class ModPackInstallCoordinator {
             )
             return false
         }
-        let extractedPath: URL
-        let indexInfo: ModrinthIndexInfo
-        let iconPath: String?
-        do {
-            guard let preparedPack = await resolvePreparedPack(input) else {
-                input.setProcessing(false)
-                return false
-            }
-            extractedPath = preparedPack.extractedPath
-            indexInfo = preparedPack.indexInfo
-            iconPath = await downloadOptionalIcon(
-                projectDetailForIcon: preparedPack.projectDetailForIcon,
-                gameName: input.gameName,
-            )
+        guard let preparedPack = await resolvePreparedPack(input) else {
+            input.setProcessing(false)
+            return false
         }
+        let extractedPath = preparedPack.extractedPath
+        let indexInfo = preparedPack.indexInfo
+        let iconPath = await downloadOptionalIcon(
+            projectDetailForIcon: preparedPack.projectDetailForIcon,
+            gameName: input.gameName,
+        )
 
         let profileCreated = await MinecraftFileManager.createProfileDirectories(for: input.gameName)
         guard profileCreated else {

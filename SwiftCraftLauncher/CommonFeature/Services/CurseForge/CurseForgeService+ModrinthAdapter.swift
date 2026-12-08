@@ -17,22 +17,20 @@ extension CurseForgeService {
         let (modId, _) = try parseCurseForgeId(id)
 
         var modrinthDetail: ModrinthProjectDetail
-        do {
-            async let cfDetailTask = fetchModDetailThrowing(modId: modId)
-            async let descriptionTask = fetchModDescriptionThrowing(modId: modId)
+        async let cfDetailTask = fetchModDetailThrowing(modId: modId)
+        async let descriptionTask = fetchModDescriptionThrowing(modId: modId)
 
-            let cfDetail = try await cfDetailTask
-            let description = try await descriptionTask
+        let cfDetail = try await cfDetailTask
+        let description = try await descriptionTask
 
-            guard let converted = CFToModrinthAdapter.convertProjectDetail(cfDetail, descriptionHTML: description) else {
-                throw GlobalError.validation(
-                    i18nKey: "error.validation.project_detail_convert_failed",
-                    level: .notification,
-                    message: "Failed to convert CurseForge project detail to Modrinth format for modId=\(modId)",
-                )
-            }
-            modrinthDetail = converted
+        guard let converted = CFToModrinthAdapter.convertProjectDetail(cfDetail, descriptionHTML: description) else {
+            throw GlobalError.validation(
+                i18nKey: "error.validation.project_detail_convert_failed",
+                level: .notification,
+                message: "Failed to convert CurseForge project detail to Modrinth format for modId=\(modId)",
+            )
         }
+        modrinthDetail = converted
         let releaseGameVersions = modrinthDetail.gameVersions.filter { CommonUtil.isReleaseVersionNumber($0) }
         let result = CommonUtil.sortMinecraftVersions(releaseGameVersions)
         modrinthDetail.gameVersions = CommonUtil.versionsAtLeast(result)
