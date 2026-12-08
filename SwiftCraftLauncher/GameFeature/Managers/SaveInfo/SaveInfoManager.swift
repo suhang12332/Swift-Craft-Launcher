@@ -165,29 +165,29 @@ final class SaveInfoManager {
         let vanilla = isVanilla
 
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { [weak self] in
-                await self?.loadWorlds(generation: generation)
+            group.addTask {
+                await self.loadWorlds(generation: generation)
             }
 
-            group.addTask { [weak self] in
-                await self?.loadScreenshots(generation: generation)
+            group.addTask {
+                await self.loadScreenshots(generation: generation)
             }
 
-            group.addTask { [weak self] in
-                await self?.loadLogs(generation: generation)
+            group.addTask {
+                await self.loadLogs(generation: generation)
             }
 
-            group.addTask { [weak self] in
-                await self?.loadArchiveCounts(generation: generation)
+            group.addTask {
+                await self.loadArchiveCounts(generation: generation)
             }
 
-            group.addTask { [weak self] in
-                await self?.loadServerCount(generation: generation)
+            group.addTask {
+                await self.loadServerCount(generation: generation)
             }
 
             if !vanilla {
-                group.addTask { [weak self] in
-                    await self?.loadLitematicaFiles(generation: generation)
+                group.addTask {
+                    await self.loadLitematicaFiles(generation: generation)
                 }
             }
         }

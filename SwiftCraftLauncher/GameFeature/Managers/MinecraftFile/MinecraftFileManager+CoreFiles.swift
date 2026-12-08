@@ -13,14 +13,14 @@ extension MinecraftFileManager {
         coreTotalFiles = calculateTotalFiles(manifest)
 
         try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask { [weak self] in
-                try await self?.downloadClientJar(manifest: manifest)
+            group.addTask {
+                try await self.downloadClientJar(manifest: manifest)
             }
-            group.addTask { [weak self] in
-                try await self?.downloadLibraries(manifest: manifest)
+            group.addTask {
+                try await self.downloadLibraries(manifest: manifest)
             }
-            group.addTask { [weak self] in
-                try await self?.downloadLoggingConfig(manifest: manifest)
+            group.addTask {
+                try await self.downloadLoggingConfig(manifest: manifest)
             }
 
             try await group.waitForAll()
@@ -61,11 +61,11 @@ extension MinecraftFileManager {
 
         try await withThrowingTaskGroup(of: Void.self) { group in
             for library in osxLibraries {
-                group.addTask { [weak self] in
+                group.addTask {
                     await semaphore.wait()
                     defer { Task { await semaphore.signal() } }
 
-                    try await self?.downloadLibrary(
+                    try await self.downloadLibrary(
                         library,
                         minecraftVersion: minecraftVersion,
                     )
@@ -195,11 +195,7 @@ extension MinecraftFileManager {
             errorMessage: "Failed to download native library \(library.name) from \(nativeURL.absoluteString)",
         )
 
-        let fileManager = FileManager.default
-
-        if !fileManager.fileExists(atPath: nativesDir.path) {
-            try fileManager.createDirectory(at: nativesDir, withIntermediateDirectories: true)
-        }
+        try FileManager.default.createDirectory(at: nativesDir, withIntermediateDirectories: true)
 
         if destinationURL.pathExtension == "jar" {
             try await extractNativeLibrary(
