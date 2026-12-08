@@ -58,8 +58,7 @@ class PlayerListViewModel {
     /// - Parameter name: The player's display name.
     /// - Throws: A `GlobalError` if adding the player fails.
     func addPlayerThrowing(name: String) throws {
-        try DIContainer.shared.ui.playerDataManager.addPlayer(name: name, isOnline: false, avatarName: "")
-        try loadPlayersThrowing()
+        try store.addPlayer(name: name, isOnline: false, avatarName: "")
         let playerName = currentPlayer?.name ?? "none"
         AppLog.player.debug("Current player (after adding): \(playerName)")
     }
@@ -87,7 +86,7 @@ class PlayerListViewModel {
     func addOnlinePlayerThrowing(profile: MinecraftProfileResponse) throws {
         let avatarUrl =
             profile.skins.isEmpty ? "" : profile.skins[0].url.httpToHttps()
-        try DIContainer.shared.ui.playerDataManager.addPlayer(
+        try store.addPlayer(
             name: profile.name,
             uuid: profile.id,
             isOnline: true,
@@ -96,7 +95,6 @@ class PlayerListViewModel {
             refreshToken: profile.refreshToken,
             xuid: profile.authXuid,
         )
-        try loadPlayersThrowing()
         let playerName = currentPlayer?.name ?? "none"
         AppLog.player.debug("Current player (after adding): \(playerName)")
     }
@@ -123,7 +121,7 @@ class PlayerListViewModel {
     /// - Throws: A `GlobalError` if adding the player fails.
     func addOnlinePlayerThrowing(profile: YggdrasilProfile) throws {
         let avatarUrl = profile.skins.isEmpty ? "" : profile.skins[0].url.httpToHttps()
-        try DIContainer.shared.ui.playerDataManager.addPlayer(
+        try store.addPlayer(
             name: profile.name,
             uuid: profile.id,
             isOnline: false,
@@ -132,7 +130,6 @@ class PlayerListViewModel {
             refreshToken: profile.refreshToken,
             xuid: "",
         )
-        try loadPlayersThrowing()
     }
 
     /// Adds a Yggdrasil-authenticated player from a profile.
@@ -156,8 +153,7 @@ class PlayerListViewModel {
     /// - Parameter id: The identifier of the player to delete.
     /// - Throws: A `GlobalError` if deletion fails.
     func deletePlayerThrowing(byID id: String) throws {
-        try DIContainer.shared.ui.playerDataManager.deletePlayer(byID: id)
-        try loadPlayersThrowing()
+        try store.deletePlayer(byID: id)
     }
 
     /// Deletes a player by identifier.

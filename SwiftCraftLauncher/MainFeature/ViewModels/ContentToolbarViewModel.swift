@@ -39,13 +39,8 @@ final class ContentToolbarViewModel {
 
         AppLog.main.info("Validating token for player \(player.name) before opening skin manager")
 
-        var playerWithCredential = player
-        if playerWithCredential.credential == nil {
-            let dataManager = DIContainer.shared.ui.playerDataManager
-            if let credential = dataManager.loadCredential(userId: playerWithCredential.id) {
-                playerWithCredential.credential = credential
-            }
-        }
+        let playerWithCredential = DIContainer.shared.ui.playerDataManager
+            .playerWithCredentialLoaded(player)
 
         let validatedPlayer: Player
         do {

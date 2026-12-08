@@ -39,13 +39,8 @@ struct LaunchAuthService {
 
         AppLog.game.info("Verifying player \(player.name) token before launch")
 
-        var playerWithCredential = player
-        if playerWithCredential.credential == nil {
-            let dataManager = DIContainer.shared.ui.playerDataManager
-            if let credential = dataManager.loadCredential(userId: playerWithCredential.id) {
-                playerWithCredential.credential = credential
-            }
-        }
+        let playerWithCredential = DIContainer.shared.ui.playerDataManager
+            .playerWithCredentialLoaded(player)
 
         let validatedPlayer = try await DIContainer.shared.system.minecraftAuthService
             .validateAndRefreshPlayerTokenThrowing(for: playerWithCredential)

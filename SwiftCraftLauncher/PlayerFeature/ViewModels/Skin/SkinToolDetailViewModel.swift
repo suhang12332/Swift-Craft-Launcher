@@ -107,13 +107,7 @@ final class SkinToolDetailViewModel {
     /// Returns a player with credentials loaded from the Keychain when needed.
     func playerWithCredentialIfNeeded(_ player: Player?) -> Player? {
         guard let p = player, p.isOnlineAccount else { return player }
-        var copy = p
-        if copy.credential == nil {
-            if let c = DIContainer.shared.ui.playerDataManager.loadCredential(userId: p.id) {
-                copy.credential = c
-            }
-        }
-        return copy
+        return DIContainer.shared.ui.playerDataManager.playerWithCredentialLoaded(p)
     }
 
     /// Re-evaluates whether there are unsaved skin or cape changes.
