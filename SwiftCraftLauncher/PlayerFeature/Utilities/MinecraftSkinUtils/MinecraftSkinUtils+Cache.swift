@@ -11,7 +11,10 @@ import SwiftUI
 
 extension MinecraftSkinUtils {
     /// An in-memory cache mapping cache keys to rendered skin images.
-    static let imageCache: NSCache<NSString, RenderedImageCache> = {
+    ///
+    /// `NSCache` is thread-safe; it is declared `nonisolated(unsafe)` so the
+    /// renderer can run off the main actor.
+    nonisolated(unsafe) static let imageCache: NSCache<NSString, RenderedImageCache> = {
         let cache = NSCache<NSString, RenderedImageCache>()
         cache.countLimit = MinecraftSkinConstants.maxCacheSize
         cache.totalCostLimit = MinecraftSkinConstants.maxCacheMemory
@@ -20,7 +23,9 @@ extension MinecraftSkinUtils {
     }()
 
     /// The shared Core Image context used for skin rendering.
-    static let ciContext: CIContext = {
+    ///
+    /// `CIContext` is thread-safe and reused across background renders.
+    nonisolated(unsafe) static let ciContext: CIContext = {
         let options: [CIContextOption: Any] = [
             .useSoftwareRenderer: true,
             .cacheIntermediates: false,
@@ -30,13 +35,13 @@ extension MinecraftSkinUtils {
     }()
 
     /// Returns a cached rendered image for the given key, or `nil` if none exists.
-    static func getCachedRenderedImage(for key: String) -> RenderedImageCache? {
+    nonisolated static func getCachedRenderedImage(for key: String) -> RenderedImageCache? {
         let nsKey = key as NSString
         return imageCache.object(forKey: nsKey)
     }
 
     /// A Boolean value indicating whether the image has any non-transparent pixels.
-    static func hasNonTransparentPixels(_ cgImage: CGImage) -> Bool {
+    nonisolated static func hasNonTransparentPixels(_ cgImage: CGImage) -> Bool {
         let width = cgImage.width
         let height = cgImage.height
 
@@ -73,7 +78,7 @@ extension MinecraftSkinUtils {
     }
 
     /// Renders a `CIImage` into cached head and layer images, or returns the existing cache entry.
-    static func renderAndCacheImage(_ ciImage: CIImage, for key: String, context: CIContext) -> RenderedImageCache? {
+    nonisolated static func renderAndCacheImage(_ ciImage: CIImage, for key: String, context: CIContext) -> RenderedImageCache? {
         let nsKey = key as NSString
 
         if let cached = imageCache.object(forKey: nsKey) {

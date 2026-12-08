@@ -243,28 +243,40 @@ enum ProcessorExecutor {
         process.standardOutput = outputPipe
         process.standardError = errorPipe
 
+        setupOutputHandlers(outputPipe: outputPipe, errorPipe: errorPipe)
+
+        let terminationStatus: Int32
         do {
-            try process.run()
+            terminationStatus = try await withCheckedThrowingContinuation { continuation in
+                process.terminationHandler = { finishedProcess in
+                    continuation.resume(returning: finishedProcess.terminationStatus)
+                }
 
-            setupOutputHandlers(outputPipe: outputPipe, errorPipe: errorPipe)
-
-            process.waitUntilExit()
-
-            outputPipe.fileHandleForReading.readabilityHandler = nil
-            errorPipe.fileHandleForReading.readabilityHandler = nil
-
-            if process.terminationStatus != 0 {
-                throw GlobalError.download(
-                    i18nKey: "error.download.processor_execution_failed",
-                    level: .notification,
-                    message: "process terminated with status \(process.terminationStatus), javaPath: \(javaPath)",
-                )
+                do {
+                    try process.run()
+                } catch {
+                    process.terminationHandler = nil
+                    continuation.resume(throwing: error)
+                }
             }
         } catch {
+            outputPipe.fileHandleForReading.readabilityHandler = nil
+            errorPipe.fileHandleForReading.readabilityHandler = nil
             throw GlobalError.download(
                 i18nKey: "error.download.processor_start_failed",
                 level: .notification,
                 message: "failed to start java process at: \(javaPath)",
+            )
+        }
+
+        outputPipe.fileHandleForReading.readabilityHandler = nil
+        errorPipe.fileHandleForReading.readabilityHandler = nil
+
+        if terminationStatus != 0 {
+            throw GlobalError.download(
+                i18nKey: "error.download.processor_execution_failed",
+                level: .notification,
+                message: "process terminated with status \(terminationStatus), javaPath: \(javaPath)",
             )
         }
     }

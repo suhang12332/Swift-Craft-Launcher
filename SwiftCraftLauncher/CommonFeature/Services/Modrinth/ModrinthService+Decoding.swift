@@ -14,11 +14,7 @@ extension JSONDecoder {
             let container = try decoder.singleValueContainer()
             let dateStr = try container.decode(String.self)
 
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            formatter.timeZone = TimeZone(secondsFromGMT: 0)
-
-            if let date = formatter.date(from: dateStr) {
+            if let date = ModrinthDateFormatter.parse(dateStr) {
                 return date
             }
             throw DecodingError.dataCorruptedError(
@@ -26,5 +22,31 @@ extension JSONDecoder {
                 debugDescription: "Invalid date: \(dateStr)",
             )
         }
+    }
+}
+
+/// Shared formatters for Modrinth timestamps.
+///
+/// `ISO8601DateFormatter` is expensive to create, and a single version list can
+/// contain hundreds of dates, so the formatters are created once and reused.
+private enum ModrinthDateFormatter {
+    /// Apple's `ISO8601DateFormatter` is thread-safe, but not annotated `Sendable`.
+    nonisolated(unsafe) private static let withFractionalSeconds: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return formatter
+    }()
+
+    nonisolated(unsafe) private static let withoutFractionalSeconds: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return formatter
+    }()
+
+    static func parse(_ dateString: String) -> Date? {
+        withFractionalSeconds.date(from: dateString)
+            ?? withoutFractionalSeconds.date(from: dateString)
     }
 }

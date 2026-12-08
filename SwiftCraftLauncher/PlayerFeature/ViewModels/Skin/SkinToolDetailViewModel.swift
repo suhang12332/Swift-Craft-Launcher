@@ -145,12 +145,14 @@ final class SkinToolDetailViewModel {
         loadCapeTask = nil
 
         if let imageURL, id != nil {
+            selectedCapeImageURL = imageURL
             selectedCapeImage = nil
             downloadCapeTask?.cancel()
             downloadCapeTask = Task {
                 await self.downloadCapeTextureAndSetImage(from: imageURL, resolvedPlayer: resolvedPlayer)
             }
         } else {
+            selectedCapeImageURL = nil
             selectedCapeLocalPath = nil
             selectedCapeImage = nil
         }
