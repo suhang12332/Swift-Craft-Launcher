@@ -18,15 +18,21 @@ class CommonFileManager: @unchecked Sendable {
         set { progressState.withLock { $0 = newValue } }
     }
 
-    /// Downloads Forge JAR files.
-    /// - Parameter libraries: The loader libraries to download.
+    /// Downloads the JAR files for a mod loader.
+    /// - Parameters:
+    ///   - libraries: The loader libraries to download.
+    ///   - loaderName: The loader name used in error messages.
     /// - Throws: A ``GlobalError`` if the download fails.
-    func downloadForgeJarsThrowing(libraries: [ModrinthLoaderLibrary]) async throws {
+    func downloadLoaderJarsThrowing(
+        libraries: [ModrinthLoaderLibrary],
+        loaderName: String,
+    ) async throws {
         let tasks = libraries.compactMap { lib -> JarDownloadTask? in
             guard lib.downloadable else { return nil }
 
-            // Prefer LibraryDownloads.artifact
-            if let downloads = lib.downloads, let artifactUrl = downloads.artifact.url, let artifactPath = downloads.artifact.path {
+            if let downloads = lib.downloads,
+               let artifactUrl = downloads.artifact.url,
+               let artifactPath = downloads.artifact.path {
                 return JarDownloadTask(
                     name: lib.name,
                     url: artifactUrl,
@@ -56,39 +62,7 @@ class CommonFileManager: @unchecked Sendable {
             throw GlobalError.download(
                 i18nKey: "error.download.jar_failed",
                 level: .notification,
-                message: "Failed to download Forge JAR files (\(tasks.count) tasks): \(globalError.localizedDescription)",
-            )
-        }
-    }
-
-    /// Downloads Fabric JAR files.
-    /// - Parameter libraries: The loader libraries to download.
-    /// - Throws: A ``GlobalError`` if the download fails.
-    func downloadFabricJarsThrowing(libraries: [ModrinthLoaderLibrary]) async throws {
-        let tasks = libraries.compactMap { lib -> JarDownloadTask? in
-            guard lib.downloadable else { return nil }
-            return JarDownloadTask(
-                name: lib.name,
-                url: CommonService.mavenCoordinateToURL(lib: lib),
-                destinationPath: CommonService.mavenCoordinateToRelativePathForURL(lib.name),
-                expectedSha1: "",
-            )
-        }
-
-        do {
-            try await BatchJarDownloader.download(
-                tasks: tasks,
-                metaLibrariesDir: AppPaths.librariesDirectory,
-                onProgressUpdate: onProgressUpdate.map { callback in
-                    { @MainActor @Sendable name, current, total in callback(name, current, total) }
-                },
-            )
-        } catch {
-            let globalError = GlobalError.from(error)
-            throw GlobalError.download(
-                i18nKey: "error.download.jar_failed",
-                level: .notification,
-                message: "Failed to download Fabric JAR files (\(tasks.count) tasks): \(globalError.localizedDescription)",
+                message: "Failed to download \(loaderName) JAR files (\(tasks.count) tasks): \(globalError.localizedDescription)",
             )
         }
     }

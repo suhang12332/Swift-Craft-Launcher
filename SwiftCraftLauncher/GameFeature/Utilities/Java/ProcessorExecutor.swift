@@ -125,28 +125,19 @@ enum ProcessorExecutor {
         _ coordinate: String,
         librariesDir: URL,
     ) throws -> URL {
-        let relativePath: String
-
-        if coordinate.contains("@") {
-            relativePath = CommonService.parseMavenCoordinateWithAtSymbol(
+        guard
+            let relativePath = CommonService.mavenCoordinateToRelativePath(
                 coordinate,
             )
-        } else {
-            guard
-                let path = CommonService.mavenCoordinateToRelativePath(
+        else {
+            throw GlobalError.validation(
+                i18nKey: String(
+                    format: "error.validation.invalid_maven_coordinate",
                     coordinate,
-                )
-            else {
-                throw GlobalError.validation(
-                    i18nKey: String(
-                        format: "error.validation.invalid_maven_coordinate",
-                        coordinate,
-                    ),
-                    level: .notification,
-                    message: "invalid maven coordinate: \(coordinate)",
-                )
-            }
-            relativePath = path
+                ),
+                level: .notification,
+                message: "invalid maven coordinate: \(coordinate)",
+            )
         }
 
         return librariesDir.appendingPathComponent(relativePath)
