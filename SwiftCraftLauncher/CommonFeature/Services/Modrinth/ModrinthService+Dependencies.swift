@@ -76,31 +76,48 @@ extension ModrinthService {
                 )
             }
 
-            for version in versions {
-                guard let primaryFile = filterPrimaryFiles(from: version.files) else {
-                    continue
-                }
-                let hash = primaryFile.hashes.sha1
-                let lowercasedType = type.lowercased()
-
-                if lowercasedType == ResourceType.mod.rawValue {
-                    if (try? await DIContainer.shared.core.modScanner.isModInstalled(hash: hash, in: modsDir)) == true {
-                        return true
-                    }
-                } else {
-                    let isInstalled = await DIContainer.shared.core.modScanner.isResourceInstalledByHash(
-                        hash,
-                        in: modsDir,
-                    )
-                    if isInstalled {
-                        return true
-                    }
-                }
-            }
+            return await isAnyVersionInstalled(
+                versions: versions,
+                type: type,
+                modsDir: modsDir,
+            )
         } catch {
             let globalError = GlobalError.from(error)
             AppLog.common.error("Failed to check project installation status (ID: \(projectId)): \(globalError.localizedDescription)")
             DIContainer.shared.core.errorHandler.handle(globalError)
+        }
+
+        return false
+    }
+
+    /// Checks whether any of the given versions has a primary file installed.
+    ///
+    /// Callers that already hold a version list can use this to avoid fetching it again.
+    static func isAnyVersionInstalled(
+        versions: [ModrinthProjectDetailVersion],
+        type: String,
+        modsDir: URL,
+    ) async -> Bool {
+        for version in versions {
+            guard let primaryFile = filterPrimaryFiles(from: version.files) else {
+                continue
+            }
+            let hash = primaryFile.hashes.sha1
+            let lowercasedType = type.lowercased()
+
+            if lowercasedType == ResourceType.mod.rawValue {
+                if (try? await DIContainer.shared.core.modScanner.isModInstalled(hash: hash, in: modsDir)) == true {
+                    return true
+                }
+            } else {
+                let isInstalled = await DIContainer.shared.core.modScanner.isResourceInstalledByHash(
+                    hash,
+                    in: modsDir,
+                )
+                if isInstalled {
+                    return true
+                }
+            }
         }
 
         return false

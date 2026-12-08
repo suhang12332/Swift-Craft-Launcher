@@ -39,26 +39,32 @@ enum ResourceInstaller {
             return nil
         }
 
+        let expectedSha1 = primaryFile.hashes.sha1
         let fileURL = try await DownloadManager.downloadResource(
             for: gameInfo,
             urlString: primaryFile.url,
             resourceType: resourceType,
-            expectedSha1: primaryFile.hashes.sha1,
+            expectedSha1: expectedSha1,
         )
 
         var detail = projectDetail
         detail.fileName = primaryFile.filename
         detail.type = resourceType
 
-        var hash: String?
-        if let sha1 = await DIContainer.shared.core.modScanner.sha1Hash(of: fileURL) {
-            hash = sha1
+        // The download already verified this hash, so avoid rereading the file.
+        let sha1: String? = if expectedSha1.isEmpty {
+            await DIContainer.shared.core.modScanner.sha1Hash(of: fileURL)
+        } else {
+            expectedSha1
+        }
+
+        if let sha1 {
             DIContainer.shared.core.modScanner.saveToCache(hash: sha1, detail: detail)
             if resourceType.lowercased() == ResourceType.mod.rawValue {
                 DIContainer.shared.core.modScanner.addModHash(sha1, to: gameInfo.gameName)
             }
         }
 
-        return InstalledFile(fileName: primaryFile.filename, hash: hash)
+        return InstalledFile(fileName: primaryFile.filename, hash: sha1)
     }
 }

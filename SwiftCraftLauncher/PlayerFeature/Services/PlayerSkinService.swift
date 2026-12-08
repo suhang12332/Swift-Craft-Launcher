@@ -122,7 +122,13 @@ enum PlayerSkinService {
     /// - Throws: A `GlobalError` if the profile fetch fails.
     static func fetchCurrentPlayerSkinFromServicesThrowing(player: Player) async throws -> PublicSkinInfo? {
         let profile = try await fetchPlayerProfileThrowing(player: player)
+        return publicSkinInfo(from: profile)
+    }
 
+    /// Builds `PublicSkinInfo` from an already-fetched Minecraft profile.
+    ///
+    /// Callers that already hold a profile can avoid a second `/minecraft/profile` request.
+    static func publicSkinInfo(from profile: MinecraftProfileResponse) -> PublicSkinInfo? {
         guard !profile.skins.isEmpty else {
             AppLog.player.error("Player has no skin information")
             return nil

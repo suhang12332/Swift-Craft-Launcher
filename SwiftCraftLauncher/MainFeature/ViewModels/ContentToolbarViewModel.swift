@@ -29,11 +29,7 @@ final class ContentToolbarViewModel {
         defer { isLoadingSkin = false }
 
         if !player.isOnlineAccount {
-            async let skinInfo = fetchSkinInfoSafely(player: player)
-            async let profile = fetchPlayerProfileSafely(player: player)
-            let (loadedSkinInfo, loadedProfile) = await (skinInfo, profile)
-            preloadedSkinInfo = loadedSkinInfo
-            preloadedProfile = loadedProfile
+            await loadPreloadedData(for: player)
             return
         }
 
@@ -61,11 +57,7 @@ final class ContentToolbarViewModel {
             validatedPlayer = playerWithCredential
         }
 
-        async let skinInfo = fetchSkinInfoSafely(player: validatedPlayer)
-        async let profile = fetchPlayerProfileSafely(player: validatedPlayer)
-        let (loadedSkinInfo, loadedProfile) = await (skinInfo, profile)
-        preloadedSkinInfo = loadedSkinInfo
-        preloadedProfile = loadedProfile
+        await loadPreloadedData(for: validatedPlayer)
     }
 
     /// Clears any previously preloaded skin and profile data.
@@ -74,13 +66,11 @@ final class ContentToolbarViewModel {
         preloadedProfile = nil
     }
 
-    private func fetchSkinInfoSafely(player: Player) async -> PlayerSkinService.PublicSkinInfo? {
-        do {
-            return try await PlayerSkinService.fetchCurrentPlayerSkinFromServicesThrowing(player: player)
-        } catch {
-            AppLog.player.error("Failed to fetch skin info from Minecraft Services API: \(error.localizedDescription)")
-            return nil
-        }
+    /// Loads the profile once and derives skin info from it.
+    private func loadPreloadedData(for player: Player) async {
+        let profile = await fetchPlayerProfileSafely(player: player)
+        preloadedProfile = profile
+        preloadedSkinInfo = profile.flatMap { PlayerSkinService.publicSkinInfo(from: $0) }
     }
 
     private func fetchPlayerProfileSafely(player: Player) async -> MinecraftProfileResponse? {

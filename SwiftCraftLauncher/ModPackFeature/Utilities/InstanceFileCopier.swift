@@ -21,14 +21,31 @@ enum InstanceFileCopier {
         fileFilter: ((String) -> Bool)? = nil,
         onProgress: ((String, Int, Int) -> Void)?,
     ) async throws {
+        let allFiles = try getAllFiles(in: sourceDirectory)
+        try await copyFiles(
+            allFiles,
+            from: sourceDirectory,
+            to: targetDirectory,
+            fileFilter: fileFilter,
+            onProgress: onProgress,
+        )
+    }
+
+    /// Copies a pre-scanned list of files, avoiding a second directory walk
+    /// when the caller already enumerated the source.
+    static func copyFiles(
+        _ allFiles: [URL],
+        from sourceDirectory: URL,
+        to targetDirectory: URL,
+        fileFilter: ((String) -> Bool)? = nil,
+        onProgress: ((String, Int, Int) -> Void)?,
+    ) async throws {
         let fileManager = FileManager.default
 
         try fileManager.createDirectory(
             at: targetDirectory,
             withIntermediateDirectories: true,
         )
-
-        let allFiles = try getAllFiles(in: sourceDirectory)
 
         let standardizedSourceURL = sourceDirectory.resolvingSymlinksInPath()
         let sourcePath = getNormalizedPath(standardizedSourceURL.path)
@@ -94,8 +111,6 @@ enum InstanceFileCopier {
 
             completed += 1
             onProgress?(sourceURL.lastPathComponent, completed, totalFiles)
-
-            try await Task.sleep(nanoseconds: 1_000_000)
         }
 
         AppLog.modPack.info("Directory merge completed: \(completed)/\(totalFiles) files")

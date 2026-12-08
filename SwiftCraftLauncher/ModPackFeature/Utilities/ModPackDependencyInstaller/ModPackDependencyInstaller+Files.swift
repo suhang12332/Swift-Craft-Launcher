@@ -129,8 +129,14 @@ extension ModPackDependencyInstaller {
                 headers: CurseForgeService.getHeaders(),
             )
 
-            if let hash = await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile),
-               let convertedDetail {
+            // CurseForge hash algo 1 is SHA-1, which the download already verified.
+            let hash: String? = if let fileHash = fileDetail.hash, fileHash.algo == 1, !fileHash.value.isEmpty {
+                fileHash.value
+            } else {
+                await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile)
+            }
+
+            if let hash, let convertedDetail {
                 var detailWithFile = convertedDetail
                 detailWithFile.fileName = fileDetail.fileName
                 detailWithFile.type = detailWithFile.projectType
@@ -164,7 +170,13 @@ extension ModPackDependencyInstaller {
             return false
         }
 
-        if let hash = await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile),
+        let hash: String? = if let expectedSha1 = file.hashes["sha1"], !expectedSha1.isEmpty {
+            expectedSha1
+        } else {
+            await DIContainer.shared.core.modScanner.sha1Hash(of: downloadedFile)
+        }
+
+        if let hash,
            var detailWithFile = try? await ModrinthService.fetchModrinthDetailThrowing(by: hash) {
             let fileUrl = URL(fileURLWithPath: file.path)
             detailWithFile.fileName = fileUrl.lastPathComponent
