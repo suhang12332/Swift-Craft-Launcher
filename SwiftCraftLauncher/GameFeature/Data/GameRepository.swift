@@ -153,7 +153,6 @@ class GameRepository {
         let gameToSave = game
 
         try await Task.detached(priority: .userInitiated) {
-            try? self.database.initialize()
             try self.database.saveGame(gameToSave, workingPath: workingPath)
         }.value
 
@@ -173,7 +172,6 @@ class GameRepository {
             )
         }
         try await Task.detached(priority: .userInitiated) {
-            try? self.database.initialize()
             try self.database.deleteGame(id: id)
         }.value
 
@@ -189,7 +187,6 @@ class GameRepository {
     func deleteGamesByName(_ gameName: String) async throws {
         let workingPath = currentWorkingPath
         try await Task.detached(priority: .userInitiated) {
-            try? self.database.initialize()
             try self.database.deleteGames(workingPath: workingPath, gameName: gameName)
         }.value
 
@@ -243,7 +240,6 @@ class GameRepository {
         let gameToSave = game
 
         try await Task.detached(priority: .userInitiated) {
-            try? self.database.initialize()
             try self.database.saveGame(gameToSave, workingPath: workingPath)
         }.value
 
@@ -287,8 +283,7 @@ class GameRepository {
         let rows: [(path: String, count: Int)]
         do {
             rows = try await Task.detached(priority: .userInitiated) {
-                try? self.database.initialize()
-                return try self.database.loadWorkingPathsWithCounts()
+                try self.database.loadWorkingPathsWithCounts()
             }.value
         } catch {
             return [(currentPath, 0)]
@@ -305,7 +300,6 @@ class GameRepository {
         let workingPath = currentWorkingPath
 
         let (validGames, corruptedNames, pathForLog): ([GameVersionInfo], [String], String) = try await Task.detached(priority: .userInitiated) {
-            try? self.database.initialize()
             let games = try self.database.loadGames(workingPath: workingPath)
             let fm = FileManager.default
             let baseURL = URL(fileURLWithPath: workingPath, isDirectory: true)
