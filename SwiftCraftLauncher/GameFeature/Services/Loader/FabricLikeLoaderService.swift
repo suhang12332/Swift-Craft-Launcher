@@ -40,9 +40,12 @@ enum FabricLikeLoaderService {
         let fileManager = CommonFileManager()
         fileManager.onProgressUpdate = onProgressUpdate
 
-        try await fileManager.downloadFabricJarsThrowing(libraries: profile.libraries)
+        try await fileManager.downloadLoaderJarsThrowing(
+            libraries: profile.libraries,
+            loaderName: config.labelName,
+        )
 
-        let classpathString = CommonService.generateFabricClasspath(from: profile, librariesDir: librariesDirectory)
+        let classpathString = CommonService.generateClasspath(from: profile, librariesDir: librariesDirectory)
         let mainClass = profile.mainClass
         guard let version = profile.version else {
             throw GlobalError.installation(

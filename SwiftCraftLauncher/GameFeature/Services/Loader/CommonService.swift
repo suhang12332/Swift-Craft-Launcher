@@ -142,127 +142,90 @@ enum CommonService {
             : versions.filter(\.stable)
     }
 
+    /// Converts a Maven coordinate into an absolute path inside the libraries directory.
+    ///
+    /// Invalid coordinates are returned unchanged so callers can surface the original value.
     static func convertMavenCoordinateToPath(_ coordinate: String) -> String {
-        if coordinate.contains("@") {
-            return convertMavenCoordinateWithAtSymbol(coordinate)
+        guard let relativePath = mavenCoordinateToRelativePath(coordinate) else {
+            return coordinate
         }
 
-        if let relativePath = mavenCoordinateToRelativePath(coordinate) {
-            return AppPaths.librariesDirectory.appendingPathComponent(
-                relativePath,
-            ).path
-        }
-
-        return coordinate
+        return AppPaths.librariesDirectory.appendingPathComponent(relativePath).path
     }
 
-    static func parseMavenCoordinateWithAtSymbol(
-        _ coordinate: String,
-    ) -> String {
-        let parts = coordinate.components(separatedBy: ":")
-        guard parts.count >= 3 else { return coordinate }
-
-        let groupId = parts[0]
-        let artifactId = parts[1]
-
-        var version = parts[2]
-        var classifier = ""
-        var classifierName = ""
-
-        if version.contains("@") {
-            let versionParts = version.components(separatedBy: "@")
-            if versionParts.count >= 2 {
-                version = versionParts[0]
-                classifier = versionParts[1]
-            }
-        } else if parts.count > 3 {
-            let classifierPart = parts[3]
-            if classifierPart.contains("@") {
-                let classifierParts = classifierPart.components(
-                    separatedBy: "@",
-                )
-                if classifierParts.count >= 2 {
-                    classifierName = classifierParts[0]
-                    classifier = classifierParts[1]
-                }
-            } else {
-                classifier = classifierPart
-            }
-        }
-
-        let classifierSuffix = classifierName.isEmpty ? "" : "-\(classifierName)"
-        let extensionSuffix = classifier.isEmpty ? ".\(AppConstants.FileExtensions.jar)" : ".\(classifier)"
-        let fileName = "\(artifactId)-\(version)\(classifierSuffix)\(extensionSuffix)"
-
-        let groupPath = groupId.replacingOccurrences(of: ".", with: "/")
-        return "\(groupPath)/\(artifactId)/\(version)/\(fileName)"
-    }
-
-    static func convertMavenCoordinateWithAtSymbol(
-        _ coordinate: String,
-    ) -> String {
-        let relativePath = parseMavenCoordinateWithAtSymbol(coordinate)
-
-        return AppPaths.librariesDirectory.appendingPathComponent(relativePath)
-            .path
-    }
-
+    /// Converts a Maven coordinate into a path relative to the libraries directory.
+    ///
+    /// Supports `group:artifact:version`, the classifier form
+    /// `group:artifact:version:classifier`, the five-part
+    /// `group:artifact:extension:classifier:version`, and the `@extension`
+    /// suffix used by some loader profiles.
+    ///
+    /// - Parameter coordinate: The Maven coordinate to convert.
+    /// - Returns: The relative path, or `nil` when the coordinate is malformed.
     static func mavenCoordinateToRelativePath(_ coordinate: String) -> String? {
-        let parts = coordinate.split(separator: ":")
-        guard parts.count >= 3 else { return nil }
+        let parts = coordinate.components(separatedBy: ":")
+        guard parts.count >= 3, parts.count <= 5 else { return nil }
 
         let group = parts[0].replacingOccurrences(of: ".", with: "/")
         let artifact = parts[1]
 
-        var version = ""
+        var version: String
         var classifier: String?
+        var fileExtension = AppConstants.FileExtensions.jar
 
-        if parts.count == 3 {
-            version = String(parts[2])
-        } else if parts.count == 4 {
-            version = String(parts[2])
-            classifier = String(parts[3])
-        } else if parts.count == 5 {
-            version = String(parts[4])
-            classifier = String(parts[3])
+        switch parts.count {
+        case 3:
+            version = parts[2]
+        case 4:
+            version = parts[2]
+            classifier = parts[3]
+        default:
+            if !parts[2].isEmpty {
+                fileExtension = parts[2]
+            }
+            classifier = parts[3].isEmpty ? nil : parts[3]
+            version = parts[4]
         }
 
-        if let classifier {
-            return
-                "\(group)/\(artifact)/\(version)/\(artifact)-\(version)-\(classifier).jar"
-        } else {
-            return "\(group)/\(artifact)/\(version)/\(artifact)-\(version).jar"
+        if let atIndex = version.lastIndex(of: "@") {
+            let extensionPart = String(version[version.index(after: atIndex)...])
+            version = String(version[..<atIndex])
+            if !extensionPart.isEmpty {
+                fileExtension = extensionPart
+            }
         }
+
+        if let currentClassifier = classifier,
+           let atIndex = currentClassifier.lastIndex(of: "@") {
+            let extensionPart = String(currentClassifier[currentClassifier.index(after: atIndex)...])
+            classifier = String(currentClassifier[..<atIndex])
+            if !extensionPart.isEmpty {
+                fileExtension = extensionPart
+            }
+        }
+
+        guard !artifact.isEmpty, !version.isEmpty else { return nil }
+
+        let classifierSuffix = classifier.map { "-\($0)" } ?? ""
+        return "\(group)/\(artifact)/\(version)/\(artifact)-\(version)\(classifierSuffix).\(fileExtension)"
     }
 
+    /// Converts a Maven coordinate into a relative path, returning the input when it is malformed.
+    static func parseMavenCoordinateWithAtSymbol(
+        _ coordinate: String,
+    ) -> String {
+        mavenCoordinateToRelativePath(coordinate) ?? coordinate
+    }
+
+    /// Converts a Maven coordinate into a relative path suitable for appending to a repository URL.
     static func mavenCoordinateToRelativePathForURL(_ coordinate: String) -> String {
-        if coordinate.contains("@") {
-            return parseMavenCoordinateWithAtSymbol(coordinate)
-        }
-
-        if let relativePath = mavenCoordinateToRelativePath(coordinate) {
-            return relativePath
-        }
-
-        return coordinate
+        mavenCoordinateToRelativePath(coordinate) ?? coordinate
     }
 
     static func mavenCoordinateToURL(lib: ModrinthLoaderLibrary) -> URL {
         let relativePath = mavenCoordinateToRelativePathForURL(lib.name)
         let baseURL = lib.url ?? URLConfig.API.mavenLibraries
         return baseURL.appendingPathComponent(relativePath)
-    }
-
-    static func generateFabricClasspath(
-        from loader: ModrinthLoader,
-        librariesDir: URL,
-    ) -> String {
-        let jarPaths = loader.libraries.compactMap { coordinate -> String? in
-            guard let relPath = mavenCoordinateToRelativePath(coordinate.name)
-            else { return nil }
-            return librariesDir.appendingPathComponent(relPath).path
-        }
-        return jarPaths.joined(separator: ":")
     }
 
     static func processGameVersionPlaceholders(
