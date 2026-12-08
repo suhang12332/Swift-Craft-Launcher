@@ -25,13 +25,10 @@ extension SkinToolDetailViewModel {
 
             if let capeURL = publicSkinInfo?.capeURL, !capeURL.isEmpty {
                 selectedCapeImageURL = capeURL
-                try Task.checkCancellation()
                 await downloadCapeTextureAndSetImage(from: capeURL, resolvedPlayer: resolvedPlayer)
                 try Task.checkCancellation()
                 return
             }
-
-            try Task.checkCancellation()
 
             guard let activeCapeId = PlayerSkinService.getActiveCapeId(from: profile) else {
                 selectedCapeImageURL = nil
@@ -40,16 +37,12 @@ extension SkinToolDetailViewModel {
                 return
             }
 
-            try Task.checkCancellation()
-
             guard let capes = profile.capes, !capes.isEmpty else {
                 selectedCapeImageURL = nil
                 selectedCapeLocalPath = nil
                 selectedCapeImage = nil
                 return
             }
-
-            try Task.checkCancellation()
 
             guard let activeCape = capes.first(where: { $0.id == activeCapeId && $0.state == "ACTIVE" }) else {
                 selectedCapeImageURL = nil
@@ -58,10 +51,7 @@ extension SkinToolDetailViewModel {
                 return
             }
 
-            try Task.checkCancellation()
-
             selectedCapeImageURL = activeCape.url
-            try Task.checkCancellation()
             await downloadCapeTextureAndSetImage(from: activeCape.url, resolvedPlayer: resolvedPlayer)
             try Task.checkCancellation()
         } catch is CancellationError {
