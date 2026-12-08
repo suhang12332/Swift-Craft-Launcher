@@ -233,7 +233,7 @@ final class ModPackInstallCoordinator {
         input: RunInput,
     ) async -> Bool {
         let failedFiles = await ModPackDependencyInstaller.installModPackFiles(
-            files: indexInfo.files,
+            files: indexInfo.clientFiles,
             resourceDir: resourceDir,
             gameInfo: gameInfo,
         ) { fileName, completed, total, type in
@@ -265,7 +265,7 @@ final class ModPackInstallCoordinator {
         input: RunInput,
     ) async -> Bool {
         let failedDependencies = await ModPackDependencyInstaller.installModPackDependencies(
-            dependencies: indexInfo.dependencies,
+            dependencies: indexInfo.requiredDependencies,
             gameInfo: gameInfo,
             resourceDir: resourceDir,
         ) { fileName, completed, total, type in
