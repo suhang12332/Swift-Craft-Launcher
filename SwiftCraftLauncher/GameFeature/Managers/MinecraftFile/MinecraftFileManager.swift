@@ -95,11 +95,11 @@ class MinecraftFileManager: @unchecked Sendable {
         try createDirectories(manifestId: manifest.id, gameName: gameName)
 
         try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask { [weak self] in
-                try await self?.downloadCoreFiles(manifest: manifest)
+            group.addTask {
+                try await self.downloadCoreFiles(manifest: manifest)
             }
-            group.addTask { [weak self] in
-                try await self?.downloadAssets(assetIndex: assetIndex)
+            group.addTask {
+                try await self.downloadAssets(assetIndex: assetIndex)
             }
 
             try await group.waitForAll()
@@ -144,7 +144,7 @@ class MinecraftFileManager: @unchecked Sendable {
         }
         let allDirectories = directoriesToCreate + profileSubfolders
 
-        for directory in allDirectories where !fileManager.fileExists(atPath: directory.path) {
+        for directory in allDirectories {
             do {
                 try fileManager.createDirectory(
                     at: directory,
