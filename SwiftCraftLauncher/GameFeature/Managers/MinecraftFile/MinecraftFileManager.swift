@@ -212,15 +212,11 @@ class MinecraftFileManager: @unchecked Sendable {
                 )
             }
         } catch {
-            if let globalError = error as? GlobalError {
-                throw globalError
-            } else {
-                throw GlobalError.download(
-                    i18nKey: i18nKey,
-                    level: .notification,
-                    message: "\(errorMessage ?? "Failed to download file from \(url.absoluteString) to \(destinationURL.path)"): \(error.localizedDescription)",
-                )
-            }
+            throw (error as? GlobalError) ?? GlobalError.download(
+                i18nKey: i18nKey,
+                level: .notification,
+                message: "\(errorMessage ?? "Failed to download file from \(url.absoluteString) to \(destinationURL.path)"): \(error.localizedDescription)",
+            )
         }
     }
 
