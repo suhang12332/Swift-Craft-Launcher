@@ -164,13 +164,9 @@ enum ProcessorExecutor {
         command.append(mainClass)
 
         if let args {
-            let processedArgs: [String] = args.compactMap { arg in
-                guard let extractedValue = CommonFileManager.extractClientValue(from: arg) else {
-                    AppLog.game.error("Unable to extract client value: \(arg)")
-                    return nil
-                }
-                return processPlaceholders(
-                    extractedValue,
+            let processedArgs: [String] = args.map { arg in
+                processPlaceholders(
+                    CommonFileManager.extractClientValue(from: arg),
                     gameVersion: gameVersion,
                     librariesDir: librariesDir,
                     data: data,
@@ -215,12 +211,14 @@ enum ProcessorExecutor {
             for (key, value) in data {
                 let placeholder = "{\(key)}"
                 if processedArg.range(of: placeholder).location != NSNotFound {
-                    let replacementValue =
-                        value.contains(":") && !value.hasPrefix("/")
-                        ? (
-                            CommonFileManager.extractClientValue(from: value).map {
-                                librariesDir.appendingPathComponent($0).path
-                            } ?? value) : value
+                    let replacementValue: String
+                    if value.contains(":") && !value.hasPrefix("/") {
+                        replacementValue = librariesDir
+                            .appendingPathComponent(CommonFileManager.extractClientValue(from: value))
+                            .path
+                    } else {
+                        replacementValue = value
+                    }
 
                     processedArg.replaceOccurrences(
                         of: placeholder,

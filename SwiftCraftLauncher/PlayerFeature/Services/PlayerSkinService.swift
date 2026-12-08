@@ -206,11 +206,9 @@ enum PlayerSkinService {
         let boundary = "Boundary-\(UUID().uuidString)"
         var body = Data()
         func appendField(name: String, value: String) {
-            if let fieldData =
-                "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n"
-                    .data(using: .utf8) {
-                body.append(fieldData)
-            }
+            body.append(
+                Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8),
+            )
         }
         func appendFile(
             name: String,
@@ -220,9 +218,7 @@ enum PlayerSkinService {
         ) {
             var part = Data()
             func appendString(_ s: String) {
-                if let d = s.data(using: .utf8) {
-                    part.append(d)
-                }
+                part.append(Data(s.utf8))
             }
             appendString("--\(boundary)\r\n")
             appendString(
@@ -243,9 +239,7 @@ enum PlayerSkinService {
             mime: "image/png",
             data: imageData,
         )
-        if let closing = "--\(boundary)--\r\n".data(using: .utf8) {
-            body.append(closing)
-        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
 
         do {
             _ = try await APIClient.post(
