@@ -38,8 +38,6 @@ class PlayerDataManager {
         refreshToken: String = "",
         xuid: String = "",
     ) throws {
-        let players = try loadPlayersThrowing()
-
         if try playerExistsThrowing(name: name) {
             throw GlobalError.player(
                 i18nKey: "error.player.already_exists",
@@ -72,7 +70,6 @@ class PlayerDataManager {
                 uuid: uuid,
                 avatar: avatarName.isEmpty ? nil : avatarName,
                 credential: credential,
-                isCurrent: players.isEmpty,
             )
 
             try profileStore.addProfile(newPlayer.profile)
@@ -118,6 +115,18 @@ class PlayerDataManager {
         credentialStore.loadCredential(userId: userId)
     }
 
+    /// Returns a copy of `player` with its Keychain credential filled in when it is missing.
+    ///
+    /// - Parameter player: The player whose credential should be resolved.
+    /// - Returns: The player with a credential when one is stored, otherwise the original value.
+    func playerWithCredentialLoaded(_ player: Player) -> Player {
+        guard player.credential == nil else { return player }
+
+        var copy = player
+        copy.credential = loadCredential(userId: player.id)
+        return copy
+    }
+
     /// Checks whether a player with the given name already exists (case-insensitive).
     ///
     /// - Parameter name: The name to check.
@@ -130,13 +139,12 @@ class PlayerDataManager {
 
     /// Deletes a player by identifier, including their credential and server mappings.
     ///
-    /// When the current player is deleted, the first remaining player becomes current.
+    /// The current-player selection is reconciled by ``PlayerStore`` after this layer
+    /// commits the deletion.
     ///
     /// - Parameter id: The identifier of the player to delete.
     /// - Throws: A `GlobalError` if the player cannot be found or deletion fails.
     func deletePlayer(byID id: String) throws {
-        // UserProfileStore.deleteProfile already promotes the first remaining
-        // profile to current when the deleted profile was current.
         try profileStore.deleteProfile(byID: id)
         _ = credentialStore.deleteCredential(userId: id)
         OfflineUserServerMap.removeServer(for: id)
