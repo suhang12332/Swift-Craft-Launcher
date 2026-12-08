@@ -1,3 +1,4 @@
+# Unused-code scan configuration (see CONTRIBUTING.md §4.2).
 project: SwiftCraftLauncher.xcodeproj
 schemes:
   - SwiftCraftLauncher
