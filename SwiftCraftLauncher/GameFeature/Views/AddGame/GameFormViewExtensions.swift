@@ -65,3 +65,22 @@ extension BaseGameFormViewModel {
         handleNonCriticalError(globalError, message: message)
     }
 }
+
+@MainActor
+extension GameNameValidator {
+    /// A binding to the validator's current game name.
+    var gameNameBinding: Binding<String> {
+        Binding(
+            get: { self.gameName },
+            set: { self.gameName = $0 },
+        )
+    }
+
+    /// A binding to the validator's duplicate-name flag.
+    var isGameNameDuplicateBinding: Binding<Bool> {
+        Binding(
+            get: { self.isGameNameDuplicate },
+            set: { self.isGameNameDuplicate = $0 },
+        )
+    }
+}

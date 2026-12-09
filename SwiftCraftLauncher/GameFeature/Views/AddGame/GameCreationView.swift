@@ -222,30 +222,20 @@ struct GameCreationView: View {
 
     private var loaderVersionPicker: some View {
         @Bindable var vm = viewModel
-        return VStack(alignment: .leading, spacing: 8) {
-            LoaderVersionHeader(isLoading: viewModel.isLoadingLoaderVersions)
-            CommonMenuPicker(
-                selection: $vm.selectedLoaderVersion,
-            ) {
-                ForEach(viewModel.availableLoaderVersions, id: \.self) { version in
-                    Text(version).tag(version)
-                }
-            }
-            .disabled(viewModel.gameInstaller.progress.isDownloading || viewModel.availableLoaderVersions.isEmpty)
-        }
+        return LoaderVersionPicker(
+            selection: $vm.selectedLoaderVersion,
+            versions: viewModel.availableLoaderVersions,
+            isLoading: viewModel.isLoadingLoaderVersions,
+            isDisabled: viewModel.gameInstaller.progress.isDownloading || viewModel.availableLoaderVersions.isEmpty,
+            spacing: 8,
+        )
     }
 
     private var gameNameSection: some View {
         FormSection {
             GameNameInputView(
-                gameName: Binding(
-                    get: { viewModel.gameNameValidator.gameName },
-                    set: { viewModel.gameNameValidator.gameName = $0 },
-                ),
-                isGameNameDuplicate: Binding(
-                    get: { viewModel.gameNameValidator.isGameNameDuplicate },
-                    set: { viewModel.gameNameValidator.isGameNameDuplicate = $0 },
-                ),
+                gameName: viewModel.gameNameValidator.gameNameBinding,
+                isGameNameDuplicate: viewModel.gameNameValidator.isGameNameDuplicateBinding,
                 isDisabled: viewModel.gameInstaller.progress.isDownloading,
             )
         }

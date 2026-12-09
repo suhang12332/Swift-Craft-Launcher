@@ -142,15 +142,13 @@ struct GameLoaderUpdateView: View {
     }
 
     private var versionSelectionSection: some View {
-        VStack(alignment: .leading) {
-            LoaderVersionHeader(isLoading: viewModel.isLoadingLoaderVersions)
-            CommonMenuPicker(selection: $viewModel.selectedLoaderVersion) {
-                ForEach(viewModel.availableLoaderVersions, id: \.self) { version in
-                    Text(version).tag(version)
-                }
-            }
-            .disabled(viewModel.isLoadingLoaderVersions || viewModel.availableLoaderVersions.isEmpty)
-        }
+        LoaderVersionPicker(
+            selection: $viewModel.selectedLoaderVersion,
+            versions: viewModel.availableLoaderVersions,
+            isLoading: viewModel.isLoadingLoaderVersions,
+            isDisabled: viewModel.isLoadingLoaderVersions || viewModel.availableLoaderVersions.isEmpty,
+            spacing: nil,
+        )
     }
 
     private var footerView: some View {

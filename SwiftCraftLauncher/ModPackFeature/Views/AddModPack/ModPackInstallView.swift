@@ -235,14 +235,8 @@ struct ModPackInstallView: View {
 
     private var sharedSections: some View {
         ModPackInstallSharedSections(
-            gameName: Binding(
-                get: { viewModel.gameNameValidator.gameName },
-                set: { viewModel.gameNameValidator.gameName = $0 },
-            ),
-            isGameNameDuplicate: Binding(
-                get: { viewModel.gameNameValidator.isGameNameDuplicate },
-                set: { viewModel.gameNameValidator.isGameNameDuplicate = $0 },
-            ),
+            gameName: viewModel.gameNameValidator.gameNameBinding,
+            isGameNameDuplicate: viewModel.gameNameValidator.isGameNameDuplicateBinding,
             isGameNameInputDisabled: viewModel.isDownloading,
             showGameNameInput: true,
             gameInstaller: viewModel.gameInstaller,
