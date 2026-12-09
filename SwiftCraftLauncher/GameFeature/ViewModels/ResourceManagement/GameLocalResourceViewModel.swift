@@ -302,19 +302,11 @@ final class GameLocalResourceViewModel {
         let isSearching = !effectiveSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let generationAtStart = searchGeneration
 
-        let (details, hasMore): ([ModrinthProjectDetail], Bool)
-        do {
-            (details, hasMore) = await DIContainer.shared.core.modScanner.scanResourceFilesPage(
-                fileURLs: sourceFiles,
-                page: page,
-                pageSize: pageSize,
-            )
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.game.error("Failed to scan resource files (paged): \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            (details, hasMore) = ([], false)
-        }
+        let (details, hasMore) = await DIContainer.shared.core.modScanner.scanResourceFilesPage(
+            fileURLs: sourceFiles,
+            page: page,
+            pageSize: pageSize,
+        )
 
         guard generationAtStart == searchGeneration else { return }
 
