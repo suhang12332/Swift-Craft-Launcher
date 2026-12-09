@@ -54,7 +54,7 @@ enum CurseForgeManifestParser {
                 loaderInfo: loaderInfo,
             )
 
-            let modrinthInfo = await convertToModrinthFormat(
+            let modrinthInfo = convertToModrinthFormat(
                 manifest: manifest,
                 loaderInfo: loaderInfo,
                 generatedVersion: modPackVersion,
@@ -162,7 +162,7 @@ enum CurseForgeManifestParser {
         manifest: CurseForgeManifest,
         loaderInfo: (type: String, version: String),
         generatedVersion: String,
-    ) async -> ModrinthIndexInfo {
+    ) -> ModrinthIndexInfo {
         AppLog.modPack.info("Converting CurseForge format to Modrinth format, mod count: \(manifest.files.count)")
 
         var modrinthFiles: [ModrinthIndexFile] = []

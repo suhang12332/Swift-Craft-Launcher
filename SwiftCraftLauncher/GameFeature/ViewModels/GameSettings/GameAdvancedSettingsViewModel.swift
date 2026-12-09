@@ -101,11 +101,9 @@ final class GameAdvancedSettingsViewModel {
 
         Task {
             let defaultPath = await DIContainer.shared.system.javaManager.findDefaultJavaPath(for: game.gameVersion)
-            await MainActor.run {
-                guard self.currentGame?.id == game.id else { return }
-                self.javaPath = defaultPath
-                self.autoSave()
-            }
+            guard self.currentGame?.id == game.id else { return }
+            self.javaPath = defaultPath
+            self.autoSave()
         }
     }
 

@@ -58,15 +58,13 @@ struct ResourceToolbarItems: View {
                 ) else {
                     return
                 }
-                await MainActor.run {
-                    applyProjectDetail(
-                        detail: detail,
-                        projectType: ResourceType.modpack.rawValue,
-                        versions: [],
-                        clientSide: "",
-                        serverSide: "",
-                    )
-                }
+                applyProjectDetail(
+                    detail: detail,
+                    projectType: ResourceType.modpack.rawValue,
+                    versions: [],
+                    clientSide: "",
+                    serverSide: "",
+                )
             } else {
                 guard let result = await ResourceDetailLoader.loadProjectDetail(
                     projectId: projectId,
@@ -75,16 +73,14 @@ struct ResourceToolbarItems: View {
                 ) else {
                     return
                 }
-                await MainActor.run {
-                    applyProjectDetail(
-                        detail: result.detail,
-                        compatibleGames: result.compatibleGames,
-                        projectType: result.detail.projectType,
-                        versions: result.detail.versions,
-                        clientSide: result.detail.clientSide,
-                        serverSide: result.detail.serverSide,
-                    )
-                }
+                applyProjectDetail(
+                    detail: result.detail,
+                    compatibleGames: result.compatibleGames,
+                    projectType: result.detail.projectType,
+                    versions: result.detail.versions,
+                    clientSide: result.detail.clientSide,
+                    serverSide: result.detail.serverSide,
+                )
             }
         }
     }

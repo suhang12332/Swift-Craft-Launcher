@@ -61,7 +61,7 @@ class GameRepository {
         observeWorkingPath()
     }
 
-    private func initializeDatabase() async throws {
+    private func initializeDatabase() throws {
         let dataDir = AppPaths.dataDirectory
         try? FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
 
@@ -126,7 +126,7 @@ class GameRepository {
         let task = Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                try await initializeDatabase()
+                try initializeDatabase()
                 try await loadGamesThrowing()
                 await scanAllGamesModsDirectory()
                 await refreshWorkingPathOptions()

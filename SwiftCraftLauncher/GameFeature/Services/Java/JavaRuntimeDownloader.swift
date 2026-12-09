@@ -142,7 +142,7 @@ class JavaRuntimeDownloader: @unchecked Sendable {
             fileName: "\(version).zip",
         )
 
-        try await extractAndProcessBundledJavaRuntime(
+        try extractAndProcessBundledJavaRuntime(
             zipPath: tempZipPath,
             targetDirectory: targetDirectory,
         )
@@ -150,7 +150,7 @@ class JavaRuntimeDownloader: @unchecked Sendable {
         await progressActor.callProgressUpdate("Java runtime \(version) installation complete", 1, 1)
     }
 
-    private func extractAndProcessBundledJavaRuntime(zipPath: URL, targetDirectory: URL) async throws {
+    private func extractAndProcessBundledJavaRuntime(zipPath: URL, targetDirectory: URL) throws {
         let fileManager = FileManager.default
 
         let finalJreBundlePath = targetDirectory.appendingPathComponent("jre.bundle")

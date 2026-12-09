@@ -96,9 +96,7 @@ struct CategoryContentView: View {
             let globalError = GlobalError.from(error)
             AppLog.resource.error("Failed to load category data: \(globalError.localizedDescription)")
             container.core.errorHandler.handle(globalError)
-            await MainActor.run {
-                viewModel.setError(globalError)
-            }
+            viewModel.setError(globalError)
         }
     }
 

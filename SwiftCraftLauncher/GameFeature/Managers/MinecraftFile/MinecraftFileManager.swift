@@ -46,7 +46,7 @@ class MinecraftFileManager: @unchecked Sendable {
     init() { }
 
     /// Creates the profile directory structure for a game.
-    static func createProfileDirectories(for gameName: String) async -> Bool {
+    static func createProfileDirectories(for gameName: String) -> Bool {
         let profileDirectory = AppPaths.profileDirectory(gameName: gameName)
         let subdirs = AppPaths.profileSubdirectories.map {
             profileDirectory.appendingPathComponent($0)

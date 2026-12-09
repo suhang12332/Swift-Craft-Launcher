@@ -127,7 +127,7 @@ final class ModPackDownloadService {
     /// Extracts a modpack archive to a temporary directory.
     /// - Parameter modPackPath: The path to the modpack archive.
     /// - Returns: The extraction directory, or nil on failure.
-    func extractModPack(modPackPath: URL) async -> URL? {
+    func extractModPack(modPackPath: URL) -> URL? {
         do {
             let fileExtension = modPackPath.pathExtension.lowercased()
 

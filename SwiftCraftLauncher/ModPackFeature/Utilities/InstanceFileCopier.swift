@@ -17,7 +17,7 @@ enum InstanceFileCopier {
         to targetDirectory: URL,
         fileFilter: ((String) -> Bool)? = nil,
         onProgress: ((String, Int, Int) -> Void)?,
-    ) async throws {
+    ) throws {
         let fileManager = FileManager.default
 
         try fileManager.createDirectory(

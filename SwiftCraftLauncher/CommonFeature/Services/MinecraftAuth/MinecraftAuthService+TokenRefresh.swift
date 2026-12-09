@@ -18,7 +18,7 @@ extension MinecraftAuthService {
             )
         }
 
-        let isTokenExpired = await isTokenExpiredBasedOnTime(for: player)
+        let isTokenExpired = isTokenExpiredBasedOnTime(for: player)
 
         if !isTokenExpired {
             if !RoutineAuthDiagnosticsLogContext.shouldSuppressRoutineDebugLogs {
@@ -100,7 +100,7 @@ extension MinecraftAuthService {
         )
     }
 
-    func isTokenExpiredBasedOnTime(for player: Player) async -> Bool {
+    func isTokenExpiredBasedOnTime(for player: Player) -> Bool {
         JWTDecoder.isTokenExpiringSoon(player.authAccessToken)
     }
 }

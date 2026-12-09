@@ -23,7 +23,7 @@ enum ModrinthIndexBuilder {
         modPackVersion: String,
         summary: String?,
         files: [ModrinthIndexFile],
-    ) async throws -> String {
+    ) throws -> String {
         let gameVersion = gameInfo.gameVersion
         let loaderType = gameInfo.modLoader.lowercased()
 

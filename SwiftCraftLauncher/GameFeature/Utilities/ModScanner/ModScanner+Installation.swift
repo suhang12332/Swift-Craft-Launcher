@@ -42,23 +42,8 @@ extension ModScanner {
     func isModInstalled(
         hash: String,
         in modsDir: URL,
-    ) async throws -> Bool {
+    ) async -> Bool {
         let gameName = extractGameName(from: modsDir)
         return await checkModInstalledCore(hash: hash, gameName: gameName)
-    }
-
-    /// Checks whether a mod is installed, reporting failures to the global error handler.
-    func isModInstalledReportingErrors(
-        hash: String,
-        in modsDir: URL,
-    ) async -> Bool {
-        do {
-            return try await isModInstalled(hash: hash, in: modsDir)
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.game.error("Failed to check mod installation status: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            return false
-        }
     }
 }

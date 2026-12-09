@@ -203,7 +203,7 @@ final class SkinLibraryStore {
         try db.open()
         try migrateTableIfNeeded()
         try createTableIfNeeded()
-        try createIndexesIfNeeded()
+        createIndexesIfNeeded()
         isInitialized = true
     }
 
@@ -255,7 +255,7 @@ final class SkinLibraryStore {
         }
     }
 
-    private func createIndexesIfNeeded() throws {
+    private func createIndexesIfNeeded() {
         try? db.execute(
             "CREATE INDEX IF NOT EXISTS idx_skin_library_last_used_sha1 ON \(tableName)(last_used_at DESC, sha1 ASC);",
         )

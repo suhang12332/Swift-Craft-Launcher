@@ -49,7 +49,7 @@ final class ModPackInstallCoordinator {
         archivePath: URL,
         projectDetailForIcon: ModrinthProjectDetail? = nil,
     ) async -> PreparedModPack? {
-        guard let extractedPath = await downloadService.extractModPack(modPackPath: archivePath) else {
+        guard let extractedPath = downloadService.extractModPack(modPackPath: archivePath) else {
             return nil
         }
 
@@ -78,7 +78,7 @@ final class ModPackInstallCoordinator {
         // Single owner for install temp cleanup: runs for success, failure, and cancellation.
         defer { downloadService.cleanupTempFiles() }
         if Task.isCancelled {
-            await handleCancelledInstallation(
+            handleCancelledInstallation(
                 gameName: input.gameName,
                 gameInstaller: input.gameInstaller,
                 modPackInstallState: input.modPackInstallState,
@@ -96,9 +96,9 @@ final class ModPackInstallCoordinator {
             gameName: input.gameName,
         )
 
-        let profileCreated = await MinecraftFileManager.createProfileDirectories(for: input.gameName)
+        let profileCreated = MinecraftFileManager.createProfileDirectories(for: input.gameName)
         guard profileCreated else {
-            await handleInstallationResult(
+            handleInstallationResult(
                 success: false,
                 gameName: input.gameName,
                 gameInstaller: input.gameInstaller,
@@ -155,7 +155,7 @@ final class ModPackInstallCoordinator {
             indexInfo: indexInfo,
         )
 
-        await handleInstallationResult(
+        handleInstallationResult(
             success: gameSuccess,
             gameName: input.gameName,
             gameInstaller: input.gameInstaller,
@@ -175,7 +175,7 @@ final class ModPackInstallCoordinator {
             projectDetailForIcon: input.projectDetailForIcon,
         ) else {
             if Task.isCancelled {
-                await handleCancelledInstallation(
+                handleCancelledInstallation(
                     gameName: input.gameName,
                     gameInstaller: input.gameInstaller,
                     modPackInstallState: input.modPackInstallState,
@@ -344,14 +344,14 @@ final class ModPackInstallCoordinator {
 
     private func handleStepFailure(_ input: RunInput) async -> Bool {
         if Task.isCancelled {
-            await handleCancelledInstallation(
+            handleCancelledInstallation(
                 gameName: input.gameName,
                 gameInstaller: input.gameInstaller,
                 modPackInstallState: input.modPackInstallState,
             )
             return false
         }
-        await handleInstallationResult(
+        handleInstallationResult(
             success: false,
             gameName: input.gameName,
             gameInstaller: input.gameInstaller,
@@ -394,9 +394,9 @@ final class ModPackInstallCoordinator {
         gameName: String,
         gameInstaller: GameInstaller,
         modPackInstallState: ModPackInstallState,
-    ) async {
+    ) {
         if Task.isCancelled {
-            await handleCancelledInstallation(
+            handleCancelledInstallation(
                 gameName: gameName,
                 gameInstaller: gameInstaller,
                 modPackInstallState: modPackInstallState,
@@ -425,7 +425,7 @@ final class ModPackInstallCoordinator {
         gameName: String,
         gameInstaller: GameInstaller,
         modPackInstallState: ModPackInstallState,
-    ) async {
+    ) {
         AppLog.modPack.info("Modpack installation cancelled: \(gameName)")
         try? MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
         modPackInstallState.reset()

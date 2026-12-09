@@ -47,7 +47,7 @@ enum DependencyResolver {
             context: context,
         )
 
-        let missingVersions = try await filterInstalled(
+        let missingVersions = await filterInstalled(
             dependencies: allDependencyVersions,
             context: context,
         )
@@ -125,7 +125,7 @@ enum DependencyResolver {
     private static func filterInstalled(
         dependencies: [ResolvedDependency],
         context: Context,
-    ) async throws -> [ModrinthProjectDetailVersion] {
+    ) async -> [ModrinthProjectDetailVersion] {
         var missing: [ModrinthProjectDetailVersion] = []
 
         for dependency in dependencies {

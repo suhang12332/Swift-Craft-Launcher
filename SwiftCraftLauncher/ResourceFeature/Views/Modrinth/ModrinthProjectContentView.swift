@@ -58,14 +58,10 @@ struct ModrinthProjectContentView: View {
             let globalError = GlobalError.from(error)
             AppLog.resource.error("Failed to load project details: \(globalError.localizedDescription)")
             container.core.errorHandler.handle(globalError)
-            await MainActor.run {
-                self.error = globalError
-            }
+            self.error = globalError
         }
 
-        await MainActor.run {
-            isLoading = false
-        }
+        isLoading = false
     }
 
     private func loadProjectDetailsThrowing() async throws {
@@ -77,8 +73,6 @@ struct ModrinthProjectContentView: View {
             )
         }
         let result = try await ModrinthService.fetchProjectDetailsThrowing(id: projectId, type: resourceType == ProjectType.minecraftJavaServer ? resourceType : "")
-        await MainActor.run {
-            projectDetail = result
-        }
+        projectDetail = result
     }
 }

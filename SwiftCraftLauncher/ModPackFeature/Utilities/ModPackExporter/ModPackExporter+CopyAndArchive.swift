@@ -75,13 +75,13 @@ extension ModPackExporter {
     static func writeManifestFile(params: IndexBuildParams, tempDir: URL) async throws -> [String] {
         switch params.manifest {
         case let .modrinth(files):
-            return try await writeModrinthManifest(
+            return try writeModrinthManifest(
                 params: params,
                 files: files,
                 tempDir: tempDir,
             )
         case let .curseForge(files, modListItems):
-            return try await writeCurseForgeManifest(
+            return try writeCurseForgeManifest(
                 params: params,
                 files: files,
                 modListItems: modListItems,

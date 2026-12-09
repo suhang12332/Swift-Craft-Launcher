@@ -71,11 +71,11 @@ extension ModScanner {
     }
 
     /// Scans a list of files by page, resolving details only for the requested page.
-    func scanResourceFilesPageThrowing(
+    func scanResourceFilesPage(
         fileURLs: [URL],
         page: Int,
         pageSize: Int,
-    ) async throws -> ([ModrinthProjectDetail], Bool) {
+    ) async -> ([ModrinthProjectDetail], Bool) {
         guard let pageRange = calculatePageRange(
             totalCount: fileURLs.count,
             page: page,
