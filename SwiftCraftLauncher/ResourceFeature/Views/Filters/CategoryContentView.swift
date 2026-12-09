@@ -113,13 +113,10 @@ struct CategoryContentView: View {
     }
 
     private var categorySection: some View {
-        CategorySectionView(
+        section(
             title: "filter.category",
-            items: viewModel.categories.map {
-                FilterItem(id: $0.name, name: $0.name)
-            },
+            items: categoryItems(viewModel.categories),
             selectedItems: $selectedCategories,
-            isLoading: viewModel.isLoading,
         )
     }
 
@@ -136,13 +133,12 @@ struct CategoryContentView: View {
     }
 
     private var loaderSection: some View {
-        CategorySectionView(
+        section(
             title: "filter.loader",
             items: filteredLoaders.map {
                 FilterItem(id: $0.name, name: $0.name)
             },
             selectedItems: $selectedLoaders,
-            isLoading: viewModel.isLoading,
         )
     }
 
@@ -171,96 +167,88 @@ struct CategoryContentView: View {
     }
 
     private var environmentSection: some View {
-        CategorySectionView(
+        section(
             title: "filter.environment",
             items: environmentItems,
             selectedItems: $selectedFeatures,
-            isLoading: viewModel.isLoading,
         )
     }
 
     @ViewBuilder private var resourcePackSections: some View {
-        CategorySectionView(
+        section(
             title: "filter.behavior",
-            items: viewModel.features.map {
-                FilterItem(id: $0.name, name: $0.name)
-            },
+            items: categoryItems(viewModel.features),
             selectedItems: $selectedFeatures,
-            isLoading: viewModel.isLoading,
         )
-        CategorySectionView(
+        section(
             title: "filter.resolutions",
-            items: viewModel.resolutions.map {
-                FilterItem(id: $0.name, name: $0.name)
-            },
+            items: categoryItems(viewModel.resolutions),
             selectedItems: $selectedResolutions,
-            isLoading: viewModel.isLoading,
         )
     }
 
     @ViewBuilder private var shaderSections: some View {
         if dataSource == .modrinth {
-            CategorySectionView(
+            section(
                 title: "filter.behavior",
-                items: viewModel.features.map {
-                    FilterItem(id: $0.name, name: $0.name)
-                },
+                items: categoryItems(viewModel.features),
                 selectedItems: $selectedFeatures,
-                isLoading: viewModel.isLoading,
             )
-            CategorySectionView(
+            section(
                 title: "filter.performance",
-                items: viewModel.performanceImpacts.map {
-                    FilterItem(id: $0.name, name: $0.name)
-                },
+                items: categoryItems(viewModel.performanceImpacts),
                 selectedItems: $selectedPerformanceImpacts,
-                isLoading: viewModel.isLoading,
             )
         }
     }
 
     private var serverMetaSection: some View {
-        CategorySectionView(
+        section(
             title: "filter.server.meta",
-            items: viewModel.metas.map {
-                FilterItem(id: $0.name, name: $0.name)
-            },
+            items: categoryItems(viewModel.metas),
             selectedItems: $selectedCategories,
-            isLoading: viewModel.isLoading,
         )
     }
 
     private var serverGameplaySection: some View {
-        CategorySectionView(
+        section(
             title: "filter.server.gameplay",
-            items: viewModel.plays.map {
-                FilterItem(id: $0.name, name: $0.name)
-            },
+            items: categoryItems(viewModel.plays),
             selectedItems: $selectedFeatures,
-            isLoading: viewModel.isLoading,
         )
     }
 
     private var serverFeaturesSection: some View {
-        CategorySectionView(
+        section(
             title: "filter.server.features",
-            items: viewModel.serverFeatures.map {
-                FilterItem(id: $0.name, name: $0.name)
-            },
+            items: categoryItems(viewModel.serverFeatures),
             selectedItems: $selectedResolutions,
-            isLoading: viewModel.isLoading,
         )
     }
 
     private var serverCommunitySection: some View {
-        CategorySectionView(
+        section(
             title: "filter.server.community",
-            items: viewModel.communitys.map {
-                FilterItem(id: $0.name, name: $0.name)
-            },
+            items: categoryItems(viewModel.communitys),
             selectedItems: $selectedPerformanceImpacts,
+        )
+    }
+
+    private func section(
+        title: String,
+        items: [FilterItem],
+        selectedItems: Binding<[String]>,
+    ) -> some View {
+        CategorySectionView(
+            title: title,
+            items: items,
+            selectedItems: selectedItems,
             isLoading: viewModel.isLoading,
         )
+    }
+
+    private func categoryItems(_ categories: [Category]) -> [FilterItem] {
+        categories.map { FilterItem(id: $0.name, name: $0.name) }
     }
 
     private var filteredLoaders: [Loader] {
