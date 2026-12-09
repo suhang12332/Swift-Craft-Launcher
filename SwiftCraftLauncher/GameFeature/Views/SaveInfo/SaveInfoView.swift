@@ -74,7 +74,7 @@ struct SaveInfoView: View {
             await manager.loadData().value
         }
         .onChange(of: gameState.isRunning) { oldValue, newValue in
-            if oldValue == true, newValue == false {
+            if oldValue, !newValue {
                 Task {
                     await manager.loadData().value
                 }

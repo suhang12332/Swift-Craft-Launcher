@@ -96,8 +96,6 @@ private struct DownloadItemView: View {
 
     private var iconColor: Color {
         switch status {
-        case .downloading:
-            return .accentColor
         case .error:
             return .red
         default:
@@ -107,23 +105,19 @@ private struct DownloadItemView: View {
 
     private var buttonIcon: String {
         switch status {
-        case .downloading:
+        case .downloading, .completed, .cancelled:
             return "xmark.circle.fill"
         case .error:
             return "arrow.clockwise.circle.fill"
-        case .completed, .cancelled:
-            return "xmark.circle.fill"
         }
     }
 
     private var buttonColor: Color {
         switch status {
-        case .downloading:
+        case .downloading, .completed, .cancelled:
             return .secondary
         case .error:
             return .blue
-        case .completed, .cancelled:
-            return .secondary
         }
     }
 }

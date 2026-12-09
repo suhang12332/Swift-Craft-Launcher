@@ -161,8 +161,6 @@ enum MinecraftServerPing {
                             continuation.resume(returning: nil)
                         }
                     }
-                case .waiting:
-                    break
                 case .cancelled:
                     if !state.hasResumed, !state.isTimeout {
                         if state.setResumed() {

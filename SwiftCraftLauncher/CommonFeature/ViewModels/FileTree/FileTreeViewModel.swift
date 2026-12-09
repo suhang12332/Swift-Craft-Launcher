@@ -68,7 +68,7 @@ final class FileTreeViewModel {
             let inheritedSelection: SelectionState = node.selection == .all ? .all : .unselected
             node.children = urls
                 .filter { url in
-                    guard showHiddenFiles == false else { return true }
+                    guard !showHiddenFiles else { return true }
                     return (try? url.resourceValues(forKeys: [.isHiddenKey]).isHidden) != true
                 }
                 .map { url -> FileNode in
@@ -177,10 +177,10 @@ extension FileTreeViewModel {
     /// - Returns: Whether the selection state changed.
     @discardableResult
     func applyDefaultSelectionIfNeeded() -> Bool {
-        guard didAttemptApplyDefaultSelection == false else { return false }
+        guard !didAttemptApplyDefaultSelection else { return false }
         didAttemptApplyDefaultSelection = true
         ensureChildrenLoaded(for: root)
-        guard let topLevelNodes = root.children, topLevelNodes.isEmpty == false else { return false }
+        guard let topLevelNodes = root.children, !topLevelNodes.isEmpty else { return false }
 
         var didChange = false
         let defaultSet = Set(AppConstants.defaultFileTreeTopLevelSelections.map { $0.lowercased() })

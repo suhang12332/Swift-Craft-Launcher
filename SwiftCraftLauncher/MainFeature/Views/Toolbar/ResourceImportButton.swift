@@ -120,7 +120,6 @@ struct ResourceImportButton: View {
                     fileURL: fileURL,
                     resourceType: {
                         switch queryLowercased {
-                        case "mod": return .mod
                         case "datapack": return .datapack
                         case "resourcepack": return .resourcepack
                         default: return .mod

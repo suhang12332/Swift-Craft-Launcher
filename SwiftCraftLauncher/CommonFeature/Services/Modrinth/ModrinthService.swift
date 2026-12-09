@@ -81,7 +81,7 @@ enum ModrinthService {
     }
 
     static func filterPrimaryFiles(from files: [ModrinthVersionFile]?) -> ModrinthVersionFile? {
-        files?.first { $0.primary == true }
+        files?.first { $0.primary }
     }
 
     static func fetchModrinthDetailThrowing(by hash: String) async throws -> ModrinthProjectDetail {
