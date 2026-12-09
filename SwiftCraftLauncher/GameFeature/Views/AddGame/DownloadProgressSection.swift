@@ -22,21 +22,8 @@ struct DownloadProgressSection: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            gameDownloadProgressView
+            GameCoreDownloadProgressSections(gameInstaller: gameInstaller)
             modLoaderProgressView
-        }
-    }
-
-    private var gameDownloadProgressView: some View {
-        VStack(spacing: 24) {
-            DownloadProgressFormSection(
-                title: "download.core.title".localized(),
-                phase: gameInstaller.progress.core,
-            )
-            DownloadProgressFormSection(
-                title: "download.resources.title".localized(),
-                phase: gameInstaller.progress.resources,
-            )
         }
     }
 
@@ -45,6 +32,24 @@ struct DownloadProgressSection: View {
             DownloadProgressFormSection(
                 title: title,
                 phase: gameInstaller.progress.loader,
+            )
+        }
+    }
+}
+
+/// The core and asset download rows shared by game creation and modpack installation.
+struct GameCoreDownloadProgressSections: View {
+    var gameInstaller: GameInstaller
+
+    var body: some View {
+        Group {
+            DownloadProgressFormSection(
+                title: "download.core.title".localized(),
+                phase: gameInstaller.progress.core,
+            )
+            DownloadProgressFormSection(
+                title: "download.resources.title".localized(),
+                phase: gameInstaller.progress.resources,
             )
         }
     }

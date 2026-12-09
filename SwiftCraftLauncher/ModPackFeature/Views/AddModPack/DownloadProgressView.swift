@@ -15,21 +15,10 @@ struct DownloadProgressView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            gameDownloadProgress
+            GameCoreDownloadProgressSections(gameInstaller: gameInstaller)
             modLoaderDownloadProgress
             modPackInstallProgress
         }
-    }
-
-    @ViewBuilder private var gameDownloadProgress: some View {
-        DownloadProgressFormSection(
-            title: "download.core.title".localized(),
-            phase: gameInstaller.progress.core,
-        )
-        DownloadProgressFormSection(
-            title: "download.resources.title".localized(),
-            phase: gameInstaller.progress.resources,
-        )
     }
 
     @ViewBuilder private var modLoaderDownloadProgress: some View {
