@@ -143,16 +143,7 @@ struct GameLoaderUpdateView: View {
 
     private var versionSelectionSection: some View {
         VStack(alignment: .leading) {
-            HStack {
-                Text("game.form.loader.version".localized())
-                    .font(.headline)
-                Spacer()
-                if viewModel.isLoadingLoaderVersions {
-                    ProgressView()
-                        .controlSize(.small)
-                        .scaleEffect(0.85)
-                }
-            }
+            LoaderVersionHeader(isLoading: viewModel.isLoadingLoaderVersions)
             CommonMenuPicker(selection: $viewModel.selectedLoaderVersion) {
                 ForEach(viewModel.availableLoaderVersions, id: \.self) { version in
                     Text(version).tag(version)

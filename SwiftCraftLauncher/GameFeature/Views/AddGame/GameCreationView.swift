@@ -223,16 +223,7 @@ struct GameCreationView: View {
     private var loaderVersionPicker: some View {
         @Bindable var vm = viewModel
         return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("game.form.loader.version".localized())
-                    .font(.headline)
-                Spacer()
-                if viewModel.isLoadingLoaderVersions {
-                    ProgressView()
-                        .controlSize(.small)
-                        .scaleEffect(0.85)
-                }
-            }
+            LoaderVersionHeader(isLoading: viewModel.isLoadingLoaderVersions)
             CommonMenuPicker(
                 selection: $vm.selectedLoaderVersion,
             ) {
