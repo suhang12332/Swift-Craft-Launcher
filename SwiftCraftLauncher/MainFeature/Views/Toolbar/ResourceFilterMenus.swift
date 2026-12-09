@@ -106,3 +106,25 @@ enum ResourceFilterMenus {
         .help(filterState.localResourceFilter.title)
     }
 }
+
+/// The data-source and favorites menus shown while browsing a game's remote resources.
+///
+/// Both the game toolbar and the resource toolbar show the same pair, disabled for servers.
+struct GameTypeFilterMenus: View {
+    @Environment(\.controlActiveState)
+    private var controlActiveState
+    @Environment(ResourceFilterState.self)
+    private var filterState
+    @Environment(ResourceDetailState.self)
+    private var detailState
+
+    var body: some View {
+        ResourceFilterMenus.dataSourceMenu(filterState: filterState)
+            .disabled(
+                detailState.gameResourcesType == ResourceType.minecraftJavaServer.rawValue,
+            )
+            .id(controlActiveState)
+        ResourceFilterMenus.favoritesFilterButton(filterState: filterState)
+            .id(controlActiveState)
+    }
+}

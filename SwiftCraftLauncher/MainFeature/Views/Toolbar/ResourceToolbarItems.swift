@@ -191,13 +191,7 @@ struct ResourceToolbarItems: View {
             .help("resource.open_in_browser".localized())
         } else {
             if detailState.gameType {
-                ResourceFilterMenus.dataSourceMenu(filterState: filterState)
-                    .disabled(
-                        detailState.gameResourcesType == ResourceType.minecraftJavaServer.rawValue,
-                    )
-                    .id(controlActiveState)
-                ResourceFilterMenus.favoritesFilterButton(filterState: filterState)
-                    .id(controlActiveState)
+                GameTypeFilterMenus()
             }
         }
     }
