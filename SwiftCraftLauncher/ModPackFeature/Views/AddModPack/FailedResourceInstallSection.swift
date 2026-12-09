@@ -37,17 +37,13 @@ struct FailedResourceInstallSection: View {
             ModrinthProjectTitleView(
                 projectDetail: resource.projectDetail,
             )
-            VersionPickerForSheet(
+            ResourceInstallVersionSection(
                 project: viewModel.project,
                 resourceType: viewModel.resourceType,
-                selectedGame: resource.gameInfo,
-                selectedVersion: $viewModel.selectedVersion,
-                availableVersions: $viewModel.availableVersions,
-                isLoading: $viewModel.isLoadingVersions,
-                mainVersionId: $viewModel.mainVersionId,
-            ) { version in
-                viewModel.onVersionChanged(version)
-            }
+                game: resource.gameInfo,
+                showsDependencies: false,
+                viewModel: viewModel,
+            )
             FailedResourceInstallFooter(
                 projectDetail: resource.projectDetail,
                 viewModel: viewModel,

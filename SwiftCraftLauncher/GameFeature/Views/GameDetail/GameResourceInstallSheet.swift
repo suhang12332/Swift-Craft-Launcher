@@ -66,22 +66,13 @@ struct GameResourceInstallSheet: View {
                         ModrinthProjectTitleView(
                             projectDetail: detail,
                         )
-                        VersionPickerForSheet(
+                        ResourceInstallVersionSection(
                             project: project,
                             resourceType: resourceType,
-                            selectedGame: gameInfo,
-                            selectedVersion: $viewModel.selectedVersion,
-                            availableVersions: $viewModel.availableVersions,
-                            isLoading: $viewModel.isLoadingVersions,
-                            mainVersionId: $viewModel.mainVersionId,
-                        ) { version in
-                            viewModel.onVersionChanged(version)
-                        }
-                        if resourceType == ResourceType.mod.rawValue,
-                           !isUpdateMode,
-                           !viewModel.dependencyState.dependencies.isEmpty {
-                            DependencySectionView(state: $viewModel.dependencyState)
-                        }
+                            game: gameInfo,
+                            showsDependencies: !isUpdateMode,
+                            viewModel: viewModel,
+                        )
                     }
                 }
             },

@@ -81,21 +81,13 @@ struct GlobalResourceSheet: View {
                         )
                         if let game = viewModel.selectedGame {
                             if resourceType != ResourceType.minecraftJavaServer.rawValue {
-                                VersionPickerForSheet(
+                                ResourceInstallVersionSection(
                                     project: project,
                                     resourceType: resourceType,
-                                    selectedGame: game,
-                                    selectedVersion: $viewModel.selectedVersion,
-                                    availableVersions: $viewModel.availableVersions,
-                                    isLoading: $viewModel.isLoadingVersions,
-                                    mainVersionId: $viewModel.mainVersionId,
-                                ) { version in
-                                    viewModel.onVersionChanged(version)
-                                }
-                                if resourceType == ResourceType.mod.rawValue,
-                                   !viewModel.dependencyState.dependencies.isEmpty {
-                                    DependencySectionView(state: $viewModel.dependencyState)
-                                }
+                                    game: game,
+                                    showsDependencies: true,
+                                    viewModel: viewModel,
+                                )
                             }
                         }
                     }
