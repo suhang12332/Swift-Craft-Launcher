@@ -31,10 +31,7 @@ struct DownloadProgressRow: View {
                     .font(.headline)
                     .foregroundColor(.secondary)
             }
-            ProgressView(value: progress).animation(
-                .easeOut(duration: 0.5),
-                value: progress,
-            )
+            ProgressView(value: progress)
             HStack {
                 Text(
                     String(
