@@ -32,8 +32,6 @@ extension ModrinthService {
             type: type,
             cachePath: cachePath,
             id: id,
-            selectedVersions: selectedVersions,
-            selectedLoaders: selectedLoaders,
             fetchVersions: { projectID in
                 try await fetchProjectVersionsFilter(
                     id: projectID,
