@@ -36,14 +36,7 @@ struct DetailView: View {
             GameInfoDetailView(
                 game: gameInfo,
                 query: detailState.gameResourcesType,
-                dataSource: filterState.dataSource,
-                selectedVersions: filterState.selectedVersions,
-                selectedCategories: filterState.selectedCategories,
-                selectedFeatures: filterState.selectedFeatures,
-                selectedResolutions: filterState.selectedResolutions,
-                selectedPerformanceImpact: filterState.selectedPerformanceImpact,
                 selectedProjectId: $detailState.selectedProjectId,
-                selectedLoaders: filterState.selectedLoaders,
                 gameType: detailState.gameType,
                 selectedItem: $detailState.selectedItem,
                 searchText: $filterState.searchText,
@@ -73,17 +66,10 @@ struct DetailView: View {
         } else {
             ModrinthDetailView(
                 query: type.rawValue,
-                selectedVersions: filterState.selectedVersions,
-                selectedCategories: filterState.selectedCategories,
-                selectedFeatures: filterState.selectedFeatures,
-                selectedResolutions: filterState.selectedResolutions,
-                selectedPerformanceImpact: filterState.selectedPerformanceImpact,
                 selectedProjectId: $detailState.selectedProjectId,
-                selectedLoader: filterState.selectedLoaders,
                 gameInfo: nil,
                 selectedItem: $detailState.selectedItem,
                 gameType: detailState.gameType,
-                dataSource: filterState.dataSource,
                 searchText: $filterState.searchText,
             )
         }

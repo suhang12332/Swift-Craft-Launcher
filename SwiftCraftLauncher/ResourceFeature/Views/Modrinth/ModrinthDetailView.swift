@@ -12,19 +12,12 @@ struct ModrinthDetailView: View {
     @Environment(DIContainer.self)
     private var container
     let query: String
-    let selectedVersions: [String]
-    let selectedCategories: [String]
-    let selectedFeatures: [String]
-    let selectedResolutions: [String]
-    let selectedPerformanceImpact: [String]
     @Binding var selectedProjectId: String?
-    let selectedLoader: [String]
     let gameInfo: GameVersionInfo?
     @Binding var selectedItem: SidebarItem
     let gameType: Bool
     let header: AnyView?
     @Binding var scannedDetailIds: Set<String> // detail IDs from the parent for fast lookup
-    let dataSource: DataSource
 
     @State private var viewModel = ModrinthSearchViewModel()
     @Binding var searchText: String
@@ -36,35 +29,21 @@ struct ModrinthDetailView: View {
 
     init(
         query: String,
-        selectedVersions: [String],
-        selectedCategories: [String],
-        selectedFeatures: [String],
-        selectedResolutions: [String],
-        selectedPerformanceImpact: [String],
         selectedProjectId: Binding<String?>,
-        selectedLoader: [String],
         gameInfo: GameVersionInfo?,
         selectedItem: Binding<SidebarItem>,
         gameType: Bool,
         header: AnyView? = nil,
         scannedDetailIds: Binding<Set<String>> = .constant([]),
-        dataSource: DataSource,
         searchText: Binding<String> = .constant(""),
     ) {
         self.query = query
-        self.selectedVersions = selectedVersions
-        self.selectedCategories = selectedCategories
-        self.selectedFeatures = selectedFeatures
-        self.selectedResolutions = selectedResolutions
-        self.selectedPerformanceImpact = selectedPerformanceImpact
         _selectedProjectId = selectedProjectId
-        self.selectedLoader = selectedLoader
         self.gameInfo = gameInfo
         _selectedItem = selectedItem
         self.gameType = gameType
         self.header = header
         _scannedDetailIds = scannedDetailIds
-        self.dataSource = dataSource
         _searchText = searchText
     }
 
@@ -91,31 +70,31 @@ struct ModrinthDetailView: View {
             }
         }
         // Re-trigger search when filter criteria change.
-        .onChange(of: selectedVersions) { _, _ in
+        .onChange(of: filterState.selectedVersions) { _, _ in
             coordinator.resetPagination()
             coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
         }
-        .onChange(of: selectedCategories) { _, _ in
+        .onChange(of: filterState.selectedCategories) { _, _ in
             coordinator.resetPagination()
             coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
         }
-        .onChange(of: selectedFeatures) { _, _ in
+        .onChange(of: filterState.selectedFeatures) { _, _ in
             coordinator.resetPagination()
             coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
         }
-        .onChange(of: selectedResolutions) { _, _ in
+        .onChange(of: filterState.selectedResolutions) { _, _ in
             coordinator.resetPagination()
             coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
         }
-        .onChange(of: selectedPerformanceImpact) { _, _ in
+        .onChange(of: filterState.selectedPerformanceImpact) { _, _ in
             coordinator.resetPagination()
             coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
         }
-        .onChange(of: selectedLoader) { _, _ in
+        .onChange(of: filterState.selectedLoaders) { _, _ in
             coordinator.resetPagination()
             coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
         }
-        .onChange(of: dataSource) { _, _ in
+        .onChange(of: filterState.dataSource) { _, _ in
             viewModel.clearResults()
             coordinator.resetPagination()
             coordinator.hasLoaded = false
@@ -136,7 +115,7 @@ struct ModrinthDetailView: View {
             let newIds = newValue[query] ?? []
             guard oldIds != newIds else { return }
 
-            let wantsCurseForge = dataSource == .curseforge
+            let wantsCurseForge = filterState.dataSource == .curseforge
             let addedIds = newIds
                 .subtracting(oldIds)
                 .filter { $0.asProjectId.isCurseForge == wantsCurseForge }
@@ -213,8 +192,8 @@ struct ModrinthDetailView: View {
             ForEach(viewModel.results, id: \.projectId) { mod in
                 ModrinthDetailCardView(
                     project: mod,
-                    selectedVersions: selectedVersions,
-                    selectedLoaders: selectedLoader,
+                    selectedVersions: filterState.selectedVersions,
+                    selectedLoaders: filterState.selectedLoaders,
                     gameInfo: gameInfo,
                     query: query,
                     type: true,
@@ -249,14 +228,14 @@ struct ModrinthDetailView: View {
     private var currentSearchContext: ModrinthSearchContext {
         ModrinthSearchContext(
             query: query,
-            selectedVersions: selectedVersions,
-            selectedCategories: selectedCategories,
-            selectedFeatures: selectedFeatures,
-            selectedResolutions: selectedResolutions,
-            selectedPerformanceImpact: selectedPerformanceImpact,
-            selectedLoader: selectedLoader,
+            selectedVersions: filterState.selectedVersions,
+            selectedCategories: filterState.selectedCategories,
+            selectedFeatures: filterState.selectedFeatures,
+            selectedResolutions: filterState.selectedResolutions,
+            selectedPerformanceImpact: filterState.selectedPerformanceImpact,
+            selectedLoader: filterState.selectedLoaders,
             gameType: gameType,
-            dataSource: dataSource,
+            dataSource: filterState.dataSource,
             searchText: searchText,
             favoritesOnly: filterState.showFavoritesOnly,
         )

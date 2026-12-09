@@ -39,19 +39,12 @@ struct ContentView: View {
     }
 
     private func serverModeView(game: GameVersionInfo) -> some View {
-        @Bindable var filterState = filterState
-        return CategoryContentView(
+        CategoryContentView(
             project: detailState.gameResourcesType,
             type: "game",
-            selectedCategories: $filterState.selectedCategories,
-            selectedFeatures: $filterState.selectedFeatures,
-            selectedResolutions: $filterState.selectedResolutions,
-            selectedPerformanceImpacts: $filterState.selectedPerformanceImpact,
-            selectedVersions: $filterState.selectedVersions,
-            selectedLoaders: $filterState.selectedLoaders,
+            filterState: filterState,
             gameVersion: game.gameVersion,
             gameLoader: game.isVanilla ? nil : game.modLoader,
-            dataSource: filterState.dataSource,
         )
         .id(detailState.gameResourcesType)
     }
@@ -63,7 +56,6 @@ struct ContentView: View {
 
     @ViewBuilder
     private func resourceContentView(type: ResourceType) -> some View {
-        @Bindable var filterState = filterState
         @Bindable var detailState = detailState
         if let projectId = detailState.selectedProjectId {
             ModrinthProjectContentView(
@@ -75,13 +67,7 @@ struct ContentView: View {
             CategoryContentView(
                 project: type.rawValue,
                 type: "resource",
-                selectedCategories: $filterState.selectedCategories,
-                selectedFeatures: $filterState.selectedFeatures,
-                selectedResolutions: $filterState.selectedResolutions,
-                selectedPerformanceImpacts: $filterState.selectedPerformanceImpact,
-                selectedVersions: $filterState.selectedVersions,
-                selectedLoaders: $filterState.selectedLoaders,
-                dataSource: filterState.dataSource,
+                filterState: filterState,
             )
             .id(type)
         }

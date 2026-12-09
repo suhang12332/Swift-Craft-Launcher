@@ -13,41 +13,23 @@ struct CategoryContentView: View {
     private var container
     let project: String
     @State private var viewModel: CategoryContentViewModel
-    @Binding var selectedCategories: [String]
-    @Binding var selectedFeatures: [String]
-    @Binding var selectedResolutions: [String]
-    @Binding var selectedPerformanceImpacts: [String]
-    @Binding var selectedVersions: [String]
-    @Binding var selectedLoaders: [String]
     let type: String
+    @Bindable var filterState: ResourceFilterState
     let gameVersion: String?
     let gameLoader: String?
-    let dataSource: DataSource
 
     init(
         project: String,
         type: String,
-        selectedCategories: Binding<[String]>,
-        selectedFeatures: Binding<[String]>,
-        selectedResolutions: Binding<[String]>,
-        selectedPerformanceImpacts: Binding<[String]>,
-        selectedVersions: Binding<[String]>,
-        selectedLoaders: Binding<[String]>,
+        filterState: ResourceFilterState,
         gameVersion: String? = nil,
         gameLoader: String? = nil,
-        dataSource: DataSource,
     ) {
         self.project = project
         self.type = type
-        _selectedCategories = selectedCategories
-        _selectedFeatures = selectedFeatures
-        _selectedResolutions = selectedResolutions
-        _selectedPerformanceImpacts = selectedPerformanceImpacts
-        _selectedVersions = selectedVersions
-        _selectedLoaders = selectedLoaders
+        self.filterState = filterState
         self.gameVersion = gameVersion
         self.gameLoader = gameLoader
-        self.dataSource = dataSource
         _viewModel = State(
             wrappedValue: CategoryContentViewModel(project: project),
         )
@@ -78,13 +60,13 @@ struct CategoryContentView: View {
 
     private func setupDefaultSelections() {
         if let gameVersion {
-            selectedVersions = [gameVersion]
+            filterState.selectedVersions = [gameVersion]
         }
         if let gameLoader {
             if project != ResourceType.shader.rawValue, project != ResourceType.minecraftJavaServer.rawValue {
-                selectedLoaders = [gameLoader]
+                filterState.selectedLoaders = [gameLoader]
             } else {
-                selectedLoaders = []
+                filterState.selectedLoaders = []
             }
         }
     }
@@ -116,7 +98,7 @@ struct CategoryContentView: View {
         section(
             title: "filter.category",
             items: categoryItems(viewModel.categories),
-            selectedItems: $selectedCategories,
+            selectedItems: $filterState.selectedCategories,
         )
     }
 
@@ -126,7 +108,7 @@ struct CategoryContentView: View {
             items: viewModel.versions.map {
                 FilterItem(id: $0.id, name: $0.id)
             },
-            selectedItems: $selectedVersions,
+            selectedItems: $filterState.selectedVersions,
             isLoading: viewModel.isLoading,
             isVersionSection: true,
         )
@@ -138,7 +120,7 @@ struct CategoryContentView: View {
             items: filteredLoaders.map {
                 FilterItem(id: $0.name, name: $0.name)
             },
-            selectedItems: $selectedLoaders,
+            selectedItems: $filterState.selectedLoaders,
         )
     }
 
@@ -157,7 +139,7 @@ struct CategoryContentView: View {
         case ProjectType.resourcepack:
             resourcePackSections
         case ProjectType.shader:
-            if dataSource == .modrinth {
+            if filterState.dataSource == .modrinth {
                 loaderSection
             }
             shaderSections
@@ -170,7 +152,7 @@ struct CategoryContentView: View {
         section(
             title: "filter.environment",
             items: environmentItems,
-            selectedItems: $selectedFeatures,
+            selectedItems: $filterState.selectedFeatures,
         )
     }
 
@@ -178,26 +160,26 @@ struct CategoryContentView: View {
         section(
             title: "filter.behavior",
             items: categoryItems(viewModel.features),
-            selectedItems: $selectedFeatures,
+            selectedItems: $filterState.selectedFeatures,
         )
         section(
             title: "filter.resolutions",
             items: categoryItems(viewModel.resolutions),
-            selectedItems: $selectedResolutions,
+            selectedItems: $filterState.selectedResolutions,
         )
     }
 
     @ViewBuilder private var shaderSections: some View {
-        if dataSource == .modrinth {
+        if filterState.dataSource == .modrinth {
             section(
                 title: "filter.behavior",
                 items: categoryItems(viewModel.features),
-                selectedItems: $selectedFeatures,
+                selectedItems: $filterState.selectedFeatures,
             )
             section(
                 title: "filter.performance",
                 items: categoryItems(viewModel.performanceImpacts),
-                selectedItems: $selectedPerformanceImpacts,
+                selectedItems: $filterState.selectedPerformanceImpact,
             )
         }
     }
@@ -206,7 +188,7 @@ struct CategoryContentView: View {
         section(
             title: "filter.server.meta",
             items: categoryItems(viewModel.metas),
-            selectedItems: $selectedCategories,
+            selectedItems: $filterState.selectedCategories,
         )
     }
 
@@ -214,7 +196,7 @@ struct CategoryContentView: View {
         section(
             title: "filter.server.gameplay",
             items: categoryItems(viewModel.plays),
-            selectedItems: $selectedFeatures,
+            selectedItems: $filterState.selectedFeatures,
         )
     }
 
@@ -222,7 +204,7 @@ struct CategoryContentView: View {
         section(
             title: "filter.server.features",
             items: categoryItems(viewModel.serverFeatures),
-            selectedItems: $selectedResolutions,
+            selectedItems: $filterState.selectedResolutions,
         )
     }
 
@@ -230,7 +212,7 @@ struct CategoryContentView: View {
         section(
             title: "filter.server.community",
             items: categoryItems(viewModel.communitys),
-            selectedItems: $selectedPerformanceImpacts,
+            selectedItems: $filterState.selectedPerformanceImpact,
         )
     }
 
