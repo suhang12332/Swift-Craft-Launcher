@@ -36,7 +36,7 @@ struct GameLocalResourceView: View {
                 selectedProjectId: $selectedProjectId,
             )
             if viewModel.isLoadingMore {
-                loadingMoreIndicator
+                LoadingMoreIndicatorView()
                     .listRowSeparator(.hidden)
             }
         }
@@ -87,14 +87,5 @@ struct GameLocalResourceView: View {
             )
         }
         .errorHandler(container.core.errorHandler)
-    }
-
-    private var loadingMoreIndicator: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(16)
     }
 }

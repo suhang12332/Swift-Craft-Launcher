@@ -19,7 +19,7 @@ public struct AcknowledgementsView: View {
         ScrollView {
             LazyVStack(spacing: 16) {
                 if viewModel.isLoading {
-                    loadingView
+                    LoadingPlaceholderView()
                 } else {
                     librariesContent
                 }
@@ -32,13 +32,6 @@ public struct AcknowledgementsView: View {
         .onDisappear {
             viewModel.clearAllData()
         }
-    }
-
-    private var loadingView: some View {
-        VStack(spacing: 12) {
-            ProgressView().controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, minHeight: 100)
     }
 
     @ViewBuilder private var librariesContent: some View {

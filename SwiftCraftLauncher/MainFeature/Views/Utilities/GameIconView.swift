@@ -13,19 +13,15 @@ struct GameIconView: View {
     let game: GameVersionInfo
     let refreshTrigger: UUID
 
-    private var iconFileURL: URL? {
-        GameIconURLResolver.fileURL(iconPath: game.gameIcon, profileDirectory: profileDir)
-    }
-
     /// The icon URL with a cache-busting query parameter derived from `refreshTrigger`.
     private var iconURL: URL {
-        guard let baseURL = iconFileURL else { return profileDir }
+        guard let baseURL = game.iconFileURL else { return game.profileDirectory }
         return GameIconURLResolver.cacheBustedURL(baseURL: baseURL, refreshTrigger: refreshTrigger)
     }
 
     var body: some View {
         Group {
-            if iconFileURL != nil {
+            if game.iconFileURL != nil {
                 AsyncImage(url: iconURL) { phase in
                     switch phase {
                     case .empty:
@@ -49,10 +45,6 @@ struct GameIconView: View {
             }
         }
         .frame(width: 20, height: 20, alignment: .center)
-    }
-
-    private var profileDir: URL {
-        AppPaths.profileDirectory(gameName: game.gameName)
     }
 
     private var iconPlaceholder: some View {

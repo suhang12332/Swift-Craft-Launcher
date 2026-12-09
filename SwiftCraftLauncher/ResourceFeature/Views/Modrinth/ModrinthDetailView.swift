@@ -76,7 +76,7 @@ struct ModrinthDetailView: View {
             }
             listContent
             if viewModel.isLoadingMore {
-                loadingMoreIndicator
+                LoadingMoreIndicatorView()
                     .listRowSeparator(.hidden)
             }
         }
@@ -260,14 +260,5 @@ struct ModrinthDetailView: View {
             searchText: searchText,
             favoritesOnly: filterState.showFavoritesOnly,
         )
-    }
-
-    private var loadingMoreIndicator: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(16)
     }
 }

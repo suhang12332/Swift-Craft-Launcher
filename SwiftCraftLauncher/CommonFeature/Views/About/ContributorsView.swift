@@ -18,7 +18,7 @@ public struct ContributorsView: View {
         ScrollView {
             LazyVStack(spacing: 16) {
                 if viewModel.isLoading {
-                    loadingView
+                    LoadingPlaceholderView()
                 } else {
                     contributorsContent
                 }
@@ -32,13 +32,6 @@ public struct ContributorsView: View {
         .onDisappear {
             clearAllData()
         }
-    }
-
-    private var loadingView: some View {
-        VStack(spacing: 12) {
-            ProgressView().controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, minHeight: 100)
     }
 
     private var contributorsContent: some View {

@@ -95,14 +95,9 @@ struct GameHeaderListRow: View {
         )
     }
 
-    /// The URL of the icon file in the game profile directory.
-    private var iconFileURL: URL? {
-        GameIconURLResolver.fileURL(iconPath: game.gameIcon, profileDirectory: profileDir)
-    }
-
     /// A cache-busting URL that appends a refresh query parameter.
     private var iconDisplayURL: URL? {
-        guard let baseURL = iconFileURL else { return nil }
+        guard let baseURL = game.iconFileURL else { return nil }
         return GameIconURLResolver.cacheBustedURL(baseURL: baseURL, refreshTrigger: refreshTrigger)
     }
 
@@ -144,10 +139,6 @@ struct GameHeaderListRow: View {
             }
         }
         .applyPointerHandIfAvailable()
-    }
-
-    private var profileDir: URL {
-        AppPaths.profileDirectory(gameName: game.gameName)
     }
 
     private var renamePopover: some View {
