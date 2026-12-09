@@ -21,8 +21,6 @@ extension CurseForgeService {
             type: type,
             cachePath: cachePath,
             id: id,
-            selectedVersions: selectedVersions,
-            selectedLoaders: selectedLoaders,
             fetchVersions: { projectID in
                 try await fetchProjectVersions(
                     id: projectID,

@@ -18,8 +18,6 @@ enum DependencyResolver {
         let type: String
         let cachePath: URL
         let id: String
-        let selectedVersions: [String]
-        let selectedLoaders: [String]
         let fetchVersions: @Sendable (String) async throws -> [ModrinthProjectDetailVersion]
         /// Fetches an exact version by ID. Providers without version-level lookup
         /// (e.g. CurseForge) leave this nil and fall back to the first compatible version.
