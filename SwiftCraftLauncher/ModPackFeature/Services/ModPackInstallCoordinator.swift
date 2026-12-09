@@ -224,6 +224,23 @@ final class ModPackInstallCoordinator {
         )
     }
 
+    /// Builds the progress callback shared by file and dependency installation.
+    private func installProgressHandler(
+        modPackInstallState: ModPackInstallState,
+    ) -> @Sendable (String, Int, Int, ModPackDependencyInstaller.DownloadType) -> Void {
+        { fileName, completed, total, type in
+            Task { @MainActor in
+                self.updateInstallProgress(
+                    modPackInstallState: modPackInstallState,
+                    fileName: fileName,
+                    completed: completed,
+                    total: total,
+                    type: type,
+                )
+            }
+        }
+    }
+
     private func installFilesStep(
         indexInfo: ModrinthIndexInfo,
         resourceDir: URL,
@@ -234,17 +251,8 @@ final class ModPackInstallCoordinator {
             files: indexInfo.clientFiles,
             resourceDir: resourceDir,
             gameInfo: gameInfo,
-        ) { fileName, completed, total, type in
-            Task { @MainActor in
-                self.updateInstallProgress(
-                    modPackInstallState: input.modPackInstallState,
-                    fileName: fileName,
-                    completed: completed,
-                    total: total,
-                    type: type,
-                )
-            }
-        }
+            onProgressUpdate: installProgressHandler(modPackInstallState: input.modPackInstallState),
+        )
 
         guard failedFiles.isEmpty else {
             let failedResources = await FailedResourceResolver.makeFailedResources(from: failedFiles, gameInfo: gameInfo)
@@ -266,17 +274,8 @@ final class ModPackInstallCoordinator {
             dependencies: indexInfo.requiredDependencies,
             gameInfo: gameInfo,
             resourceDir: resourceDir,
-        ) { fileName, completed, total, type in
-            Task { @MainActor in
-                self.updateInstallProgress(
-                    modPackInstallState: input.modPackInstallState,
-                    fileName: fileName,
-                    completed: completed,
-                    total: total,
-                    type: type,
-                )
-            }
-        }
+            onProgressUpdate: installProgressHandler(modPackInstallState: input.modPackInstallState),
+        )
 
         guard failedDependencies.isEmpty else {
             let failedResources = await FailedResourceResolver.makeFailedResources(from: failedDependencies, gameInfo: gameInfo)
