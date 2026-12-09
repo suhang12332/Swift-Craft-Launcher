@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import ZIPFoundation
 
 /// Provides Java runtime version information and manifest URLs for the current platform.
 class JavaRuntimeService {

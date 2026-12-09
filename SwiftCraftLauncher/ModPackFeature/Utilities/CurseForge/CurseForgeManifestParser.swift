@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import ZIPFoundation
 
 /// Parses a CurseForge modpack's manifest.json file.
 enum CurseForgeManifestParser {

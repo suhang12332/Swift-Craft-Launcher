@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SkinRenderKit
 import SwiftUI
 
 /// A sheet for managing the current player's skin and cape.

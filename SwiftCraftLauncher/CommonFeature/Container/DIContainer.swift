@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import MinecraftFriendsKit
 import Observation
 import SwiftUI
 
