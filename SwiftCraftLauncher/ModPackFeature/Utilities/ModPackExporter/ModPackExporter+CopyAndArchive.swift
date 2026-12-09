@@ -112,15 +112,12 @@ extension ModPackExporter {
             total: Int,
             currentFile: String,
         ) -> ExportProgress {
-            let safeTotal = max(total, 1)
-            let scanItem = ExportProgress.ProgressItem(
-                title: "modpack.export.scanning.title".localized(),
-                progress: Double(processed) / Double(safeTotal),
+            scanProgress = makeProgressItem(
+                titleKey: "modpack.export.scanning.title",
+                processed: processed,
+                total: total,
                 currentFile: currentFile,
-                completed: processed,
-                total: safeTotal,
             )
-            scanProgress = scanItem
             return getFullProgress()
         }
 
@@ -129,15 +126,12 @@ extension ModPackExporter {
             total: Int,
             currentFile: String,
         ) -> ExportProgress {
-            let safeTotal = max(total, 1)
-            let copyItem = ExportProgress.ProgressItem(
-                title: "modpack.export.copying.title".localized(),
-                progress: Double(processed) / Double(safeTotal),
+            copyProgress = makeProgressItem(
+                titleKey: "modpack.export.copying.title",
+                processed: processed,
+                total: total,
                 currentFile: currentFile,
-                completed: processed,
-                total: safeTotal,
             )
-            copyProgress = copyItem
             return getFullProgress()
         }
 
@@ -145,6 +139,22 @@ extension ModPackExporter {
             ExportProgress(
                 scanProgress: scanProgress,
                 copyProgress: copyProgress,
+            )
+        }
+
+        private func makeProgressItem(
+            titleKey: String,
+            processed: Int,
+            total: Int,
+            currentFile: String,
+        ) -> ExportProgress.ProgressItem {
+            let safeTotal = max(total, 1)
+            return ExportProgress.ProgressItem(
+                title: titleKey.localized(),
+                progress: Double(processed) / Double(safeTotal),
+                currentFile: currentFile,
+                completed: processed,
+                total: safeTotal,
             )
         }
     }
