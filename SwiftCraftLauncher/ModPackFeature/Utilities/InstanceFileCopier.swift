@@ -9,28 +9,6 @@ import Foundation
 
 /// Copies files and directories for modpack installation, with optional filtering.
 enum InstanceFileCopier {
-    /// Recursively copies files from a source directory to a target directory.
-    /// - Parameters:
-    ///   - sourceDirectory: The directory to copy from.
-    ///   - targetDirectory: The directory to copy to.
-    ///   - fileFilter: An optional filter for file relative paths.
-    ///   - onProgress: A closure called with (fileName, completed, total).
-    static func copyDirectory(
-        from sourceDirectory: URL,
-        to targetDirectory: URL,
-        fileFilter: ((String) -> Bool)? = nil,
-        onProgress: ((String, Int, Int) -> Void)?,
-    ) async throws {
-        let allFiles = try getAllFiles(in: sourceDirectory)
-        try await copyFiles(
-            allFiles,
-            from: sourceDirectory,
-            to: targetDirectory,
-            fileFilter: fileFilter,
-            onProgress: onProgress,
-        )
-    }
-
     /// Copies a pre-scanned list of files, avoiding a second directory walk
     /// when the caller already enumerated the source.
     static func copyFiles(

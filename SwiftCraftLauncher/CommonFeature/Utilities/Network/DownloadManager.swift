@@ -92,12 +92,4 @@ enum DownloadManager {
             headers: headers,
         )
     }
-
-    /// Downloads raw data from a URL.
-    /// - Parameter url: The URL to download from.
-    /// - Returns: The downloaded data.
-    /// - Throws: A ``GlobalError`` if the operation fails.
-    static func downloadData(from url: URL) async throws -> Data {
-        try await APIClient.get(url: url)
-    }
 }
