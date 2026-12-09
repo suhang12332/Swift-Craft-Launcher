@@ -283,13 +283,11 @@ enum ProcessorExecutor {
 
     private static func setupOutputHandlers(outputPipe: Pipe, errorPipe: Pipe) {
         outputPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if !data.isEmpty, String(data: data, encoding: .utf8) != nil { }
+            _ = handle.availableData
         }
 
         errorPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if !data.isEmpty, String(data: data, encoding: .utf8) != nil { }
+            _ = handle.availableData
         }
     }
 

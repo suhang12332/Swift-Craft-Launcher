@@ -155,17 +155,15 @@ class ModPackExportViewModel {
 
     /// Cleans up all export data and resets to the idle state.
     func cleanupAllData() {
-        resetExportState(resetFormat: true)
+        resetExportState()
     }
 
-    private func resetExportState(resetFormat: Bool) {
+    private func resetExportState() {
         cancelExport()
         modPackVersion = "1.0.0"
         summary = ""
         selectedURLs = []
-        if resetFormat {
-            currentExportFormat = DIContainer.shared.ui.gameSettingsManager.defaultModPackExportFormat
-        }
+        currentExportFormat = DIContainer.shared.ui.gameSettingsManager.defaultModPackExportFormat
     }
 
     private func cleanupTempFile() {

@@ -256,6 +256,24 @@ class SQLiteDatabase: @unchecked Sendable {
         return stmt
     }
 
+    /// Steps a prepared statement, throwing unless it completes with `SQLITE_DONE`.
+    ///
+    /// Intended to be called from within ``withStatement(_:_:)`` or ``transaction(_:)``.
+    ///
+    /// - Parameter statement: A prepared statement that is expected to produce no rows.
+    /// - Throws: A ``GlobalError`` when `sqlite3_step` does not return `SQLITE_DONE`.
+    func stepDone(_ statement: OpaquePointer) throws {
+        let result = sqlite3_step(statement)
+        guard result == SQLITE_DONE else {
+            let errorMessage = db.map { String(cString: sqlite3_errmsg($0)) } ?? "Database not open"
+            throw GlobalError.validation(
+                i18nKey: "error.validation.sql_execution_failed",
+                level: .notification,
+                message: "SQLite step failed, expected SQLITE_DONE. Error: \(errorMessage)",
+            )
+        }
+    }
+
     /// The underlying database pointer.
     var database: OpaquePointer? {
         sync { db }

@@ -51,4 +51,16 @@ enum GameLoader: String, CaseIterable, Identifiable, Codable {
     static func isVanilla(_ loaderName: String) -> Bool {
         Self(rawValue: loaderName.lowercased()) == .vanilla
     }
+
+    /// Returns the localized loader title for a loader identifier, if recognized.
+    static func localizedTitle(for loaderType: String) -> String? {
+        guard let loader = Self(rawValue: loaderType.lowercased()) else { return nil }
+        switch loader {
+        case .fabric: return "fabric.loader.title".localized()
+        case .quilt: return "quilt.loader.title".localized()
+        case .forge: return "forge.loader.title".localized()
+        case .neoforge: return "neoforge.loader.title".localized()
+        case .vanilla: return nil
+        }
+    }
 }

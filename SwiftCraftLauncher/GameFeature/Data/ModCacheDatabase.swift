@@ -84,7 +84,7 @@ class ModCacheDatabase {
                 SQLiteDatabase.bind(statement, index: 3, value: hash)
                 SQLiteDatabase.bind(statement, index: 4, value: now)
                 SQLiteDatabase.bind(statement, index: 5, value: now)
-                try stepStatement(statement)
+                try db.stepDone(statement)
             }
         }
     }
@@ -125,7 +125,7 @@ class ModCacheDatabase {
                 for hash in localHashes {
                     sqlite3_reset(statement)
                     SQLiteDatabase.bind(statement, index: 1, value: hash)
-                    try stepStatement(statement)
+                    try db.stepDone(statement)
                 }
             }
         }
@@ -136,17 +136,5 @@ class ModCacheDatabase {
         _ body: (OpaquePointer) throws -> T,
     ) throws -> T {
         try db.withStatement(sql, body)
-    }
-
-    private func stepStatement(_ statement: OpaquePointer) throws {
-        let result = sqlite3_step(statement)
-        guard result == SQLITE_DONE else {
-            let errorMessage = String(cString: sqlite3_errmsg(db.database))
-            throw GlobalError.validation(
-                i18nKey: "error.validation.sql_execution_failed",
-                level: .notification,
-                message: "SQLite step failed, expected SQLITE_DONE. Error: \(errorMessage)",
-            )
-        }
     }
 }

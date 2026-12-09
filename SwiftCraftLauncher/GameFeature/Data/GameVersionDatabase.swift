@@ -113,7 +113,7 @@ class GameVersionDatabase: @unchecked Sendable {
             let now = Date()
             try withPreparedStatement(upsertSQL) { statement in
                 bindGameStatement(statement, game: game, workingPath: workingPath, jsonString: jsonString, now: now)
-                try stepStatement(statement)
+                try db.stepDone(statement)
             }
         }
     }
@@ -157,7 +157,7 @@ class GameVersionDatabase: @unchecked Sendable {
         try db.transaction {
             try withPreparedStatement(deleteByIdSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: id)
-                try stepStatement(statement)
+                try db.stepDone(statement)
             }
         }
     }
@@ -174,7 +174,7 @@ class GameVersionDatabase: @unchecked Sendable {
             try withPreparedStatement(deleteByPathAndNameSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: workingPath)
                 SQLiteDatabase.bind(statement, index: 2, value: gameName)
-                try stepStatement(statement)
+                try db.stepDone(statement)
             }
         }
     }
@@ -184,18 +184,6 @@ class GameVersionDatabase: @unchecked Sendable {
         _ body: (OpaquePointer) throws -> T,
     ) throws -> T {
         try db.withStatement(sql, body)
-    }
-
-    private func stepStatement(_ statement: OpaquePointer) throws {
-        let result = sqlite3_step(statement)
-        guard result == SQLITE_DONE else {
-            let errorMessage = String(cString: sqlite3_errmsg(db.database))
-            throw GlobalError.validation(
-                i18nKey: "error.validation.sql_execution_failed",
-                level: .notification,
-                message: "SQLite step failed, expected SQLITE_DONE. Error: \(errorMessage)",
-            )
-        }
     }
 
     private func encodeGame(_ game: GameVersionInfo) throws -> String {

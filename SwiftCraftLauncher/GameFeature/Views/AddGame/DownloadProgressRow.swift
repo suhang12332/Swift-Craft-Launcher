@@ -64,3 +64,23 @@ struct DownloadProgressRow: View {
         return clampedProgress.formatted(.percent.precision(.fractionLength(0)))
     }
 }
+
+/// A form section wrapping a download progress row.
+struct DownloadProgressFormSection: View {
+    let title: String
+    let phase: InstallProgressReporter.PhaseProgress
+    var version: String? = nil
+
+    var body: some View {
+        FormSection {
+            DownloadProgressRow(
+                title: title,
+                progress: phase.progress,
+                currentFile: phase.currentFile,
+                completed: phase.completed,
+                total: phase.total,
+                version: version,
+            )
+        }
+    }
+}

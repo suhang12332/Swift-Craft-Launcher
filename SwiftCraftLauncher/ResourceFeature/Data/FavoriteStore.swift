@@ -64,7 +64,7 @@ final class FavoriteStore {
                 SQLiteDatabase.bind(statement, index: 4, value: type)
                 SQLiteDatabase.bind(statement, index: 5, value: now)
                 SQLiteDatabase.bind(statement, index: 6, value: now)
-                try stepStatement(statement)
+                try db.stepDone(statement)
             }
         }
         favoriteIds[type, default: []].insert(id)
@@ -77,7 +77,7 @@ final class FavoriteStore {
             try withPreparedStatement(deleteSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: id)
                 SQLiteDatabase.bind(statement, index: 2, value: type)
-                try stepStatement(statement)
+                try db.stepDone(statement)
             }
         }
         favoriteIds[type]?.remove(id)
@@ -195,17 +195,5 @@ final class FavoriteStore {
         _ body: (OpaquePointer) throws -> T,
     ) throws -> T {
         try db.withStatement(sql, body)
-    }
-
-    private func stepStatement(_ statement: OpaquePointer) throws {
-        let result = sqlite3_step(statement)
-        guard result == SQLITE_DONE else {
-            let errorMessage = String(cString: sqlite3_errmsg(db.database))
-            throw GlobalError.validation(
-                i18nKey: "error.validation.sql_execution_failed",
-                level: .notification,
-                message: "SQLite step failed, expected SQLITE_DONE. Error: \(errorMessage)",
-            )
-        }
     }
 }

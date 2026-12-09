@@ -61,7 +61,7 @@ final class GameLocalResourceViewModel {
         localFilter: LocalResourceFilter,
         searchText: String,
     ) {
-        applyContext(game: game, query: query, localFilter: localFilter, forceResetDirectory: true)
+        applyContext(game: game, query: query, localFilter: localFilter)
         refreshAllFiles()
         resetPagination()
         currentSearchText = searchText
@@ -141,14 +141,11 @@ final class GameLocalResourceViewModel {
         game: GameVersionInfo,
         query: String,
         localFilter: LocalResourceFilter,
-        forceResetDirectory: Bool,
     ) {
         self.game = game
         self.query = query
         self.localFilter = localFilter
-        if forceResetDirectory {
-            resourceDirectory = nil
-        }
+        resourceDirectory = nil
         initializeResourceDirectoryIfNeeded()
     }
 

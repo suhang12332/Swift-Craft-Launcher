@@ -129,7 +129,7 @@ public struct AcknowledgementsView: View {
                 )
             }
         } else {
-            avatarPlaceholder()
+            AvatarPlaceholderView()
                 .frame(width: avatarSize, height: avatarSize)
                 .cornerRadius(avatarCornerRadius)
         }
@@ -139,27 +139,16 @@ public struct AcknowledgementsView: View {
     private func avatarImage(for phase: AsyncImagePhase) -> some View {
         switch phase {
         case .empty:
-            avatarPlaceholder(showLoading: true)
+            AvatarPlaceholderView(showLoading: true)
         case let .success(image):
             image
                 .resizable()
                 .scaledToFill()
         case .failure:
-            avatarPlaceholder()
+            AvatarPlaceholderView()
         @unknown default:
-            avatarPlaceholder()
+            AvatarPlaceholderView()
         }
-    }
-
-    private func avatarPlaceholder(showLoading: Bool = false) -> some View {
-        Rectangle()
-            .foregroundColor(.gray.opacity(0.3))
-            .overlay {
-                if showLoading {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-            }
     }
 
     private var errorView: some View {

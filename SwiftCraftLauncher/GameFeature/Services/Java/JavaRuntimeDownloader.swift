@@ -32,7 +32,7 @@ class JavaRuntimeDownloader: @unchecked Sendable {
         }
 
         let manifestURL = try await DIContainer.shared.system.javaRuntimeService.getManifestURL(for: version)
-        let manifestData = try await fetchDataFromURL(manifestURL)
+        let manifestData = try await APIClient.get(urlString: manifestURL)
         guard let manifest = try JSONSerialization.jsonObject(with: manifestData) as? [String: Any],
               let files = manifest["files"] as? [String: Any] else {
             throw GlobalError.validation(
@@ -114,17 +114,6 @@ class JavaRuntimeDownloader: @unchecked Sendable {
             }
             try await group.waitForAll()
         }
-    }
-
-    private func fetchDataFromURL(_ urlString: String) async throws -> Data {
-        guard let url = URL(string: urlString) else {
-            throw GlobalError.validation(
-                i18nKey: "error.network.invalid_url",
-                level: .notification,
-                message: "invalid URL: \(urlString)",
-            )
-        }
-        return try await APIClient.get(url: url)
     }
 
     private func setExecutablePermission(for filePath: URL) throws {
