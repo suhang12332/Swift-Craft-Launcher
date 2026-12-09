@@ -44,22 +44,23 @@ final class GameLocalResourceViewModel {
     }
 
     func updateContextOnRefreshToken(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
-        applyContext(game: game, query: query, localFilter: localFilter, forceResetDirectory: true)
-        refreshAllFiles()
-        resetPagination()
-        currentSearchText = searchText
-        Task { await loadPage(page: 1, append: false, searchText: currentSearchText) }
+        reloadContext(game: game, query: query, localFilter: localFilter, searchText: searchText)
     }
 
     func updateContextOnQueryChanged(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter) {
-        applyContext(game: game, query: query, localFilter: localFilter, forceResetDirectory: true)
-        refreshAllFiles()
-        resetPagination()
-        currentSearchText = ""
-        Task { await loadPage(page: 1, append: false, searchText: currentSearchText) }
+        reloadContext(game: game, query: query, localFilter: localFilter, searchText: "")
     }
 
     func updateContextOnLocalFilterChanged(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
+        reloadContext(game: game, query: query, localFilter: localFilter, searchText: searchText)
+    }
+
+    private func reloadContext(
+        game: GameVersionInfo,
+        query: String,
+        localFilter: LocalResourceFilter,
+        searchText: String,
+    ) {
         applyContext(game: game, query: query, localFilter: localFilter, forceResetDirectory: true)
         refreshAllFiles()
         resetPagination()

@@ -47,18 +47,21 @@ extension View {
 
 extension BaseGameFormViewModel {
     func handleFileAccessError(_: Error, context _: String) {
-        let globalError = GlobalError.fileSystem(
+        handleFileError(
             i18nKey: "error.filesystem.file_access_failed",
-            level: .notification,
+            message: "error.file.access.failed".localized(),
         )
-        handleNonCriticalError(globalError, message: "error.file.access.failed".localized())
     }
 
     func handleFileReadError(_: Error, context _: String) {
-        let globalError = GlobalError.fileSystem(
+        handleFileError(
             i18nKey: "error.filesystem.file_read_failed",
-            level: .notification,
+            message: "error.file.read.failed".localized(),
         )
-        handleNonCriticalError(globalError, message: "error.file.read.failed".localized())
+    }
+
+    private func handleFileError(i18nKey: String, message: String) {
+        let globalError = GlobalError.fileSystem(i18nKey: i18nKey, level: .notification)
+        handleNonCriticalError(globalError, message: message)
     }
 }
