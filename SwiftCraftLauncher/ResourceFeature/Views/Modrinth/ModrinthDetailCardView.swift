@@ -155,13 +155,13 @@ struct ModrinthDetailCardView: View {
             Text(project.title)
                 .font(.headline)
                 .lineLimit(1)
-            if type == true {
+            if type {
                 Text("by \(project.author)")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
             }
-            if type == false, let fileName = project.fileName {
+            if !type, let fileName = project.fileName {
                 Text(displayFileName(fileName))
                     .font(.subheadline)
                     .bold()
@@ -191,7 +191,7 @@ struct ModrinthDetailCardView: View {
     private var infoView: some View {
         VStack(alignment: .trailing, spacing: ModrinthConstants.UIConstants.spacing) {
             if query == ResourceType.minecraftJavaServer.rawValue,
-               type == false {
+               !type {
                 maxPlayersInfoView
                 onlinePlayersInfoView
             } else {

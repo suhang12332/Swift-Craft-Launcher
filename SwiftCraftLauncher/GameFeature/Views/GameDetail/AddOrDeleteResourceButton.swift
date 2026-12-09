@@ -69,7 +69,7 @@ struct AddOrDeleteResourceButton: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if isServer, type == false {
+            if isServer, !type {
                 ResourcePrimaryActionButton(
                     addButtonState: .idle,
                     type: false,
@@ -88,13 +88,13 @@ struct AddOrDeleteResourceButton: View {
 
             if !isServer {
                 LocalResourceUpdateButton(
-                    isVisible: type == false && viewModel.addButtonState == .update && !isResourceDisabled,
+                    isVisible: !type && viewModel.addButtonState == .update && !isResourceDisabled,
                     isUpdateButtonLoading: viewModel.isUpdateButtonLoading,
                     addButtonState: viewModel.addButtonState,
                     onTap: viewModel.handleUpdateTap,
                 )
                 LocalResourceToggle(
-                    isVisible: type == false,
+                    isVisible: !type,
                     isDisabled: viewModel.isDisabled,
                     onToggle: viewModel.toggleDisableState,
                 )

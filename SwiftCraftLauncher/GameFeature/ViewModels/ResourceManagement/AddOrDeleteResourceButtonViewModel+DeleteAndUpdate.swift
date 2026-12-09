@@ -78,7 +78,7 @@ extension AddOrDeleteResourceButtonViewModel {
             currentFileName = nil
         }
 
-        if type == false {
+        if !type {
             checkForUpdate()
         } else {
             addButtonState = .installed
@@ -110,7 +110,7 @@ extension AddOrDeleteResourceButtonViewModel {
             syncDisableState(using: newFileName)
             onToggleDisableState?(isDisabled)
 
-            if !isDisabled, type == false {
+            if !isDisabled, !type {
                 checkForUpdate()
             }
         } catch {
@@ -124,7 +124,7 @@ extension AddOrDeleteResourceButtonViewModel {
 
     func checkForUpdate() {
         guard let gameInfo,
-              type == false,
+              !type,
               !isDisabled,
               !project.projectId.hasPrefix("local_"), !project.projectId.hasPrefix("file_")
         else { return }

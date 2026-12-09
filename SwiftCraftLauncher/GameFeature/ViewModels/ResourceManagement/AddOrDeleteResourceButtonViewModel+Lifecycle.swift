@@ -10,7 +10,7 @@ import Foundation
 /// Extension providing lifecycle event handling for `AddOrDeleteResourceButtonViewModel`.
 extension AddOrDeleteResourceButtonViewModel {
     func onAppear(selectedItem: SidebarItem, scannedDetailIds: Set<String>) {
-        if type == false {
+        if !type {
             addButtonState = .installed
             updateDisableState()
             checkForUpdate()
@@ -25,7 +25,7 @@ extension AddOrDeleteResourceButtonViewModel {
     }
 
     func handleUpdateTap() {
-        guard type == false else { return }
+        guard !type else { return }
         oldFileNameForUpdate = effectiveFileName
         isUpdateButtonLoading = true
         Task { await loadGameResourceInstallDetailBeforeOpeningSheet() }
@@ -55,7 +55,7 @@ extension AddOrDeleteResourceButtonViewModel {
             addButtonState = .loading
             Task { await loadGameResourceInstallDetailBeforeOpeningSheet() }
         case .installed, .update:
-            if type == false {
+            if !type {
                 projectPendingDeletion = project
             }
         default:
@@ -140,7 +140,7 @@ extension AddOrDeleteResourceButtonViewModel {
             addButtonState = .loading
             Task { await loadProjectDetailBeforeOpeningSheet() }
         case .installed, .update:
-            if type == false {
+            if !type {
                 projectPendingDeletion = project
             }
         default:

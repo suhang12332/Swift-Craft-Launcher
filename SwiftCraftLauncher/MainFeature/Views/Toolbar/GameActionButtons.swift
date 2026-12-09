@@ -50,7 +50,7 @@ struct GameActionButtons: View {
             )
             .disabled(gameActions.isLaunching)
 
-            if detailState.gameType == false,
+            if !detailState.gameType,
                detailState.gameResourcesType == ResourceType.minecraftJavaServer.rawValue
                || gameActions.isModded {
                 ResourceImportButton(

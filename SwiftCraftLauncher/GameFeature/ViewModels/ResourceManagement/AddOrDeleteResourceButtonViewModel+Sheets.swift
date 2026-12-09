@@ -10,7 +10,7 @@ import Foundation
 /// Extension providing sheet presentation and detail loading for `AddOrDeleteResourceButtonViewModel`.
 extension AddOrDeleteResourceButtonViewModel {
     func updateButtonState(selectedItem: SidebarItem, scannedDetailIds: Set<String>) {
-        if type == false {
+        if !type {
             addButtonState = .installed
             return
         }
