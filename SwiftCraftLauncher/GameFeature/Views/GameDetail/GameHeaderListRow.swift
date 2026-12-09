@@ -124,11 +124,7 @@ struct GameHeaderListRow: View {
                     }
                 }
                 .id(refreshTrigger)
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(
-                        for: URLRequest(url: iconURL),
-                    )
-                }
+                .removeURLCacheOnDisappear(for: iconURL)
             } else {
                 defaultIcon
             }

@@ -43,11 +43,7 @@ struct GameIconView: View {
                         EmptyView()
                     }
                 }
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(
-                        for: URLRequest(url: iconURL),
-                    )
-                }
+                .removeURLCacheOnDisappear(for: iconURL)
             } else {
                 iconPlaceholder
             }

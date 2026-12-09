@@ -136,9 +136,7 @@ struct ModrinthDetailCardView: View {
                     ModrinthDetailCardPlaceholderIcon()
                 }
             }
-            .onDisappear {
-                URLCache.shared.removeCachedResponse(for: URLRequest(url: iconURL))
-            }
+            .removeURLCacheOnDisappear(for: iconURL)
             .frame(
                 width: ModrinthConstants.UIConstants.iconSize,
                 height: ModrinthConstants.UIConstants.iconSize,

@@ -123,11 +123,7 @@ public struct AcknowledgementsView: View {
             .frame(width: avatarSize, height: avatarSize)
             .cornerRadius(avatarCornerRadius)
             .clipped()
-            .onDisappear {
-                URLCache.shared.removeCachedResponse(
-                    for: URLRequest(url: url),
-                )
-            }
+            .removeURLCacheOnDisappear(for: url)
         } else {
             AvatarPlaceholderView()
                 .frame(width: avatarSize, height: avatarSize)

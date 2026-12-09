@@ -30,13 +30,7 @@ struct CapeTextureView: View {
                     .foregroundColor(.secondary)
             }
         }
-        .onDisappear {
-            if let url {
-                URLCache.shared.removeCachedResponse(
-                    for: URLRequest(url: url),
-                )
-            }
-        }
+        .removeURLCacheOnDisappear(for: url)
     }
 
     private func capeImageContent(image: Image) -> some View {

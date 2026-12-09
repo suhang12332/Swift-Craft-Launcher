@@ -161,9 +161,7 @@ struct GameCreationView: View {
                             .controlSize(.small)
                     }
                 }
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(for: URLRequest(url: url))
-                }
+                .removeURLCacheOnDisappear(for: url)
                 .id(url.absoluteString)
             } else {
                 iconPlaceholderView

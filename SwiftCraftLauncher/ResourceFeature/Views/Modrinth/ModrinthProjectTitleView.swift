@@ -85,9 +85,7 @@ struct ModrinthProjectTitleView: View {
                         ModrinthDetailCardPlaceholderIcon(size: iconSize)
                     }
                 }
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(for: URLRequest(url: url))
-                }
+                .removeURLCacheOnDisappear(for: url)
                 .frame(width: iconSize, height: iconSize)
                 .cornerRadius(ModrinthConstants.UIConstants.cornerRadius)
                 .clipped()

@@ -67,11 +67,7 @@ private struct AvatarRemoteImageView: View {
                         AvatarPlaceholderView()
                     }
                 }
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(
-                        for: URLRequest(url: url),
-                    )
-                }
+                .removeURLCacheOnDisappear(for: url)
             } else {
                 AvatarPlaceholderView()
             }

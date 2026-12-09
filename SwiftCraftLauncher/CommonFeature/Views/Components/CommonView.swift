@@ -187,6 +187,14 @@ struct PathBreadcrumbView: View {
 }
 
 extension View {
+    /// Removes the cached response for `url` when this view disappears.
+    func removeURLCacheOnDisappear(for url: URL?) -> some View {
+        onDisappear {
+            guard let url else { return }
+            URLCache.shared.removeCachedResponse(for: URLRequest(url: url))
+        }
+    }
+
     @ViewBuilder
     func applyReplaceTransition() -> some View {
         if #available(macOS 15.0, *) {
