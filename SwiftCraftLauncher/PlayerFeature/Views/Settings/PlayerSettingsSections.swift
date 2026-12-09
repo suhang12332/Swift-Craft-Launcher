@@ -89,7 +89,7 @@ struct PlayerSettingsHistorySkinLibraryRow: View {
 struct PlayerSettingsAuthlibInjectorRow: View {
     @Environment(PlayerSettingsManager.self)
     private var playerSettingsManager
-    @Bindable var viewModel: PlayerSettingsViewModel
+    let viewModel: PlayerSettingsViewModel
 
     var body: some View {
         LabeledContent("settings.player.authlib_injector".localized()) {
