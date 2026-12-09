@@ -287,11 +287,6 @@ class SQLiteDatabase: @unchecked Sendable {
             )
         }
     }
-
-    /// The underlying database pointer.
-    var database: OpaquePointer? {
-        sync { db }
-    }
 }
 
 extension SQLiteDatabase {
