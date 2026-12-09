@@ -7,7 +7,6 @@
 
 import Foundation
 import Observation
-import os
 import SwiftUI
 
 /// View model that manages the add, delete, and update actions for a Modrinth resource button.

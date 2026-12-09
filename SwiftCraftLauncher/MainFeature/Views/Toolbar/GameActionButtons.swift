@@ -5,7 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
 import SwiftUI
 
 /// Provides action buttons for the selected game: launch/stop, show in Finder, import, and crash alert handling.

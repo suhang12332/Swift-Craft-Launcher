@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import WebKit
 
 /// Primary content view that displays game or resource details based on the selected item.
 struct ContentView: View {

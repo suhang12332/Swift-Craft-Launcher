@@ -8,7 +8,6 @@
 import Foundation
 import SkinRenderKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// A sheet for managing the current player's skin and cape.
 struct SkinToolDetailView: View {

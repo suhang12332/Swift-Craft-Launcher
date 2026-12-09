@@ -7,7 +7,6 @@
 
 import Foundation
 import Observation
-import UniformTypeIdentifiers
 
 /// View model for game info detail I/O operations, including local resource scanning and game icon management.
 @MainActor

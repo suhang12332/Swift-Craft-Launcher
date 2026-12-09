@@ -5,7 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
 import Foundation
 
 extension MinecraftSkinUtils {

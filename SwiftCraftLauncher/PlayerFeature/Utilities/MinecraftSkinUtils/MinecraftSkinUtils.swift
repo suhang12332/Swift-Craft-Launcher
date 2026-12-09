@@ -5,7 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
 @preconcurrency import CoreImage
 import Foundation
 import SwiftUI

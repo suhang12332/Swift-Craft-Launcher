@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import os
 import UserNotifications
 
 /// `@unchecked Sendable`: the class is stateless, so sharing one instance is safe.

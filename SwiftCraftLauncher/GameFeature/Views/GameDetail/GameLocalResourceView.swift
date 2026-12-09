@@ -5,8 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
-
 // A searchable list view for browsing locally installed game resources.
 import SwiftUI
 

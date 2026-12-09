@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// View model for creating a new game instance, managing version selection, mod loader configuration, and game persistence.
 @MainActor

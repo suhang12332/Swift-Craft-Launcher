@@ -7,7 +7,6 @@
 
 // Displays game information details with local and remote resource browsing.
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct GameInfoDetailView: View {
     @Environment(DIContainer.self)
