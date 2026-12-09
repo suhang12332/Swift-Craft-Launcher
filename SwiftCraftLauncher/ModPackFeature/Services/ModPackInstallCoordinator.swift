@@ -110,8 +110,26 @@ final class ModPackInstallCoordinator {
         input.setProcessing(false)
 
         let resourceDir = AppPaths.profileDirectory(gameName: input.gameName)
+        let overrideFiles: ModPackDependencyInstaller.OverrideFiles?
+        do {
+            overrideFiles = try await ModPackDependencyInstaller.overrideFiles(extractedPath: extractedPath)
+        } catch {
+            AppLog.modPack.error("Failed to scan overrides: \(error.localizedDescription)")
+            return await handleStepFailure(input)
+        }
+
+        input.modPackInstallState.startInstallation(
+            overridesTotal: overrideFiles?.files.count ?? 0,
+            filesTotal: indexInfo.clientFiles.count,
+            dependenciesTotal: indexInfo.requiredDependencies.count,
+        )
+        await input.modPackInstallState.waitUntilProgressViewVisible()
+        if Task.isCancelled {
+            return await handleStepFailure(input)
+        }
+
         guard await installOverridesStep(
-            extractedPath: extractedPath,
+            overrideFiles: overrideFiles,
             resourceDir: resourceDir,
             input: input,
         ) else {
@@ -125,11 +143,6 @@ final class ModPackInstallCoordinator {
             gameVersion: input.selectedGameVersion,
             assetIndex: "",
             modLoader: indexInfo.loaderType,
-        )
-
-        input.modPackInstallState.startInstallation(
-            filesTotal: indexInfo.clientFiles.count,
-            dependenciesTotal: indexInfo.requiredDependencies.count,
         )
 
         guard await installFilesStep(
@@ -199,45 +212,29 @@ final class ModPackInstallCoordinator {
     }
 
     private func installOverridesStep(
-        extractedPath: URL,
+        overrideFiles: ModPackDependencyInstaller.OverrideFiles?,
         resourceDir: URL,
         input: RunInput,
     ) async -> Bool {
-        await ModPackDependencyInstaller.installOverrides(
-            extractedPath: extractedPath,
+        guard let overrideFiles else { return true }
+        return await ModPackDependencyInstaller.installOverrides(
+            overrideFiles,
             resourceDir: resourceDir,
-            onTotal: { total in
-                input.modPackInstallState.isInstalling = true
-                input.modPackInstallState.overridesTotal = total
-            },
-            onProgressUpdate: { fileName, completed, total, type in
-                Task { @MainActor in
-                    self.updateInstallProgress(
-                        modPackInstallState: input.modPackInstallState,
-                        fileName: fileName,
-                        completed: completed,
-                        total: total,
-                        type: type,
-                    )
-                }
-            },
+            onProgressUpdate: installProgressHandler(modPackInstallState: input.modPackInstallState),
         )
     }
 
     /// Builds the progress callback shared by file and dependency installation.
     private func installProgressHandler(
         modPackInstallState: ModPackInstallState,
-    ) -> @Sendable (String, Int, Int, ModPackDependencyInstaller.DownloadType) -> Void {
-        { fileName, completed, total, type in
-            Task { @MainActor in
-                self.updateInstallProgress(
-                    modPackInstallState: modPackInstallState,
-                    fileName: fileName,
-                    completed: completed,
-                    total: total,
-                    type: type,
-                )
-            }
+    ) -> @Sendable (String, Int, Int, ModPackInstallPhase) async -> Void {
+        { fileName, completed, total, phase in
+            await modPackInstallState.update(
+                phase,
+                fileName: fileName,
+                completed: completed,
+                total: total,
+            )
         }
     }
 
@@ -357,35 +354,6 @@ final class ModPackInstallCoordinator {
             modPackInstallState: input.modPackInstallState,
         )
         return false
-    }
-
-    private func updateInstallProgress(
-        modPackInstallState: ModPackInstallState,
-        fileName: String,
-        completed: Int,
-        total: Int,
-        type: ModPackDependencyInstaller.DownloadType,
-    ) {
-        switch type {
-        case .files:
-            modPackInstallState.updateFilesProgress(
-                fileName: fileName,
-                completed: completed,
-                total: total,
-            )
-        case .dependencies:
-            modPackInstallState.updateDependenciesProgress(
-                dependencyName: fileName,
-                completed: completed,
-                total: total,
-            )
-        case .overrides:
-            modPackInstallState.updateOverridesProgress(
-                overrideName: fileName,
-                completed: completed,
-                total: total,
-            )
-        }
     }
 
     private func handleInstallationResult(

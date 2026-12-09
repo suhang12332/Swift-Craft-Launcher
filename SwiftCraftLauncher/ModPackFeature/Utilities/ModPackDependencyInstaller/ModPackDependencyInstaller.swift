@@ -12,12 +12,6 @@ enum ModPackDependencyInstaller {
     static var downloadSemaphoreValue: Int {
         max(1, DIContainer.shared.ui.gameSettingsManager.concurrentDownloads / 4)
     }
-
-    enum DownloadType {
-        case files
-        case dependencies
-        case overrides
-    }
 }
 
 // ModPackCounter removed — replaced by shared AtomicCounter actor.

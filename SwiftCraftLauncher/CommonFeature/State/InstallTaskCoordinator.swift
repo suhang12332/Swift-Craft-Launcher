@@ -34,14 +34,20 @@ final class InstallTaskCoordinator {
         onFinish: (@MainActor () async -> Void)? = nil,
         operation: @escaping @MainActor () async -> Void,
     ) {
-        task?.cancel()
+        // Serialize cleanup: a new install must not create its profile while
+        // the previous task is still cleaning up the same game name.
+        let previousTask = task
+        previousTask?.cancel()
 
         let token = UUID()
         self.token = token
         isCancelling = false
         isRunning = true
 
-        let newTask = Task { await operation() }
+        let newTask = Task {
+            _ = await previousTask?.value
+            await operation()
+        }
         task = newTask
 
         Task { [weak self] in
@@ -57,7 +63,6 @@ final class InstallTaskCoordinator {
     func cancel() {
         isCancelling = true
         task?.cancel()
-        task = nil
         isRunning = false
     }
 

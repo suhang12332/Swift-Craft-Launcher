@@ -14,11 +14,11 @@ extension ModPackDependencyInstaller {
         files: [ModrinthIndexFile],
         resourceDir: URL,
         gameInfo _: GameVersionInfo,
-        onProgressUpdate: (@Sendable (String, Int, Int, DownloadType) -> Void)?,
+        onProgressUpdate: (@Sendable (String, Int, Int, ModPackInstallPhase) async -> Void)?,
     ) async -> [ModrinthIndexFile] {
         let filesToDownload = files
 
-        onProgressUpdate?("modpack.progress.files_download_started".localized(), 0, filesToDownload.count, .files)
+        await onProgressUpdate?("modpack.progress.files_download_started".localized(), 0, filesToDownload.count, .files)
 
         let semaphore = AsyncSemaphore(value: downloadSemaphoreValue)
         let completedCount = AtomicCounter()
@@ -33,7 +33,7 @@ extension ModPackDependencyInstaller {
 
                     if success {
                         let currentCount = await completedCount.increment()
-                        onProgressUpdate?(file.path, currentCount, filesToDownload.count, .files)
+                        await onProgressUpdate?(file.path, currentCount, filesToDownload.count, .files)
                         return (index, nil)
                     }
 
@@ -55,7 +55,7 @@ extension ModPackDependencyInstaller {
             return failedFiles
         }
 
-        onProgressUpdate?("modpack.progress.files_download_completed".localized(), filesToDownload.count, filesToDownload.count, .files)
+        await onProgressUpdate?("modpack.progress.files_download_completed".localized(), filesToDownload.count, filesToDownload.count, .files)
 
         return []
     }

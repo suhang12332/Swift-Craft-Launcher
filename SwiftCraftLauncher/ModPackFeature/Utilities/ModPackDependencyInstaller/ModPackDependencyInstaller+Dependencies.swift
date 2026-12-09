@@ -14,9 +14,9 @@ extension ModPackDependencyInstaller {
         dependencies: [ModrinthIndexProjectDependency],
         gameInfo: GameVersionInfo,
         resourceDir: URL,
-        onProgressUpdate: (@Sendable (String, Int, Int, DownloadType) -> Void)?,
+        onProgressUpdate: (@Sendable (String, Int, Int, ModPackInstallPhase) async -> Void)?,
     ) async -> [ModrinthIndexProjectDependency] {
-        onProgressUpdate?(
+        await onProgressUpdate?(
             "modpack.progress.dependencies_installation_started".localized(),
             0,
             dependencies.count,
@@ -41,7 +41,7 @@ extension ModPackDependencyInstaller {
                     switch outcome {
                     case .skipped:
                         let currentCount = await completedCount.increment()
-                        onProgressUpdate?(
+                        await onProgressUpdate?(
                             "modpack.progress.dependency_skipped".localized(),
                             currentCount,
                             dependencies.count,
@@ -51,7 +51,7 @@ extension ModPackDependencyInstaller {
                     case .installed:
                         let currentCount = await completedCount.increment()
                         let dependencyName = dep.projectId ?? "Unknown dependency"
-                        onProgressUpdate?(dependencyName, currentCount, dependencies.count, .dependencies)
+                        await onProgressUpdate?(dependencyName, currentCount, dependencies.count, .dependencies)
                         return (index, nil)
                     case .failed:
                         return (index, dep)
@@ -73,7 +73,7 @@ extension ModPackDependencyInstaller {
             return failedDependencies
         }
 
-        onProgressUpdate?(
+        await onProgressUpdate?(
             "modpack.progress.dependencies_installation_completed".localized(),
             dependencies.count,
             dependencies.count,

@@ -19,6 +19,13 @@ struct DownloadProgressView: View {
             modLoaderDownloadProgress
             modPackInstallProgress
         }
+        .onAppear {
+            markProgressVisibleIfInstalling()
+        }
+        .onChange(of: modPackInstallState.isInstalling) { _, isInstalling in
+            guard isInstalling else { return }
+            markProgressVisibleIfInstalling()
+        }
     }
 
     @ViewBuilder private var modLoaderDownloadProgress: some View {
@@ -34,86 +41,36 @@ struct DownloadProgressView: View {
 
     @ViewBuilder private var modPackInstallProgress: some View {
         if modPackInstallState.isInstalling {
-            if modPackInstallState.overridesTotal > 0 {
-                progressRow(
-                    title: "modpack.copying_files".localized(),
-                    installState: modPackInstallState,
-                    type: .overrides,
-                )
+            ForEach(ModPackInstallPhase.allCases, id: \.rawValue) { phase in
+                phaseProgressRow(phase)
             }
+        }
+    }
 
-            if modPackInstallState.filesTotal > 0 {
-                progressRow(
-                    title: "modpack.files.title".localized(),
-                    installState: modPackInstallState,
-                    type: .files,
-                )
-            }
-
-            if modPackInstallState.dependenciesTotal > 0 {
-                progressRow(
-                    title: "modpack.dependencies.title".localized(),
-                    installState: modPackInstallState,
-                    type: .dependencies,
+    @ViewBuilder
+    private func phaseProgressRow(_ phase: ModPackInstallPhase) -> some View {
+        let progress = modPackInstallState.phase(phase)
+        if progress.total > 0 {
+            FormSection {
+                DownloadProgressRow(
+                    title: phase.titleKey.localized(),
+                    progress: progress.progress,
+                    currentFile: progress.currentFile,
+                    completed: progress.completed,
+                    total: progress.total,
+                    version: nil,
                 )
             }
         }
     }
 
-    private func progressRow(
-        title: String,
-        installState: ModPackInstallState,
-        type: InstallProgressType,
-    ) -> some View {
-        FormSection {
-            DownloadProgressRow(
-                title: title,
-                progress: {
-                    switch type {
-                    case .files:
-                        return installState.filesProgress
-                    case .dependencies:
-                        return installState.dependenciesProgress
-                    case .overrides:
-                        return installState.overridesProgress
-                    }
-                }(),
-                currentFile: {
-                    switch type {
-                    case .files:
-                        return installState.currentFile
-                    case .dependencies:
-                        return installState.currentDependency
-                    case .overrides:
-                        return installState.currentOverride
-                    }
-                }(),
-                completed: {
-                    switch type {
-                    case .files:
-                        return installState.filesCompleted
-                    case .dependencies:
-                        return installState.dependenciesCompleted
-                    case .overrides:
-                        return installState.overridesCompleted
-                    }
-                }(),
-                total: {
-                    switch type {
-                    case .files:
-                        return installState.filesTotal
-                    case .dependencies:
-                        return installState.dependenciesTotal
-                    case .overrides:
-                        return installState.overridesTotal
-                    }
-                }(),
-                version: nil,
-            )
+    private func markProgressVisibleIfInstalling() {
+        guard modPackInstallState.isInstalling else { return }
+        // Let the current view transaction finish before waking the install
+        // pipeline, so the copy starts after the progress panel's first frame.
+        DispatchQueue.main.async {
+            guard modPackInstallState.isInstalling else { return }
+            modPackInstallState.markProgressViewVisible()
         }
     }
-}
-
-private enum InstallProgressType {
-    case files, dependencies, overrides
 }

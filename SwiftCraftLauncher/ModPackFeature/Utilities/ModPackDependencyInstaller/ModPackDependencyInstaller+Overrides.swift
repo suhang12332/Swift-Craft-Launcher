@@ -8,39 +8,41 @@
 import Foundation
 
 extension ModPackDependencyInstaller {
-    /// Installs override files from the extracted modpack into the game directory.
+    /// A pre-scanned overrides directory.
     ///
-    /// The overrides directory is scanned once; `onTotal` receives the file count
-    /// before copying starts so progress can be reported without another walk.
-    static func installOverrides(
-        extractedPath: URL,
-        resourceDir: URL,
-        onTotal: (@MainActor (Int) -> Void)? = nil,
-        onProgressUpdate: (@Sendable (String, Int, Int, DownloadType) -> Void)?,
-    ) async -> Bool {
+    /// Scanning once lets the progress snapshot know the total file count before
+    /// the first byte is copied, without walking the directory a second time.
+    struct OverrideFiles: Sendable {
+        let directory: URL
+        let files: [URL]
+    }
+
+    /// Scans the overrides directory of an extracted modpack.
+    nonisolated static func overrideFiles(extractedPath: URL) async throws -> OverrideFiles? {
         guard let overridesPath = resolveOverridesDirectory(extractedPath: extractedPath) else {
-            return true
+            return nil
         }
 
+        let files = try InstanceFileCopier.getAllFiles(in: overridesPath)
+        guard !files.isEmpty else { return nil }
+        return OverrideFiles(directory: overridesPath, files: files)
+    }
+
+    /// Installs override files from a pre-scanned modpack directory into the game directory.
+    nonisolated static func installOverrides(
+        _ overrideFiles: OverrideFiles,
+        resourceDir: URL,
+        onProgressUpdate: (@Sendable (String, Int, Int, ModPackInstallPhase) async -> Void)?,
+    ) async -> Bool {
         do {
-            let allFiles = try InstanceFileCopier.getAllFiles(in: overridesPath)
-            let totalFiles = allFiles.count
-
-            guard totalFiles > 0 else {
-                return true
-            }
-
-            await onTotal?(totalFiles)
-
-            try InstanceFileCopier.copyFiles(
-                allFiles,
-                from: overridesPath,
+            try await InstanceFileCopier.copyFiles(
+                overrideFiles.files,
+                from: overrideFiles.directory,
                 to: resourceDir,
                 fileFilter: nil,
             ) { fileName, completed, total in
-                onProgressUpdate?(fileName, completed, total, .overrides)
+                await onProgressUpdate?(fileName, completed, total, .overrides)
             }
-
             return true
         } catch {
             AppLog.modPack.error("Failed to process overrides folder: \(error.localizedDescription)")

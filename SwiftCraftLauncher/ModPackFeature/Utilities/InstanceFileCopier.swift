@@ -16,8 +16,8 @@ enum InstanceFileCopier {
         from sourceDirectory: URL,
         to targetDirectory: URL,
         fileFilter: ((String) -> Bool)? = nil,
-        onProgress: ((String, Int, Int) -> Void)?,
-    ) throws {
+        onProgress: (@Sendable (String, Int, Int) async -> Void)? = nil,
+    ) async throws {
         let fileManager = FileManager.default
 
         try fileManager.createDirectory(
@@ -73,6 +73,7 @@ enum InstanceFileCopier {
         }
 
         var completed = 0
+        var lastProgressUpdate = ContinuousClock.now
         for (sourceURL, _, targetURL) in filesToCopy {
             try Task.checkCancellation()
 
@@ -88,7 +89,11 @@ enum InstanceFileCopier {
             try fileManager.copyItem(at: sourceURL, to: targetURL)
 
             completed += 1
-            onProgress?(sourceURL.lastPathComponent, completed, totalFiles)
+            let now = ContinuousClock.now
+            if completed == totalFiles || now - lastProgressUpdate >= .milliseconds(33) {
+                await onProgress?(sourceURL.lastPathComponent, completed, totalFiles)
+                lastProgressUpdate = now
+            }
         }
 
         AppLog.modPack.info("Directory merge completed: \(completed)/\(totalFiles) files")
@@ -110,6 +115,7 @@ enum InstanceFileCopier {
         }
 
         for case let fileURL as URL in enumerator {
+            try Task.checkCancellation()
             let resourceValues = try fileURL.resourceValues(forKeys: [.isRegularFileKey])
             if resourceValues.isRegularFile == true {
                 files.append(fileURL)
