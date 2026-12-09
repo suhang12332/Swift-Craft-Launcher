@@ -53,6 +53,19 @@ class PlayerListViewModel {
         }
     }
 
+    /// Runs a throwing operation, reporting any failure through the shared error handler.
+    private func performReportingFailure(operation: String, _ action: () throws -> Void) -> Bool {
+        do {
+            try action()
+            return true
+        } catch {
+            let globalError = GlobalError.from(error)
+            AppLog.player.error("Failed to \(operation): \(globalError.localizedDescription)")
+            DIContainer.shared.core.errorHandler.handle(globalError)
+            return false
+        }
+    }
+
     /// Adds an offline player with the given name, throwing on failure.
     ///
     /// - Parameter name: The player's display name.
@@ -68,14 +81,8 @@ class PlayerListViewModel {
     /// - Parameter name: The player's display name.
     /// - Returns: `true` if the player was added successfully.
     func addPlayer(name: String) -> Bool {
-        do {
+        performReportingFailure(operation: "add player") {
             try addPlayerThrowing(name: name)
-            return true
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.player.error("Failed to add player: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            return false
         }
     }
 
@@ -104,14 +111,8 @@ class PlayerListViewModel {
     /// - Parameter profile: The Minecraft profile response.
     /// - Returns: `true` if the player was added successfully.
     func addOnlinePlayer(profile: MinecraftProfileResponse) -> Bool {
-        do {
+        performReportingFailure(operation: "add online player") {
             try addOnlinePlayerThrowing(profile: profile)
-            return true
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.player.error("Failed to add online player: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            return false
         }
     }
 
@@ -137,14 +138,8 @@ class PlayerListViewModel {
     /// - Parameter profile: The Yggdrasil player profile.
     /// - Returns: `true` if the player was added successfully.
     func addOnlinePlayer(profile: YggdrasilProfile) -> Bool {
-        do {
+        performReportingFailure(operation: "add Yggdrasil player") {
             try addOnlinePlayerThrowing(profile: profile)
-            return true
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.player.error("Failed to add Yggdrasil player: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            return false
         }
     }
 
@@ -161,14 +156,8 @@ class PlayerListViewModel {
     /// - Parameter id: The identifier of the player to delete.
     /// - Returns: `true` if the player was deleted successfully.
     func deletePlayer(byID id: String) -> Bool {
-        do {
+        performReportingFailure(operation: "delete player") {
             try deletePlayerThrowing(byID: id)
-            return true
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.player.error("Failed to delete player: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            return false
         }
     }
 

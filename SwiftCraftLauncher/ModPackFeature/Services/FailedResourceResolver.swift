@@ -15,19 +15,8 @@ enum FailedResourceResolver {
         from files: [ModrinthIndexFile],
         gameInfo: GameVersionInfo,
     ) async -> [FailedModPackResource] {
-        await withTaskGroup(of: (Int, FailedModPackResource?).self) { group in
-            for (index, file) in files.enumerated() {
-                group.addTask {
-                    let resource = await makeFailedResource(from: file, gameInfo: gameInfo)
-                    return (index, resource)
-                }
-            }
-
-            var ordered: [(Int, FailedModPackResource?)] = []
-            for await result in group {
-                ordered.append(result)
-            }
-            return ordered.sorted { $0.0 < $1.0 }.compactMap(\.1)
+        await makeFailedResources(from: files, gameInfo: gameInfo) { file, gameInfo in
+            await makeFailedResource(from: file, gameInfo: gameInfo)
         }
     }
 
@@ -35,11 +24,21 @@ enum FailedResourceResolver {
         from dependencies: [ModrinthIndexProjectDependency],
         gameInfo: GameVersionInfo,
     ) async -> [FailedModPackResource] {
+        await makeFailedResources(from: dependencies, gameInfo: gameInfo) { dependency, gameInfo in
+            await makeFailedResource(from: dependency, gameInfo: gameInfo)
+        }
+    }
+
+    /// Resolves each item concurrently, preserving the input order.
+    private static func makeFailedResources<T: Sendable>(
+        from items: [T],
+        gameInfo: GameVersionInfo,
+        resolve: @escaping @MainActor @Sendable (T, GameVersionInfo) async -> FailedModPackResource?,
+    ) async -> [FailedModPackResource] {
         await withTaskGroup(of: (Int, FailedModPackResource?).self) { group in
-            for (index, dependency) in dependencies.enumerated() {
+            for (index, item) in items.enumerated() {
                 group.addTask {
-                    let resource = await makeFailedResource(from: dependency, gameInfo: gameInfo)
-                    return (index, resource)
+                    (index, await resolve(item, gameInfo))
                 }
             }
 
