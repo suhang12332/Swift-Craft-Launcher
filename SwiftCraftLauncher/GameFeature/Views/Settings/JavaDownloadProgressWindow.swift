@@ -11,7 +11,7 @@ import SwiftUI
 struct JavaDownloadProgressWindow: View {
     @Environment(DIContainer.self)
     private var container
-    var downloadState: JavaDownloadState
+    let downloadState: JavaDownloadState
     @Environment(\.dismiss)
     private var dismiss
 

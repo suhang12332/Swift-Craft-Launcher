@@ -12,7 +12,6 @@ import TouchBarSupport
 struct MainView: View {
     @Environment(DIContainer.self)
     var container
-    @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var filterState = ResourceFilterState()
     @State private var detailState = ResourceDetailState()
     @State private var navigationHandler: SidebarNavigationHandler?
@@ -26,7 +25,7 @@ struct MainView: View {
     private var openSettings
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
+        NavigationSplitView {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 168, ideal: 168, max: 260)
         } content: {

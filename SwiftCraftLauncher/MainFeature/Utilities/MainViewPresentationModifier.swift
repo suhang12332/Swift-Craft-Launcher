@@ -10,7 +10,7 @@ import SwiftUI
 /// Attaches main-window presentation layers including export sheets, deletion confirmation, and startup announcement.
 struct MainViewPresentationModifier: ViewModifier {
     @State private var gameDialogsPresenter: GameDialogsPresenter
-    @State private var container: DIContainer
+    let container: DIContainer
     var detailState: ResourceDetailState
 
     @Environment(GameRepository.self)

@@ -218,7 +218,7 @@ struct ModrinthDetailView: View {
                     gameInfo: gameInfo,
                     query: query,
                     type: true,
-                    selectedItem: $selectedItem,
+                    selectedItem: selectedItem,
                     scannedDetailIds: scannedDetailIds,
                 ) { hash in
                     scannedIds.wrappedValue.insert(hash)

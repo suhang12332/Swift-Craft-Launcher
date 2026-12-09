@@ -10,12 +10,12 @@ import SwiftUI
 /// Generic alert driven by a presenter's `isPresented` state, with configurable primary and cancel actions.
 struct PresenterAlertModifier: ViewModifier {
     @Binding var isPresented: Bool
-    var title: String
-    var message: String
-    var primaryTitle: String
-    var primaryAction: () -> Void
-    var cancelTitle: String
-    var cancelAction: () -> Void
+    let title: String
+    let message: String
+    let primaryTitle: String
+    let primaryAction: () -> Void
+    let cancelTitle: String
+    let cancelAction: () -> Void
 
     func body(content: Content) -> some View {
         content

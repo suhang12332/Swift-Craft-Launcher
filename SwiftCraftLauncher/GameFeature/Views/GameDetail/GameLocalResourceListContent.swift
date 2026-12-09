@@ -11,7 +11,7 @@ import SwiftUI
 struct GameLocalResourceListContent: View {
     let game: GameVersionInfo
     let query: String
-    var viewModel: GameLocalResourceViewModel
+    let viewModel: GameLocalResourceViewModel
 
     @Binding var selectedItem: SidebarItem
     @Binding var selectedProjectId: String?
@@ -28,7 +28,7 @@ struct GameLocalResourceListContent: View {
                 gameInfo: game,
                 query: query,
                 type: false,
-                selectedItem: $selectedItem,
+                selectedItem: selectedItem,
                 onLocalDisableStateChanged: { project, isDisabled in
                     guard let oldFileName = project.fileName else { return }
                     viewModel.handleLocalDisableStateChanged(

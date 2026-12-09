@@ -15,11 +15,11 @@ import UniformTypeIdentifiers
 struct SkinUploadSectionView: View {
     @Environment(DIContainer.self)
     private var container
-    @Binding var currentModel: PlayerSkinService.PublicSkinInfo.SkinModel
+    let currentModel: PlayerSkinService.PublicSkinInfo.SkinModel
     @Binding var showingFileImporter: Bool
-    @Binding var selectedSkinImage: NSImage?
-    @Binding var selectedSkinPath: String?
-    @Binding var currentSkinRenderImage: NSImage?
+    let selectedSkinImage: NSImage?
+    let selectedSkinPath: String?
+    let currentSkinRenderImage: NSImage?
     @Binding var selectedCapeImage: NSImage?
     let showSkinLibrary: Bool
     @State private var showingSkinLibraryPopover = false
@@ -34,11 +34,11 @@ struct SkinUploadSectionView: View {
     private let skinLibraryStore: SkinLibraryStore
 
     init(
-        currentModel: Binding<PlayerSkinService.PublicSkinInfo.SkinModel>,
+        currentModel: PlayerSkinService.PublicSkinInfo.SkinModel,
         showingFileImporter: Binding<Bool>,
-        selectedSkinImage: Binding<NSImage?>,
-        selectedSkinPath: Binding<String?>,
-        currentSkinRenderImage: Binding<NSImage?>,
+        selectedSkinImage: NSImage?,
+        selectedSkinPath: String?,
+        currentSkinRenderImage: NSImage?,
         selectedCapeImage: Binding<NSImage?>,
         showSkinLibrary: Bool,
         onSkinDropped: @escaping (NSImage) -> Void,
@@ -46,11 +46,11 @@ struct SkinUploadSectionView: View {
         onSelectSkinLibraryItem: @escaping (SkinLibraryItem) -> Void,
         skinLibraryStore: SkinLibraryStore = SkinLibraryStore(),
     ) {
-        _currentModel = currentModel
+        self.currentModel = currentModel
         _showingFileImporter = showingFileImporter
-        _selectedSkinImage = selectedSkinImage
-        _selectedSkinPath = selectedSkinPath
-        _currentSkinRenderImage = currentSkinRenderImage
+        self.selectedSkinImage = selectedSkinImage
+        self.selectedSkinPath = selectedSkinPath
+        self.currentSkinRenderImage = currentSkinRenderImage
         _selectedCapeImage = selectedCapeImage
         self.showSkinLibrary = showSkinLibrary
         self.onSkinDropped = onSkinDropped

@@ -29,8 +29,8 @@ private struct AuxiliaryWindowScene: View {
     private var container
 
     let windowID: AuxiliaryWindowID
-    var onDismiss: () -> Void
-    var gameRepository: GameRepository
+    let onDismiss: () -> Void
+    let gameRepository: GameRepository
 
     var body: some View {
         Group {

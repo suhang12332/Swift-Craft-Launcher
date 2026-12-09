@@ -10,7 +10,7 @@ import SwiftUI
 /// Displays download and installation progress for game core files, mod loader, and modpack.
 struct DownloadProgressView: View {
     var gameInstaller: GameInstaller
-    var modPackInstallState: ModPackInstallState
+    let modPackInstallState: ModPackInstallState
     let lastParsedIndexInfo: ModrinthIndexInfo?
 
     var body: some View {
