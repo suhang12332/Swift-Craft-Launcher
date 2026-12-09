@@ -78,7 +78,7 @@ class ModCacheDatabase {
     func saveModCache(hash: String, jsonData: Data) throws {
         try db.transaction {
             let now = Date()
-            try withPreparedStatement(upsertSQL) { statement in
+            try db.withStatement(upsertSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: hash)
                 SQLiteDatabase.bind(statement, index: 2, data: jsonData)
                 SQLiteDatabase.bind(statement, index: 3, value: hash)
@@ -94,7 +94,7 @@ class ModCacheDatabase {
     /// - Returns: The raw JSON data, or `nil` if no cached entry exists.
     func getModCache(hash: String) throws -> Data? {
         var result: Data?
-        try withPreparedStatement(selectSQL) { statement in
+        try db.withStatement(selectSQL) { statement in
             SQLiteDatabase.bind(statement, index: 1, value: hash)
             guard sqlite3_step(statement) == SQLITE_ROW,
                   let data = SQLiteDatabase.dataColumn(statement, index: 0) else {
@@ -108,7 +108,7 @@ class ModCacheDatabase {
     /// Removes cached mod entries whose metadata marks them as local-only fallbacks.
     func clearLocalModCaches() throws {
         var localHashes: [String] = []
-        try withPreparedStatement(selectAllSQL) { statement in
+        try db.withStatement(selectAllSQL) { statement in
             while sqlite3_step(statement) == SQLITE_ROW {
                 guard let hash = SQLiteDatabase.stringColumn(statement, index: 0),
                       let data = SQLiteDatabase.dataColumn(statement, index: 1),
@@ -121,7 +121,7 @@ class ModCacheDatabase {
 
         guard !localHashes.isEmpty else { return }
         try db.transaction {
-            try withPreparedStatement(deleteByHashSQL) { statement in
+            try db.withStatement(deleteByHashSQL) { statement in
                 for hash in localHashes {
                     sqlite3_reset(statement)
                     SQLiteDatabase.bind(statement, index: 1, value: hash)
@@ -129,12 +129,5 @@ class ModCacheDatabase {
                 }
             }
         }
-    }
-
-    private func withPreparedStatement<T>(
-        _ sql: String,
-        _ body: (OpaquePointer) throws -> T,
-    ) throws -> T {
-        try db.withStatement(sql, body)
     }
 }

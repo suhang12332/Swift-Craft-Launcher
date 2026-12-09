@@ -111,7 +111,7 @@ class GameVersionDatabase: @unchecked Sendable {
         try db.transaction {
             let jsonString = try encodeGame(game)
             let now = Date()
-            try withPreparedStatement(upsertSQL) { statement in
+            try db.withStatement(upsertSQL) { statement in
                 bindGameStatement(statement, game: game, workingPath: workingPath, jsonString: jsonString, now: now)
                 try db.stepDone(statement)
             }
@@ -124,7 +124,7 @@ class GameVersionDatabase: @unchecked Sendable {
     /// - Returns: An array of game versions, ordered by last played date.
     func loadGames(workingPath: String) throws -> [GameVersionInfo] {
         var games: [GameVersionInfo] = []
-        try withPreparedStatement(selectByPathSQL) { statement in
+        try db.withStatement(selectByPathSQL) { statement in
             SQLiteDatabase.bind(statement, index: 1, value: workingPath)
             while sqlite3_step(statement) == SQLITE_ROW {
                 if let game = decodeGameFromStatement(statement, columnIndex: 0) {
@@ -140,7 +140,7 @@ class GameVersionDatabase: @unchecked Sendable {
     /// Uses a SQL `GROUP BY` query without loading JSON payloads.
     func loadWorkingPathsWithCounts() throws -> [(path: String, count: Int)] {
         var result: [(String, Int)] = []
-        try withPreparedStatement(countByPathSQL) { statement in
+        try db.withStatement(countByPathSQL) { statement in
             while sqlite3_step(statement) == SQLITE_ROW {
                 guard let path = SQLiteDatabase.stringColumn(statement, index: 0) else { continue }
                 let count = Int(SQLiteDatabase.intColumn(statement, index: 1))
@@ -155,7 +155,7 @@ class GameVersionDatabase: @unchecked Sendable {
     /// - Parameter id: The unique identifier of the game to delete.
     func deleteGame(id: String) throws {
         try db.transaction {
-            try withPreparedStatement(deleteByIdSQL) { statement in
+            try db.withStatement(deleteByIdSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: id)
                 try db.stepDone(statement)
             }
@@ -171,19 +171,12 @@ class GameVersionDatabase: @unchecked Sendable {
     ///   - gameName: The game name to match.
     func deleteGames(workingPath: String, gameName: String) throws {
         try db.transaction {
-            try withPreparedStatement(deleteByPathAndNameSQL) { statement in
+            try db.withStatement(deleteByPathAndNameSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: workingPath)
                 SQLiteDatabase.bind(statement, index: 2, value: gameName)
                 try db.stepDone(statement)
             }
         }
-    }
-
-    private func withPreparedStatement<T>(
-        _ sql: String,
-        _ body: (OpaquePointer) throws -> T,
-    ) throws -> T {
-        try db.withStatement(sql, body)
     }
 
     private func encodeGame(_ game: GameVersionInfo) throws -> String {

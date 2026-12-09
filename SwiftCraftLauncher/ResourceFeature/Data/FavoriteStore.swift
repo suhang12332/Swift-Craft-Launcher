@@ -57,7 +57,7 @@ final class FavoriteStore {
         try ensureInitialized()
         let now = Date()
         try db.transaction {
-            try withPreparedStatement(insertSQL) { statement in
+            try db.withStatement(insertSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: id)
                 SQLiteDatabase.bind(statement, index: 2, value: type)
                 SQLiteDatabase.bind(statement, index: 3, value: id)
@@ -74,7 +74,7 @@ final class FavoriteStore {
     func removeFavorite(id: String, type: String) throws {
         try ensureInitialized()
         try db.transaction {
-            try withPreparedStatement(deleteSQL) { statement in
+            try db.withStatement(deleteSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: id)
                 SQLiteDatabase.bind(statement, index: 2, value: type)
                 try db.stepDone(statement)
@@ -124,7 +124,7 @@ final class FavoriteStore {
         """
 
         do {
-            return try withPreparedStatement(sql) { statement in
+            return try db.withStatement(sql) { statement in
                 var index: Int32 = 1
                 SQLiteDatabase.bind(statement, index: index, value: type)
                 index += 1
@@ -152,7 +152,7 @@ final class FavoriteStore {
         guard isInitialized else { return }
         let pairs: [(id: String, type: String)]
         do {
-            pairs = try withPreparedStatement(selectAllIdsSQL) { statement -> [(String, String)] in
+            pairs = try db.withStatement(selectAllIdsSQL) { statement -> [(String, String)] in
                 var result: [(String, String)] = []
                 while sqlite3_step(statement) == SQLITE_ROW {
                     if let id = SQLiteDatabase.stringColumn(statement, index: 0),
@@ -188,12 +188,5 @@ final class FavoriteStore {
         )
         isInitialized = true
         loadAllIds()
-    }
-
-    private func withPreparedStatement<T>(
-        _ sql: String,
-        _ body: (OpaquePointer) throws -> T,
-    ) throws -> T {
-        try db.withStatement(sql, body)
     }
 }
