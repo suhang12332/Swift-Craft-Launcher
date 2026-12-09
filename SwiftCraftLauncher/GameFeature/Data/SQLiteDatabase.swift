@@ -211,6 +211,20 @@ class SQLiteDatabase: @unchecked Sendable {
         }
     }
 
+    /// Executes `sql` with a single string binding inside a transaction.
+    ///
+    /// - Parameters:
+    ///   - sql: The SQL statement to execute.
+    ///   - binding: The value bound to the statement's first parameter.
+    func execute(_ sql: String, binding: String) throws {
+        try transaction {
+            try withStatement(sql) { statement in
+                Self.bind(statement, index: 1, value: binding)
+                try stepDone(statement)
+            }
+        }
+    }
+
     /// Runs `body` with a prepared statement, entirely inside the database's critical section.
     ///
     /// Preparing, binding, stepping and finalizing happen while holding `lock`, so a statement

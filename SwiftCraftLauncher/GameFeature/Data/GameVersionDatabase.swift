@@ -154,12 +154,7 @@ class GameVersionDatabase: @unchecked Sendable {
     ///
     /// - Parameter id: The unique identifier of the game to delete.
     func deleteGame(id: String) throws {
-        try db.transaction {
-            try db.withStatement(deleteByIdSQL) { statement in
-                SQLiteDatabase.bind(statement, index: 1, value: id)
-                try db.stepDone(statement)
-            }
-        }
+        try db.execute(deleteByIdSQL, binding: id)
     }
 
     /// Deletes games matching the specified working path and game name.

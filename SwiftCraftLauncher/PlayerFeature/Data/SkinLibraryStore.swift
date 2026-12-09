@@ -277,12 +277,7 @@ final class SkinLibraryStore {
     }
 
     private func deleteItemRecord(sha1: String) throws {
-        try db.transaction {
-            try db.withStatement(deleteSQL) { statement in
-                SQLiteDatabase.bind(statement, index: 1, value: sha1)
-                try db.stepDone(statement)
-            }
-        }
+        try db.execute(deleteSQL, binding: sha1)
     }
 
     private func normalizedFileName(from originalFileName: String?) -> String {
