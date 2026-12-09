@@ -53,7 +53,7 @@ struct GameLocalResourceView: View {
             prompt: "search.resources".localized(),
         )
         .task(id: refreshToken) {
-            viewModel.updateContextOnRefreshToken(
+            viewModel.updateContext(
                 game: game,
                 query: query,
                 localFilter: localFilter,
@@ -79,7 +79,7 @@ struct GameLocalResourceView: View {
             viewModel.onSearchTextChanged(newValue)
         }
         .onChange(of: localFilter) { _, _ in
-            viewModel.updateContextOnLocalFilterChanged(
+            viewModel.updateContext(
                 game: game,
                 query: query,
                 localFilter: localFilter,

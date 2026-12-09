@@ -43,16 +43,12 @@ final class GameLocalResourceViewModel {
         clearAllData()
     }
 
-    func updateContextOnRefreshToken(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
+    func updateContext(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
         reloadContext(game: game, query: query, localFilter: localFilter, searchText: searchText)
     }
 
     func updateContextOnQueryChanged(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter) {
         reloadContext(game: game, query: query, localFilter: localFilter, searchText: "")
-    }
-
-    func updateContextOnLocalFilterChanged(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
-        reloadContext(game: game, query: query, localFilter: localFilter, searchText: searchText)
     }
 
     private func reloadContext(
@@ -308,7 +304,7 @@ final class GameLocalResourceViewModel {
 
         let (details, hasMore): ([ModrinthProjectDetail], Bool)
         do {
-            (details, hasMore) = try await DIContainer.shared.core.modScanner.scanResourceFilesPageThrowing(
+            (details, hasMore) = await DIContainer.shared.core.modScanner.scanResourceFilesPage(
                 fileURLs: sourceFiles,
                 page: page,
                 pageSize: pageSize,

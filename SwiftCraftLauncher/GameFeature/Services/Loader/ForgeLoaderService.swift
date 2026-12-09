@@ -9,7 +9,7 @@ import Foundation
 
 /// Fetches and manages Forge mod loader versions and profiles.
 enum ForgeLoaderService {
-    static let config = ForgeLikeLoaderService.Config(
+    static let config = ModLoaderServiceConfig(
         gameLoader: .forge,
         labelName: GameLoader.forge.labelName,
         missingVersionErrorKey: "error.resource.missing_forge_version",

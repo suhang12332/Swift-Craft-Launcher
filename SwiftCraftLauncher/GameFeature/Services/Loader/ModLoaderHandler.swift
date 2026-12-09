@@ -16,6 +16,28 @@ struct ModLoaderSetupResult {
     let jvmArguments: [String]
 }
 
+/// Configuration shared by the loader-family service implementations.
+struct ModLoaderServiceConfig {
+    let gameLoader: GameLoader
+    let labelName: String
+    let missingVersionErrorKey: String
+
+    /// Fetches the loader profile for the given game and loader versions.
+    func fetchProfile(
+        for minecraftVersion: String,
+        loaderVersion: String,
+    ) async throws -> ModrinthLoader {
+        let namespace = "\(gameLoader.displayName)-\(minecraftVersion)-\(loaderVersion)"
+
+        return try await CommonService.fetchLoaderProfile(
+            loaderId: gameLoader.modrinthLoaderId,
+            loaderVersion: loaderVersion,
+            namespace: namespace,
+            gameVersion: minecraftVersion,
+        )
+    }
+}
+
 /// Defines the common interface for mod loader setup operations.
 protocol ModLoaderHandler {
     static func setupWithSpecificVersionThrowing(

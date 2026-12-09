@@ -9,25 +9,8 @@ import Foundation
 
 /// Shared implementation for Fabric-family mod loaders (Fabric and Quilt).
 enum FabricLikeLoaderService {
-    struct Config {
-        let gameLoader: GameLoader
-        let labelName: String
-        let missingVersionErrorKey: String
-    }
-
-    static func fetchSpecificLoaderVersion(config: Config, for minecraftVersion: String, loaderVersion: String) async throws -> ModrinthLoader {
-        let namespace = "\(config.gameLoader.displayName)-\(minecraftVersion)-\(loaderVersion)"
-
-        return try await CommonService.fetchLoaderProfile(
-            loaderId: config.gameLoader.modrinthLoaderId,
-            loaderVersion: loaderVersion,
-            namespace: namespace,
-            gameVersion: minecraftVersion,
-        )
-    }
-
     static func setupWithSpecificVersionThrowing(
-        config: Config,
+        config: ModLoaderServiceConfig,
         for gameVersion: String,
         loaderVersion: String,
         gameInfo _: GameVersionInfo,
@@ -35,7 +18,7 @@ enum FabricLikeLoaderService {
     ) async throws -> ModLoaderSetupResult {
         AppLog.game.info("Starting to set specified \(config.labelName) loader version: \(loaderVersion)")
 
-        let profile = try await fetchSpecificLoaderVersion(config: config, for: gameVersion, loaderVersion: loaderVersion)
+        let profile = try await config.fetchProfile(for: gameVersion, loaderVersion: loaderVersion)
         let librariesDirectory = AppPaths.librariesDirectory
         let fileManager = CommonFileManager()
         fileManager.onProgressUpdate = onProgressUpdate
