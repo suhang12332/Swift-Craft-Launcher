@@ -69,7 +69,7 @@ struct DownloadProgressRow: View {
 struct DownloadProgressFormSection: View {
     let title: String
     let phase: InstallProgressReporter.PhaseProgress
-    var version: String? = nil
+    var version: String?
 
     var body: some View {
         FormSection {
