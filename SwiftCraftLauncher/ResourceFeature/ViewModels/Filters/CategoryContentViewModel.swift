@@ -149,25 +149,25 @@ final class CategoryContentViewModel {
         self.categories = filteredCategories.filter {
             $0.header == CategoryHeader.categories
         }
-        self.features = filteredCategories.filter {
+        features = filteredCategories.filter {
             $0.header == CategoryHeader.features
         }
-        self.resolutions = filteredCategories.filter {
+        resolutions = filteredCategories.filter {
             $0.header == CategoryHeader.resolutions
         }
-        self.performanceImpacts = filteredCategories.filter {
+        performanceImpacts = filteredCategories.filter {
             $0.header == CategoryHeader.performanceImpact
         }
-        self.metas = filteredCategories.filter {
+        metas = filteredCategories.filter {
             $0.header == CategoryHeader.minecraftServerMeta
         }
-        self.serverFeatures = filteredCategories.filter {
+        serverFeatures = filteredCategories.filter {
             $0.header == CategoryHeader.minecraftServerFeatures
         }
-        self.plays = filteredCategories.filter {
+        plays = filteredCategories.filter {
             $0.header == CategoryHeader.minecraftServerGameplay
         }
-        self.communitys = filteredCategories.filter {
+        communitys = filteredCategories.filter {
             $0.header == CategoryHeader.minecraftServerCommunity
         }
         self.loaders = loaders

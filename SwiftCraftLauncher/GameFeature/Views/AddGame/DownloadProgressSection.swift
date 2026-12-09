@@ -42,15 +42,13 @@ struct GameCoreDownloadProgressSections: View {
     var gameInstaller: GameInstaller
 
     var body: some View {
-        Group {
-            DownloadProgressFormSection(
-                title: "download.core.title".localized(),
-                phase: gameInstaller.progress.core,
-            )
-            DownloadProgressFormSection(
-                title: "download.resources.title".localized(),
-                phase: gameInstaller.progress.resources,
-            )
-        }
+        DownloadProgressFormSection(
+            title: "download.core.title".localized(),
+            phase: gameInstaller.progress.core,
+        )
+        DownloadProgressFormSection(
+            title: "download.resources.title".localized(),
+            phase: gameInstaller.progress.resources,
+        )
     }
 }
