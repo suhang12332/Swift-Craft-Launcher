@@ -14,24 +14,13 @@ struct GameIconView: View {
     let refreshTrigger: UUID
 
     private var iconFileURL: URL? {
-        let trimmed = game.gameIcon.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-
-        let url = profileDir.appendingPathComponent(trimmed)
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue
-        else { return nil }
-
-        return url
+        GameIconURLResolver.fileURL(iconPath: game.gameIcon, profileDirectory: profileDir)
     }
 
     /// The icon URL with a cache-busting query parameter derived from `refreshTrigger`.
     private var iconURL: URL {
         guard let baseURL = iconFileURL else { return profileDir }
-        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
-        components?.queryItems = [URLQueryItem(name: "refresh", value: refreshTrigger.uuidString)]
-        return components?.url ?? baseURL
+        return GameIconURLResolver.cacheBustedURL(baseURL: baseURL, refreshTrigger: refreshTrigger)
     }
 
     var body: some View {
