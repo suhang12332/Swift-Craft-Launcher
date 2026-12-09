@@ -108,70 +108,42 @@ enum ModrinthIndexBuilder {
     ) -> ModrinthIndexDependencies {
         switch loaderType {
         case GameLoader.forge.displayName:
-            return ModrinthIndexDependencies(
-                minecraft: gameVersion,
-                forgeLoader: nil,
-                fabricLoader: nil,
-                quiltLoader: nil,
-                neoforgeLoader: nil,
-                forge: loaderVersion,
-                fabric: nil,
-                quilt: nil,
-                neoforge: nil,
-                dependencies: nil,
-            )
+            return makeDependencies(minecraft: gameVersion, forge: loaderVersion)
         case GameLoader.fabric.displayName:
-            return ModrinthIndexDependencies(
-                minecraft: gameVersion,
-                forgeLoader: nil,
-                fabricLoader: loaderVersion,
-                quiltLoader: nil,
-                neoforgeLoader: nil,
-                forge: nil,
-                fabric: nil,
-                quilt: nil,
-                neoforge: nil,
-                dependencies: nil,
-            )
+            return makeDependencies(minecraft: gameVersion, fabricLoader: loaderVersion)
         case GameLoader.quilt.rawValue:
-            return ModrinthIndexDependencies(
-                minecraft: gameVersion,
-                forgeLoader: nil,
-                fabricLoader: nil,
-                quiltLoader: loaderVersion,
-                neoforgeLoader: nil,
-                forge: nil,
-                fabric: nil,
-                quilt: nil,
-                neoforge: nil,
-                dependencies: nil,
-            )
+            return makeDependencies(minecraft: gameVersion, quiltLoader: loaderVersion)
         case GameLoader.neoforge.displayName:
-            return ModrinthIndexDependencies(
-                minecraft: gameVersion,
-                forgeLoader: nil,
-                fabricLoader: nil,
-                quiltLoader: nil,
-                neoforgeLoader: nil,
-                forge: nil,
-                fabric: nil,
-                quilt: nil,
-                neoforge: loaderVersion,
-                dependencies: nil,
-            )
+            return makeDependencies(minecraft: gameVersion, neoforge: loaderVersion)
         default:
-            return ModrinthIndexDependencies(
-                minecraft: gameVersion,
-                forgeLoader: nil,
-                fabricLoader: nil,
-                quiltLoader: nil,
-                neoforgeLoader: nil,
-                forge: nil,
-                fabric: nil,
-                quilt: nil,
-                neoforge: nil,
-                dependencies: nil,
-            )
+            return makeDependencies(minecraft: gameVersion)
         }
+    }
+
+    /// Builds a dependencies payload with only the selected loader populated.
+    private static func makeDependencies(
+        minecraft: String,
+        forgeLoader: String? = nil,
+        fabricLoader: String? = nil,
+        quiltLoader: String? = nil,
+        neoforgeLoader: String? = nil,
+        forge: String? = nil,
+        fabric: String? = nil,
+        quilt: String? = nil,
+        neoforge: String? = nil,
+        dependencies: [ModrinthIndexProjectDependency]? = nil,
+    ) -> ModrinthIndexDependencies {
+        ModrinthIndexDependencies(
+            minecraft: minecraft,
+            forgeLoader: forgeLoader,
+            fabricLoader: fabricLoader,
+            quiltLoader: quiltLoader,
+            neoforgeLoader: neoforgeLoader,
+            forge: forge,
+            fabric: fabric,
+            quilt: quilt,
+            neoforge: neoforge,
+            dependencies: dependencies,
+        )
     }
 }
