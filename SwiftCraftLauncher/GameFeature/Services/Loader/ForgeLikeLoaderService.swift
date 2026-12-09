@@ -49,20 +49,12 @@ enum ForgeLikeLoaderService {
             }
         }
 
-        let classpathString = CommonService.generateClasspath(from: profile, librariesDir: librariesDirectory)
-        let mainClass = profile.mainClass
-        guard let version = profile.version else {
-            throw GlobalError.installation(
-                i18nKey: config.missingVersionErrorKey,
-                level: .notification,
-                message: "\(config.labelName) profile missing version for game \(gameVersion), loaderVersion \(loaderVersion)",
-            )
-        }
-        return ModLoaderSetupResult(
-            loaderVersion: version,
-            classpath: classpathString,
-            mainClass: mainClass,
-            gameArguments: profile.arguments.game ?? [],
+        return try ModLoaderSetupResult(
+            profile: profile,
+            librariesDirectory: librariesDirectory,
+            config: config,
+            gameVersion: gameVersion,
+            loaderVersion: loaderVersion,
             jvmArguments: (profile.arguments.jvm ?? []).map {
                 $0.replacingJVMPlaceholders(gameVersion: gameVersion)
             },
