@@ -23,11 +23,7 @@ struct GameFormView: View {
         case gameIcon
     }
 
-    @State private var isDownloading = false
-    @State private var isFormValid = false
-    @State private var triggerConfirm = false
-    @State private var triggerCancel = false
-    @State private var isLoadingLoaderVersions = false
+    @State private var formState = GameFormState()
     @State private var showFilePicker = false
     @State private var filePickerType: FilePickerType = .modPack
     @State private var mode: GameFormMode
@@ -46,6 +42,11 @@ struct GameFormView: View {
         _mode = State(initialValue: initialMode)
     }
 
+    /// The configuration handed to whichever content view is showing.
+    private var configuration: GameFormConfiguration {
+        GameFormConfiguration(state: formState) { dismiss() }
+    }
+
     var body: some View {
         CommonSheetView(
             header: { headerView },
@@ -54,13 +55,7 @@ struct GameFormView: View {
                     switch mode {
                     case .creation:
                         GameCreationView(
-                            isDownloading: $isDownloading,
-                            isFormValid: $isFormValid,
-                            triggerConfirm: $triggerConfirm,
-                            triggerCancel: $triggerCancel,
-                            isLoadingLoaderVersions: $isLoadingLoaderVersions,
-                            onCancel: { dismiss() },
-                            onConfirm: { dismiss() },
+                            configuration: configuration,
                             onRequestImagePicker: {
                                 filePickerType = .gameIcon
                                 showFilePicker = true
@@ -74,15 +69,7 @@ struct GameFormView: View {
                             if let modPackInstallViewBuilder {
                                 modPackInstallViewBuilder.makeView(
                                     source: source,
-                                    configuration: GameFormConfiguration(
-                                        isDownloading: $isDownloading,
-                                        isFormValid: $isFormValid,
-                                        triggerConfirm: $triggerConfirm,
-                                        triggerCancel: $triggerCancel,
-                                        isLoadingLoaderVersions: $isLoadingLoaderVersions,
-                                        onCancel: { dismiss() },
-                                        onConfirm: { dismiss() },
-                                    ),
+                                    configuration: configuration,
                                 )
                             } else {
                                 Text(verbatim: "Mod pack installation is unavailable.")
@@ -158,8 +145,8 @@ struct GameFormView: View {
     }
 
     private func selectImportMode(_ newValue: ImportModePickerValue) {
-        isFormValid = false
-        isLoadingLoaderVersions = false
+        formState.isFormValid = false
+        formState.isLoadingLoaderVersions = false
         switch newValue {
         case .manual:
             mode = .creation
@@ -199,19 +186,19 @@ struct GameFormView: View {
 
     private var cancelButton: some View {
         Button {
-            triggerCancel = true
+            formState.requestCancel()
         } label: {
-            Text(isDownloading ? "common.stop".localized() : "common.cancel".localized())
+            Text(formState.isDownloading ? "common.stop".localized() : "common.cancel".localized())
         }
         .keyboardShortcut(.cancelAction)
     }
 
     private var confirmButton: some View {
         Button {
-            triggerConfirm = true
+            formState.requestConfirm()
         } label: {
             HStack {
-                if isDownloading || isLoadingLoaderVersions {
+                if formState.isDownloading || formState.isLoadingLoaderVersions {
                     ProgressView()
                         .controlSize(.small)
                 } else {
@@ -235,6 +222,6 @@ struct GameFormView: View {
             }
         }
         .keyboardShortcut(.defaultAction)
-        .disabled(!isFormValid || isDownloading || isLoadingLoaderVersions)
+        .disabled(!formState.isFormValid || formState.isDownloading || formState.isLoadingLoaderVersions)
     }
 }

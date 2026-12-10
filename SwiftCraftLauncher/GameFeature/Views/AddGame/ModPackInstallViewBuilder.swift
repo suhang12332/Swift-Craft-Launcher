@@ -11,7 +11,7 @@ import SwiftUI
 ///
 /// The builder is injected by the app shell (`MainFeature`) so `GameFeature`
 /// never depends on `ModPackFeature`.
-struct ModPackInstallViewBuilder: @unchecked Sendable {
+struct ModPackInstallViewBuilder: Sendable {
     typealias Build = @MainActor (ModPackInstallSource, GameFormConfiguration) -> AnyView
 
     private let build: Build

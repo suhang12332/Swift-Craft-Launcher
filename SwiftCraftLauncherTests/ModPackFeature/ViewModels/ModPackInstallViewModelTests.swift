@@ -13,14 +13,7 @@ final class ModPackInstallViewModelTests: XCTestCase {
     private func makeViewModel(source: ModPackInstallSource = .remoteURL) -> ModPackInstallViewModel {
         ModPackInstallViewModel(
             source: source,
-            configuration: GameFormConfiguration(
-                isDownloading: .constant(false),
-                isFormValid: .constant(false),
-                triggerConfirm: .constant(false),
-                triggerCancel: .constant(false),
-                onCancel: { },
-                onConfirm: { },
-            ),
+            configuration: .standalone,
         )
     }
 

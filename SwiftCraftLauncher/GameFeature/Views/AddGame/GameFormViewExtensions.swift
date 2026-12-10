@@ -9,39 +9,64 @@
 import SwiftUI
 
 extension View {
-    /// A modifier that observes game form state changes and triggers parent updates.
-    func gameFormStateListeners(
-        viewModel: some BaseGameFormViewModel,
-        triggerConfirm: Binding<Bool>,
-        triggerCancel: Binding<Bool>,
+    /// Applies the shared game form lifecycle: repository setup, state
+    /// synchronization, footer requests, and cleanup when the content disappears.
+    func gameFormLifecycle(
+        viewModel: some BaseGameFormViewModel & GameFormContentViewModel,
+        state: GameFormState,
+        onAppear: (() -> Void)? = nil,
     ) -> some View {
-        onChange(of: viewModel.gameNameValidator.gameName) { oldValue, newValue in
-            if oldValue != newValue {
-                viewModel.updateParentState()
+        modifier(
+            GameFormLifecycleModifier(
+                viewModel: viewModel,
+                state: state,
+                onAppear: onAppear,
+            ),
+        )
+    }
+}
+
+/// The shared lifecycle wiring for game form content views.
+private struct GameFormLifecycleModifier<
+    Model: BaseGameFormViewModel & GameFormContentViewModel,
+>: ViewModifier {
+    @Environment(GameRepository.self)
+    private var gameRepository
+
+    let viewModel: Model
+    let state: GameFormState
+    let onAppear: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: viewModel.gameNameValidator.gameName) { oldValue, newValue in
+                if oldValue != newValue {
+                    viewModel.updateParentState()
+                }
             }
-        }
-        .onChange(of: viewModel.gameNameValidator.isGameNameDuplicate) { oldValue, newValue in
-            if oldValue != newValue {
-                viewModel.updateParentState()
+            .onChange(of: viewModel.gameNameValidator.isGameNameDuplicate) { oldValue, newValue in
+                if oldValue != newValue {
+                    viewModel.updateParentState()
+                }
             }
-        }
-        .onChange(of: viewModel.gameInstaller.progress.isDownloading) { oldValue, newValue in
-            if oldValue != newValue {
-                viewModel.updateParentState()
+            .onChange(of: viewModel.gameInstaller.progress.isDownloading) { oldValue, newValue in
+                if oldValue != newValue {
+                    viewModel.updateParentState()
+                }
             }
-        }
-        .onChange(of: triggerConfirm.wrappedValue) { _, newValue in
-            if newValue {
+            .onChange(of: state.confirmRequestID) { _, _ in
                 viewModel.handleConfirm()
-                triggerConfirm.wrappedValue = false
             }
-        }
-        .onChange(of: triggerCancel.wrappedValue) { _, newValue in
-            if newValue {
+            .onChange(of: state.cancelRequestID) { _, _ in
                 viewModel.handleCancel()
-                triggerCancel.wrappedValue = false
             }
-        }
+            .onAppear {
+                viewModel.setup(gameRepository: gameRepository)
+                onAppear?()
+            }
+            .onDisappear {
+                viewModel.cleanupOnDisappear()
+            }
     }
 }
 
