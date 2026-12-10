@@ -72,20 +72,20 @@ struct YggdrasilAuthView: View {
             case .idle:
                 notAuthenticatedView
             case .waitingForBrowser:
-                waitingForBrowserView
+                waitingForBrowserAuthView
             case .processing:
-                exchangingCodeView
+                processingAuthCodeView
             case let .authenticated(profile):
                 authenticatedView(profile: profile)
             case let .error(message):
-                failedView(message: message)
+                errorView(message: message)
             }
         }
         .padding()
     }
 
     private var notAuthenticatedView: some View {
-        statusView(
+        AuthStatusView(
             systemImage: "person.crop.circle.badge.questionmark",
             titleKey: "yggdrasil.auth.ready",
             subtitleKey: "yggdrasil.auth.ready.subtitle",
@@ -93,23 +93,16 @@ struct YggdrasilAuthView: View {
         )
     }
 
-    private var waitingForBrowserView: some View {
-        statusView(
+    private var waitingForBrowserAuthView: some View {
+        AuthStatusView(
             systemImage: "person.crop.circle.badge.clock",
             titleKey: "yggdrasil.auth.waiting_browser",
             subtitleKey: "yggdrasil.auth.waiting_browser.subtitle",
-            subtitleFont: .subheadline,
         )
     }
 
-    private var exchangingCodeView: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-                .controlSize(.small)
-            Text("yggdrasil.auth.processing".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-        }
+    private var processingAuthCodeView: some View {
+        AuthProcessingView()
     }
 
     private func authenticatedView(profile: YggdrasilProfile) -> some View {
@@ -121,66 +114,16 @@ struct YggdrasilAuthView: View {
             },
         )
 
-        return VStack(spacing: 20) {
-            profileAvatarView(for: profile)
-            VStack(spacing: 8) {
-                profileNameSection(
-                    profiles: profiles,
-                    selection: selection,
-                    currentProfile: profile,
-                )
-                Text(String(format: "minecraft.auth.uuid".localized(), profile.id))
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .textSelection(.enabled)
-            }
-            Text("minecraft.auth.confirm_login".localized())
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-    }
-
-    private func statusView(
-        systemImage: String,
-        titleKey: String,
-        subtitleKey: String,
-        subtitleFont: Font,
-    ) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: systemImage)
-                .font(.system(size: 46))
-                .symbolRenderingMode(.multicolor)
-                .symbolVariant(.none)
-                .foregroundColor(.secondary)
-            Text(titleKey.localized())
-                .font(.headline)
-                .multilineTextAlignment(.center)
-            Text(subtitleKey.localized())
-                .font(subtitleFont)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-    }
-
-    private func profileAvatarView(for profile: YggdrasilProfile) -> some View {
-        if let skinUrl = profile.skins.first?.url, !skinUrl.isEmpty {
-            return AnyView(
-                MinecraftSkinUtils(type: .url, src: skinUrl.httpToHttps())
-                    .frame(width: 80, height: 80),
+        return AuthenticatedProfileView(
+            skinURL: profile.skins.first?.url,
+            uuid: profile.id,
+        ) {
+            profileNameSection(
+                profiles: profiles,
+                selection: selection,
+                currentProfile: profile,
             )
         }
-
-        return AnyView(
-            Circle()
-                .fill(Color.gray.opacity(0.3))
-                .frame(width: 80, height: 80)
-                .overlay(
-                    Image(systemName: "person.fill")
-                        .font(.largeTitle)
-                        .foregroundColor(.gray),
-                ),
-        )
     }
 
     @ViewBuilder
@@ -204,18 +147,10 @@ struct YggdrasilAuthView: View {
         }
     }
 
-    private func failedView(message: String) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 60))
-                .foregroundColor(.red)
-            Text("minecraft.auth.failed".localized())
-                .font(.headline)
-                .foregroundColor(.red)
-            Text(message)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
+    private func errorView(message: String) -> some View {
+        AuthErrorView(
+            systemImage: "person.crop.circle.badge.exclamationmark",
+            message: message,
+        )
     }
 }

@@ -31,124 +31,47 @@ struct MinecraftAuthView: View {
     }
 
     private var notAuthenticatedView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "person.crop.circle.badge.plus")
-                .font(.system(size: 46))
-                .symbolRenderingMode(.multicolor)
-                .symbolVariant(.none)
-                .foregroundColor(.secondary)
-            Text("minecraft.auth.title".localized())
-                .font(.headline)
-                .multilineTextAlignment(.center)
-
-            Text("minecraft.auth.subtitle".localized())
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
+        AuthStatusView(
+            systemImage: "person.crop.circle.badge.plus",
+            titleKey: "minecraft.auth.title",
+            subtitleKey: "minecraft.auth.subtitle",
+            subtitleFont: .caption,
+        )
     }
 
     private var waitingForBrowserAuthView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "person.crop.circle.badge.clock")
-                .font(.system(size: 46))
-                .foregroundColor(.secondary)
-
-            Text("minecraft.auth.waiting_browser".localized())
-                .font(.headline)
-                .multilineTextAlignment(.center)
-
-            Text("minecraft.auth.waiting_browser.subtitle".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
+        AuthStatusView(
+            systemImage: "person.crop.circle.badge.clock",
+            titleKey: "minecraft.auth.waiting_browser",
+            subtitleKey: "minecraft.auth.waiting_browser.subtitle",
+        )
     }
 
     private var processingAuthCodeView: some View {
-        VStack(spacing: 16) {
-            ProgressView().controlSize(.small)
-
-            Text("minecraft.auth.processing.title".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-            Text("minecraft.auth.processing.subtitle".localized())
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
+        AuthProcessingView()
     }
 
     private func authenticatedView(
         profile: MinecraftProfileResponse,
     ) -> some View {
-        VStack(spacing: 20) {
-            if let skinUrl = profile.skins.first?.url {
-                MinecraftSkinUtils(type: .url, src: skinUrl.httpToHttps())
-            } else {
-                Circle()
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(width: 80, height: 80)
-                    .overlay(
-                        Image(systemName: "person.fill")
-                            .font(.largeTitle)
-                            .foregroundColor(.gray),
-                    )
-            }
-
-            VStack(spacing: 8) {
-                Text("minecraft.auth.success".localized())
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .foregroundColor(.green)
-
-                Text(profile.name)
-                    .font(.headline)
-
-                Text(
-                    String(
-                        format: "minecraft.auth.uuid".localized(),
-                        profile.id,
-                    ),
-                )
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .textSelection(.enabled)
-            }
-
-            Text("minecraft.auth.confirm_login".localized())
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+        AuthenticatedProfileView(
+            skinURL: profile.skins.first?.url,
+            uuid: profile.id,
+        ) {
+            Text(profile.name)
+                .font(.headline)
         }
     }
 
     private func errorView(message: String) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: "person.crop.circle.badge.exclamationmark")
-                .font(.system(size: 46))
-                .foregroundStyle(.secondary)
-                .symbolRenderingMode(.multicolor)
-                .symbolVariant(.none)
+        let hint = container.system.minecraftAuthService.authenticationIssue?
+            .errorInfo
+            .localized() ?? "minecraft.auth.retry_message".localized()
 
-            Text("minecraft.auth.failed".localized())
-                .font(.headline)
-                .foregroundColor(.red)
-
-            Text(message)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-
-            let message = container.system.minecraftAuthService.authenticationIssue?
-                .errorInfo
-                .localized() ?? "minecraft.auth.retry_message".localized()
-
-            Text(message)
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
+        return AuthErrorView(
+            systemImage: "person.crop.circle.badge.exclamationmark",
+            message: message,
+            hint: hint,
+        )
     }
 }
