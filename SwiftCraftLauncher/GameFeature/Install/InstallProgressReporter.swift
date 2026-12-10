@@ -52,10 +52,7 @@ final class InstallProgressReporter {
     }
 
     func updateLoader(fileName: String, completed: Int, total: Int) {
-        loader.currentFile = fileName
-        loader.completed = completed
-        loader.total = total
-        loader.progress = ProgressUtil.calculateProgress(completed: completed, total: total)
+        loader = updated(loader, fileName: fileName, completed: completed, total: total)
     }
 
     func cancel() {
@@ -71,16 +68,25 @@ final class InstallProgressReporter {
     }
 
     private func updateCore(fileName: String, completed: Int, total: Int) {
-        core.currentFile = fileName
-        core.completed = completed
-        core.total = total
-        core.progress = ProgressUtil.calculateProgress(completed: completed, total: total)
+        core = updated(core, fileName: fileName, completed: completed, total: total)
     }
 
     private func updateResources(fileName: String, completed: Int, total: Int) {
-        resources.currentFile = fileName
-        resources.completed = completed
-        resources.total = total
-        resources.progress = ProgressUtil.calculateProgress(completed: completed, total: total)
+        resources = updated(resources, fileName: fileName, completed: completed, total: total)
+    }
+
+    /// Returns a copy of `phase` with the given progress applied.
+    private func updated(
+        _ phase: PhaseProgress,
+        fileName: String,
+        completed: Int,
+        total: Int,
+    ) -> PhaseProgress {
+        var phase = phase
+        phase.currentFile = fileName
+        phase.completed = completed
+        phase.total = total
+        phase.progress = ProgressUtil.calculateProgress(completed: completed, total: total)
+        return phase
     }
 }

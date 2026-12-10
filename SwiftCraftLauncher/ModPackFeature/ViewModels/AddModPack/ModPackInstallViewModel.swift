@@ -15,7 +15,7 @@ import SwiftUI
 /// available, all paths run the same `ModPackInstallCoordinator` pipeline.
 @MainActor
 @Observable
-final class ModPackInstallViewModel: BaseGameFormViewModel {
+final class ModPackInstallViewModel: BaseGameFormViewModel, GameFormContentViewModel {
     let source: ModPackInstallSource
 
     var projectDetail: ModrinthProjectDetail?
@@ -129,6 +129,15 @@ final class ModPackInstallViewModel: BaseGameFormViewModel {
         modPackInstallState.reset()
         abortFailedResources()
         removeTemporaryArtifacts()
+    }
+
+    /// Cancels in-flight work, or releases preview artifacts if nothing is running.
+    func cleanupOnDisappear() {
+        if isCancellable {
+            handleCancel()
+        } else {
+            cleanupPreviewState()
+        }
     }
 
     private func removeTemporaryArtifacts() {

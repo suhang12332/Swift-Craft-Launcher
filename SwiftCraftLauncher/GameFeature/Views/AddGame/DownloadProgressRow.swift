@@ -31,10 +31,7 @@ struct DownloadProgressRow: View {
                     .font(.headline)
                     .foregroundColor(.secondary)
             }
-            ProgressView(value: progress).animation(
-                .easeOut(duration: 0.5),
-                value: progress,
-            )
+            ProgressView(value: progress)
             HStack {
                 Text(
                     String(
@@ -62,5 +59,25 @@ struct DownloadProgressRow: View {
     private var progressPercentText: String {
         let clampedProgress = min(max(progress, 0), 1)
         return clampedProgress.formatted(.percent.precision(.fractionLength(0)))
+    }
+}
+
+/// A form section wrapping a download progress row.
+struct DownloadProgressFormSection: View {
+    let title: String
+    let phase: InstallProgressReporter.PhaseProgress
+    var version: String?
+
+    var body: some View {
+        FormSection {
+            DownloadProgressRow(
+                title: title,
+                progress: phase.progress,
+                currentFile: phase.currentFile,
+                completed: phase.completed,
+                total: phase.total,
+                version: version,
+            )
+        }
     }
 }

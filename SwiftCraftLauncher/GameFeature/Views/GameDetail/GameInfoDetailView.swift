@@ -7,7 +7,6 @@
 
 // Displays game information details with local and remote resource browsing.
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct GameInfoDetailView: View {
     @Environment(DIContainer.self)
@@ -15,17 +14,12 @@ struct GameInfoDetailView: View {
     let game: GameVersionInfo
 
     let query: String
-    let dataSource: DataSource
-    let selectedVersions: [String]
-    let selectedCategories: [String]
-    let selectedFeatures: [String]
-    let selectedResolutions: [String]
-    let selectedPerformanceImpact: [String]
     @Binding var selectedProjectId: String?
-    let selectedLoaders: [String]
     let gameType: Bool
     @Environment(GameRepository.self)
     private var gameRepository
+    @Environment(ResourceFilterState.self)
+    private var filterState
     @Binding var selectedItem: SidebarItem
     @Binding var searchText: String
     let localResourceFilter: LocalResourceFilter
@@ -48,14 +42,7 @@ struct GameInfoDetailView: View {
     init(
         game: GameVersionInfo,
         query: String,
-        dataSource: DataSource,
-        selectedVersions: [String],
-        selectedCategories: [String],
-        selectedFeatures: [String],
-        selectedResolutions: [String],
-        selectedPerformanceImpact: [String],
         selectedProjectId: Binding<String?>,
-        selectedLoaders: [String],
         gameType: Bool,
         selectedItem: Binding<SidebarItem>,
         searchText: Binding<String>,
@@ -63,14 +50,7 @@ struct GameInfoDetailView: View {
     ) {
         self.game = game
         self.query = query
-        self.dataSource = dataSource
-        self.selectedVersions = selectedVersions
-        self.selectedCategories = selectedCategories
-        self.selectedFeatures = selectedFeatures
-        self.selectedResolutions = selectedResolutions
-        self.selectedPerformanceImpact = selectedPerformanceImpact
         _selectedProjectId = selectedProjectId
-        self.selectedLoaders = selectedLoaders
         self.gameType = gameType
         _selectedItem = selectedItem
         _searchText = searchText
@@ -82,19 +62,12 @@ struct GameInfoDetailView: View {
             if gameType {
                 ModrinthDetailView(
                     query: query,
-                    selectedVersions: selectedVersions,
-                    selectedCategories: selectedCategories,
-                    selectedFeatures: selectedFeatures,
-                    selectedResolutions: selectedResolutions,
-                    selectedPerformanceImpact: selectedPerformanceImpact,
                     selectedProjectId: $selectedProjectId,
-                    selectedLoader: selectedLoaders,
                     gameInfo: game,
                     selectedItem: $selectedItem,
                     gameType: gameType,
                     header: header,
                     scannedDetailIds: $scannedResources,
-                    dataSource: dataSource,
                     searchText: $searchText,
                 )
             } else {
@@ -134,7 +107,7 @@ struct GameInfoDetailView: View {
                 scanAllResources()
             }
         }
-        .onChange(of: dataSource) { _, _ in
+        .onChange(of: filterState.dataSource) { _, _ in
             if gameType {
                 scanAllResources()
             }

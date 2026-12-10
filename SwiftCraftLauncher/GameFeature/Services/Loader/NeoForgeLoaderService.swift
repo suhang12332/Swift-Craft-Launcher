@@ -9,7 +9,7 @@ import Foundation
 
 /// Fetches and manages NeoForge mod loader versions and profiles.
 enum NeoForgeLoaderService {
-    static let config = ForgeLikeLoaderService.Config(
+    static let config = ModLoaderServiceConfig(
         gameLoader: .neoforge,
         labelName: GameLoader.neoforge.labelName,
         missingVersionErrorKey: "error.resource.neoforge_missing_version",

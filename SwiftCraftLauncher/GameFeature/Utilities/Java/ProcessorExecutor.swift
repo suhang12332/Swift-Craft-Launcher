@@ -50,7 +50,7 @@ enum ProcessorExecutor {
         try await executeJavaCommand(command, javaPath: javaPath, workingDir: librariesDir)
 
         if let outputs = processor.outputs {
-            try await processOutputs(outputs, workingDir: librariesDir)
+            try processOutputs(outputs, workingDir: librariesDir)
         }
     }
 
@@ -283,20 +283,18 @@ enum ProcessorExecutor {
 
     private static func setupOutputHandlers(outputPipe: Pipe, errorPipe: Pipe) {
         outputPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if !data.isEmpty, String(data: data, encoding: .utf8) != nil { }
+            _ = handle.availableData
         }
 
         errorPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if !data.isEmpty, String(data: data, encoding: .utf8) != nil { }
+            _ = handle.availableData
         }
     }
 
     private static func processOutputs(
         _ outputs: [String: String],
         workingDir: URL,
-    ) async throws {
+    ) throws {
         let fileManager = FileManager.default
 
         for (source, destination) in outputs {

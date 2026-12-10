@@ -9,7 +9,7 @@ import Foundation
 
 /// Fetches and manages Fabric mod loader versions and profiles.
 enum FabricLoaderService {
-    static let config = FabricLikeLoaderService.Config(
+    static let config = ModLoaderServiceConfig(
         gameLoader: .fabric,
         labelName: GameLoader.fabric.labelName,
         missingVersionErrorKey: "error.validation.fabric_loader_version_missing",

@@ -71,7 +71,7 @@ extension ModrinthSearchViewModel {
            projectType != ResourceType.datapack.rawValue, projectType != ResourceType.minecraftJavaServer.rawValue {
             var loadersToUse = filterOptions.loaders
             if let first = filterOptions.loaders.first, GameLoader.isVanilla(first) {
-                loadersToUse = ["minecraft"]
+                loadersToUse = [GameLoader.modrinthVanillaLoaderId]
             }
             facets.append(loadersToUse.map { "categories:\($0)" })
         }

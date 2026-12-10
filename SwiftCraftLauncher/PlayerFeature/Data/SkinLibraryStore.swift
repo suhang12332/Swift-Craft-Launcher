@@ -86,7 +86,7 @@ final class SkinLibraryStore {
             var fetchedRowCount = 0
             var lastFetchedRow: SkinLibraryItem?
 
-            try withPreparedStatement(pageSQL(hasCursor: nextCursor != nil)) { statement in
+            try db.withStatement(pageSQL(hasCursor: nextCursor != nil)) { statement in
                 var index: Int32 = 1
                 if let nextCursor {
                     SQLiteDatabase.bind(statement, index: index, value: nextCursor.lastUsedAt)
@@ -203,7 +203,7 @@ final class SkinLibraryStore {
         try db.open()
         try migrateTableIfNeeded()
         try createTableIfNeeded()
-        try createIndexesIfNeeded()
+        createIndexesIfNeeded()
         isInitialized = true
     }
 
@@ -221,7 +221,7 @@ final class SkinLibraryStore {
 
     private func migrateTableIfNeeded() throws {
         let pragmaSQL = "PRAGMA table_info(\(tableName));"
-        let columns = try withPreparedStatement(pragmaSQL) { statement in
+        let columns = try db.withStatement(pragmaSQL) { statement in
             var names = Set<String>()
             while sqlite3_step(statement) == SQLITE_ROW {
                 if let columnName = SQLiteDatabase.stringColumn(statement, index: 1) {
@@ -255,7 +255,7 @@ final class SkinLibraryStore {
         }
     }
 
-    private func createIndexesIfNeeded() throws {
+    private func createIndexesIfNeeded() {
         try? db.execute(
             "CREATE INDEX IF NOT EXISTS idx_skin_library_last_used_sha1 ON \(tableName)(last_used_at DESC, sha1 ASC);",
         )
@@ -266,42 +266,18 @@ final class SkinLibraryStore {
 
     private func upsert(_ item: SkinLibraryItem) throws {
         try db.transaction {
-            try withPreparedStatement(upsertSQL) { statement in
+            try db.withStatement(upsertSQL) { statement in
                 SQLiteDatabase.bind(statement, index: 1, value: item.originalFileName)
                 SQLiteDatabase.bind(statement, index: 2, value: item.sha1)
                 SQLiteDatabase.bind(statement, index: 3, value: item.model.rawValue)
                 SQLiteDatabase.bind(statement, index: 4, value: item.lastUsedAt)
-                try stepStatement(statement)
+                try db.stepDone(statement)
             }
         }
     }
 
     private func deleteItemRecord(sha1: String) throws {
-        try db.transaction {
-            try withPreparedStatement(deleteSQL) { statement in
-                SQLiteDatabase.bind(statement, index: 1, value: sha1)
-                try stepStatement(statement)
-            }
-        }
-    }
-
-    private func withPreparedStatement<T>(
-        _ sql: String,
-        _ body: (OpaquePointer) throws -> T,
-    ) throws -> T {
-        try db.withStatement(sql, body)
-    }
-
-    private func stepStatement(_ statement: OpaquePointer) throws {
-        let result = sqlite3_step(statement)
-        guard result == SQLITE_DONE else {
-            let errorMessage = String(cString: sqlite3_errmsg(db.database))
-            throw GlobalError.validation(
-                i18nKey: "error.validation.sql_execution_failed",
-                level: .notification,
-                message: "SQLite step failed, expected SQLITE_DONE. Error: \(errorMessage)",
-            )
-        }
+        try db.execute(deleteSQL, binding: sha1)
     }
 
     private func normalizedFileName(from originalFileName: String?) -> String {

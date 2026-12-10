@@ -5,8 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
-
 // A searchable list view for browsing locally installed game resources.
 import SwiftUI
 
@@ -38,7 +36,7 @@ struct GameLocalResourceView: View {
                 selectedProjectId: $selectedProjectId,
             )
             if viewModel.isLoadingMore {
-                loadingMoreIndicator
+                LoadingMoreIndicatorView()
                     .listRowSeparator(.hidden)
             }
         }
@@ -55,7 +53,7 @@ struct GameLocalResourceView: View {
             prompt: "search.resources".localized(),
         )
         .task(id: refreshToken) {
-            viewModel.updateContextOnRefreshToken(
+            viewModel.updateContext(
                 game: game,
                 query: query,
                 localFilter: localFilter,
@@ -81,7 +79,7 @@ struct GameLocalResourceView: View {
             viewModel.onSearchTextChanged(newValue)
         }
         .onChange(of: localFilter) { _, _ in
-            viewModel.updateContextOnLocalFilterChanged(
+            viewModel.updateContext(
                 game: game,
                 query: query,
                 localFilter: localFilter,
@@ -89,14 +87,5 @@ struct GameLocalResourceView: View {
             )
         }
         .errorHandler(container.core.errorHandler)
-    }
-
-    private var loadingMoreIndicator: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(16)
     }
 }

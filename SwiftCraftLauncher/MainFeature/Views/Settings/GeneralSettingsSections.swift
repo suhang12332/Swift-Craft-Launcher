@@ -5,7 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
 import SwiftUI
 
 /// A row that displays the current language and opens system language settings.

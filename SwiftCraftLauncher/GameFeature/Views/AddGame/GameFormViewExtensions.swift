@@ -9,56 +9,103 @@
 import SwiftUI
 
 extension View {
-    /// A modifier that observes game form state changes and triggers parent updates.
-    func gameFormStateListeners(
-        viewModel: some BaseGameFormViewModel,
-        triggerConfirm: Binding<Bool>,
-        triggerCancel: Binding<Bool>,
+    /// Applies the shared game form lifecycle: repository setup, state
+    /// synchronization, footer requests, and cleanup when the content disappears.
+    func gameFormLifecycle(
+        viewModel: some BaseGameFormViewModel & GameFormContentViewModel,
+        state: GameFormState,
+        onAppear: (() -> Void)? = nil,
     ) -> some View {
-        onChange(of: viewModel.gameNameValidator.gameName) { oldValue, newValue in
-            if oldValue != newValue {
-                viewModel.updateParentState()
+        modifier(
+            GameFormLifecycleModifier(
+                viewModel: viewModel,
+                state: state,
+                onAppear: onAppear,
+            ),
+        )
+    }
+}
+
+/// The shared lifecycle wiring for game form content views.
+private struct GameFormLifecycleModifier<
+    Model: BaseGameFormViewModel & GameFormContentViewModel,
+>: ViewModifier {
+    @Environment(GameRepository.self)
+    private var gameRepository
+
+    let viewModel: Model
+    let state: GameFormState
+    let onAppear: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: viewModel.gameNameValidator.gameName) { oldValue, newValue in
+                if oldValue != newValue {
+                    viewModel.updateParentState()
+                }
             }
-        }
-        .onChange(of: viewModel.gameNameValidator.isGameNameDuplicate) { oldValue, newValue in
-            if oldValue != newValue {
-                viewModel.updateParentState()
+            .onChange(of: viewModel.gameNameValidator.isGameNameDuplicate) { oldValue, newValue in
+                if oldValue != newValue {
+                    viewModel.updateParentState()
+                }
             }
-        }
-        .onChange(of: viewModel.gameInstaller.progress.isDownloading) { oldValue, newValue in
-            if oldValue != newValue {
-                viewModel.updateParentState()
+            .onChange(of: viewModel.gameInstaller.progress.isDownloading) { oldValue, newValue in
+                if oldValue != newValue {
+                    viewModel.updateParentState()
+                }
             }
-        }
-        .onChange(of: triggerConfirm.wrappedValue) { _, newValue in
-            if newValue {
+            .onChange(of: state.confirmRequestID) { _, _ in
                 viewModel.handleConfirm()
-                triggerConfirm.wrappedValue = false
             }
-        }
-        .onChange(of: triggerCancel.wrappedValue) { _, newValue in
-            if newValue {
+            .onChange(of: state.cancelRequestID) { _, _ in
                 viewModel.handleCancel()
-                triggerCancel.wrappedValue = false
             }
-        }
+            .onAppear {
+                viewModel.setup(gameRepository: gameRepository)
+                onAppear?()
+            }
+            .onDisappear {
+                viewModel.cleanupOnDisappear()
+            }
     }
 }
 
 extension BaseGameFormViewModel {
     func handleFileAccessError(_: Error, context _: String) {
-        let globalError = GlobalError.fileSystem(
+        handleFileError(
             i18nKey: "error.filesystem.file_access_failed",
-            level: .notification,
+            message: "error.file.access.failed".localized(),
         )
-        handleNonCriticalError(globalError, message: "error.filesystem.file_access_failed".localized())
     }
 
     func handleFileReadError(_: Error, context _: String) {
-        let globalError = GlobalError.fileSystem(
+        handleFileError(
             i18nKey: "error.filesystem.file_read_failed",
-            level: .notification,
+            message: "error.file.read.failed".localized(),
         )
-        handleNonCriticalError(globalError, message: "error.filesystem.file_read_failed".localized())
+    }
+
+    private func handleFileError(i18nKey: String, message: String) {
+        let globalError = GlobalError.fileSystem(i18nKey: i18nKey, level: .notification)
+        handleNonCriticalError(globalError, message: message)
+    }
+}
+
+@MainActor
+extension GameNameValidator {
+    /// A binding to the validator's current game name.
+    var gameNameBinding: Binding<String> {
+        Binding(
+            get: { self.gameName },
+            set: { self.gameName = $0 },
+        )
+    }
+
+    /// A binding to the validator's duplicate-name flag.
+    var isGameNameDuplicateBinding: Binding<Bool> {
+        Binding(
+            get: { self.isGameNameDuplicate },
+            set: { self.isGameNameDuplicate = $0 },
+        )
     }
 }

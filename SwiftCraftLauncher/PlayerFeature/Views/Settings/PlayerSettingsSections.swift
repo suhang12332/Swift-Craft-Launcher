@@ -24,8 +24,8 @@ struct PlayerSettingsEphemeralLoginRow: View {
     }
 }
 
-/// A row toggling offline login for player authentication.
-struct PlayerSettingsOfflineLoginRow: View {
+/// A row toggling third-party (Yggdrasil) login for player authentication.
+struct PlayerSettingsThirdPartyLoginRow: View {
     @Environment(PlayerSettingsManager.self)
     private var playerSettingsManager
 
@@ -34,7 +34,7 @@ struct PlayerSettingsOfflineLoginRow: View {
         LabeledContent("settings.player.offline_login".localized()) {
             Toggle(
                 "settings.player.offline_login.toggle".localized(),
-                isOn: $playerSettingsManager.enableOfflineLogin,
+                isOn: $playerSettingsManager.enableThirdPartyLogin,
             )
         }
     }
@@ -63,7 +63,7 @@ struct PlayerSettingsDefaultSkinServerRow: View {
             }
             .labelsHidden()
             .fixedSize()
-            .disabled(!playerSettingsManager.enableOfflineLogin)
+            .disabled(!playerSettingsManager.enableThirdPartyLogin)
         }
     }
 }
@@ -89,7 +89,7 @@ struct PlayerSettingsHistorySkinLibraryRow: View {
 struct PlayerSettingsAuthlibInjectorRow: View {
     @Environment(PlayerSettingsManager.self)
     private var playerSettingsManager
-    @Bindable var viewModel: PlayerSettingsViewModel
+    let viewModel: PlayerSettingsViewModel
 
     var body: some View {
         LabeledContent("settings.player.authlib_injector".localized()) {
@@ -107,8 +107,8 @@ struct PlayerSettingsAuthlibInjectorRow: View {
                     }
                 }
             }
-            .disabled(viewModel.isDownloadingAuthlibInjector || !playerSettingsManager.enableOfflineLogin)
-            .opacity(playerSettingsManager.enableOfflineLogin ? 1 : 0.5)
+            .disabled(viewModel.isDownloadingAuthlibInjector || !playerSettingsManager.enableThirdPartyLogin)
+            .opacity(playerSettingsManager.enableThirdPartyLogin ? 1 : 0.5)
         }
     }
 }

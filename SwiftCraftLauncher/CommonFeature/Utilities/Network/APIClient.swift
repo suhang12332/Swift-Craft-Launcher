@@ -73,6 +73,21 @@ enum APIClient {
         return try await performRequest(request: request)
     }
 
+    /// Performs a GET request to the given URL string.
+    /// - Parameter urlString: The URL string to request.
+    /// - Returns: The response data.
+    /// - Throws: A ``GlobalError`` if the URL is invalid or the request fails.
+    static func get(urlString: String) async throws -> Data {
+        guard let url = URL(string: urlString) else {
+            throw GlobalError.validation(
+                i18nKey: "error.network.invalid_url",
+                level: .notification,
+                message: "invalid URL: \(urlString)",
+            )
+        }
+        return try await get(url: url)
+    }
+
     /// Performs a POST request.
     /// - Parameters:
     ///   - url: The URL to request.

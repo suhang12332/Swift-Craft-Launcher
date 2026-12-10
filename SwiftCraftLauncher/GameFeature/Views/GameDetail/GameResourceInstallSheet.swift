@@ -50,52 +50,32 @@ struct GameResourceInstallSheet: View {
 
     var body: some View {
         @Bindable var viewModel = viewModel
-        return CommonSheetView(
+        return ResourceInstallSheetScaffold(
+            viewModel: viewModel,
+            isPresented: $isPresented,
+            preloadedDetail: preloadedDetail,
             header: {
                 GameNameTitleText(
                     formatKey: "global_resource.add_for_game",
                     gameName: gameInfo.gameName,
                 )
-                .font(.headline)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
             },
-            body: {
+            content: {
                 if let detail = preloadedDetail {
                     VStack {
                         ModrinthProjectTitleView(
                             projectDetail: detail,
                         )
-                        VersionPickerForSheet(
+                        ResourceInstallVersionSection(
                             project: project,
                             resourceType: resourceType,
-                            selectedGame: gameInfo,
-                            selectedVersion: $viewModel.selectedVersion,
-                            availableVersions: $viewModel.availableVersions,
-                            isLoading: $viewModel.isLoadingVersions,
-                            mainVersionId: $viewModel.mainVersionId,
-                        ) { version in
-                            viewModel.onVersionChanged(version)
-                        }
-                        if resourceType == ResourceType.mod.rawValue,
-                           !isUpdateMode,
-                           !viewModel.dependencyState.dependencies.isEmpty {
-                            DependencySectionView(state: $viewModel.dependencyState)
-                        }
+                            game: gameInfo,
+                            showsDependencies: !isUpdateMode,
+                            viewModel: viewModel,
+                        )
                     }
                 }
             },
-            footer: {
-                ResourceInstallFooterView(
-                    projectDetail: preloadedDetail,
-                    viewModel: viewModel,
-                    isPresented: $isPresented,
-                )
-            },
         )
-        .onDisappear {
-            viewModel.cleanup()
-        }
     }
 }

@@ -22,7 +22,7 @@ enum AppConstants {
     enum UserDefaultsKeys {
         static let userProfiles = "userProfiles"
 
-        static let enableOfflineLogin = "enableOfflineLogin"
+        static let enableThirdPartyLogin = "enableThirdPartyLogin"
         static let enableEphemeralWebLogin = "enableEphemeralWebLogin"
         static let defaultYggdrasilServerBaseURL = "defaultYggdrasilServerBaseURL"
         static let enableHistorySkinLibrary = "enableHistorySkinLibrary"

@@ -26,7 +26,7 @@ enum ResourceProcessor {
     ) async -> ProcessResult {
         var indexFile: ModrinthIndexFile?
         if let modrinthResult = await ModrinthResourceIdentifier.getModrinthInfo(for: file) {
-            indexFile = await createIndexFile(
+            indexFile = createIndexFile(
                 from: file,
                 fileHash: modrinthResult.fileHash,
                 modrinthInfo: modrinthResult.info,
@@ -77,7 +77,7 @@ enum ResourceProcessor {
         fileHash: String,
         modrinthInfo: ModrinthResourceIdentifier.ModrinthModInfo,
         relativePath: String,
-    ) async -> ModrinthIndexFile? {
+    ) -> ModrinthIndexFile? {
         let matchingFile = modrinthInfo.version.files.first { file in
             file.hashes.sha1 == fileHash
         } ?? modrinthInfo.version.files.first

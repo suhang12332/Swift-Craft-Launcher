@@ -29,7 +29,7 @@ enum VersionFilter {
         if lowercasedType == ResourceType.datapack.rawValue {
             loaders = [ResourceType.datapack.rawValue]
         } else if lowercasedType == ResourceType.resourcepack.rawValue {
-            loaders = ["minecraft"]
+            loaders = [GameLoader.modrinthVanillaLoaderId]
         }
 
         return versions.filter { version in

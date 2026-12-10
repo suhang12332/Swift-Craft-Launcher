@@ -5,8 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
-
 // Displays screenshots as selectable chips with thumbnail and detail views.
 import SwiftUI
 

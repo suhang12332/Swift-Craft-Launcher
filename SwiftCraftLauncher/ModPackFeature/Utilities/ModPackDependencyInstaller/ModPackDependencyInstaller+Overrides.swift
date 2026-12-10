@@ -32,7 +32,7 @@ extension ModPackDependencyInstaller {
 
             await onTotal?(totalFiles)
 
-            try await InstanceFileCopier.copyFiles(
+            try InstanceFileCopier.copyFiles(
                 allFiles,
                 from: overridesPath,
                 to: resourceDir,

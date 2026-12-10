@@ -42,8 +42,8 @@ extension ModPackExporter {
         params: IndexBuildParams,
         files: [ModrinthIndexFile],
         tempDir: URL,
-    ) async throws -> [String] {
-        let indexJson = try await ModrinthIndexBuilder.build(
+    ) throws -> [String] {
+        let indexJson = try ModrinthIndexBuilder.build(
             gameInfo: params.gameInfo,
             modPackName: params.modPackName,
             modPackVersion: params.modPackVersion,

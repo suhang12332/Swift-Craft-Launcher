@@ -145,41 +145,39 @@ final class CategoryContentViewModel {
             $0.project_type == projectType
         }
 
-        await MainActor.run {
-            self.versions = CommonUtil.versionsAtLeast(versions) { $0.version }
-            self.categories = filteredCategories.filter {
-                $0.header == CategoryHeader.categories
-            }
-            self.features = filteredCategories.filter {
-                $0.header == CategoryHeader.features
-            }
-            self.resolutions = filteredCategories.filter {
-                $0.header == CategoryHeader.resolutions
-            }
-            self.performanceImpacts = filteredCategories.filter {
-                $0.header == CategoryHeader.performanceImpact
-            }
-            self.metas = filteredCategories.filter {
-                $0.header == CategoryHeader.minecraftServerMeta
-            }
-            self.serverFeatures = filteredCategories.filter {
-                $0.header == CategoryHeader.minecraftServerFeatures
-            }
-            self.plays = filteredCategories.filter {
-                $0.header == CategoryHeader.minecraftServerGameplay
-            }
-            self.communitys = filteredCategories.filter {
-                $0.header == CategoryHeader.minecraftServerCommunity
-            }
-            self.loaders = loaders
+        self.versions = CommonUtil.versionsAtLeast(versions) { $0.version }
+        self.categories = filteredCategories.filter {
+            $0.header == CategoryHeader.categories
         }
+        features = filteredCategories.filter {
+            $0.header == CategoryHeader.features
+        }
+        resolutions = filteredCategories.filter {
+            $0.header == CategoryHeader.resolutions
+        }
+        performanceImpacts = filteredCategories.filter {
+            $0.header == CategoryHeader.performanceImpact
+        }
+        metas = filteredCategories.filter {
+            $0.header == CategoryHeader.minecraftServerMeta
+        }
+        serverFeatures = filteredCategories.filter {
+            $0.header == CategoryHeader.minecraftServerFeatures
+        }
+        plays = filteredCategories.filter {
+            $0.header == CategoryHeader.minecraftServerGameplay
+        }
+        communitys = filteredCategories.filter {
+            $0.header == CategoryHeader.minecraftServerCommunity
+        }
+        self.loaders = loaders
     }
 
     private func handleError(_ error: Error) {
         let globalError = GlobalError.from(error)
         AppLog.resource.error("Error loading category data: \(globalError.localizedDescription)")
         DIContainer.shared.core.errorHandler.handle(globalError)
-        Task { @MainActor in
+        Task {
             self.error = globalError
         }
     }

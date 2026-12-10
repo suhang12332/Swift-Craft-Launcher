@@ -55,7 +55,7 @@ class BaseGameFormViewModel {
 
     func handleCancel() {
         guard isCancellable else {
-            configuration.actions.onCancel()
+            configuration.close()
             return
         }
 
@@ -73,21 +73,22 @@ class BaseGameFormViewModel {
     }
 
     func updateParentState() {
-        configuration.isDownloading.wrappedValue = computeIsDownloading()
-        configuration.isFormValid.wrappedValue = computeIsFormValid()
-        configuration.isLoadingLoaderVersions.wrappedValue = computeIsLoadingLoaderVersions()
+        let state = configuration.state
+        state.isDownloading = computeIsDownloading()
+        state.isFormValid = computeIsFormValid()
+        state.isLoadingLoaderVersions = computeIsLoadingLoaderVersions()
 
-        isDownloading = configuration.isDownloading.wrappedValue
-        isFormValid = configuration.isFormValid.wrappedValue
+        isDownloading = state.isDownloading
+        isFormValid = state.isFormValid
     }
 
     func performInstallation() async {
-        configuration.actions.onConfirm()
+        configuration.close()
     }
 
     func completeInstallation() {
         finishDownloadTask()
-        configuration.actions.onCancel()
+        configuration.close()
     }
 
     func performCancelCleanup() async {
@@ -95,7 +96,7 @@ class BaseGameFormViewModel {
             gameName: gameNameValidator.gameName.trimmingCharacters(in: .whitespacesAndNewlines),
         )
         gameInstaller.progress.reset()
-        configuration.actions.onCancel()
+        configuration.close()
     }
 
     func removeGameArtifacts(gameName: String) async {

@@ -112,7 +112,6 @@ struct GameSettingsConcurrentDownloadsRow: View {
     @Binding var draft: Double
 
     var body: some View {
-        @Bindable var gameSettingsManager = gameSettingsManager
         LabeledContent("settings.concurrent_downloads.label".localized()) {
             HStack {
                 Slider(
@@ -145,7 +144,6 @@ struct GameSettingsMemoryAllocationSection: View {
     @Binding var range: ClosedRange<Double>
 
     var body: some View {
-        @Bindable var gameSettingsManager = gameSettingsManager
         LabeledContent("settings.default_memory_allocation.label".localized()) {
             HStack {
                 MiniRangeSlider(

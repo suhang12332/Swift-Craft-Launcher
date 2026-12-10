@@ -24,18 +24,6 @@ struct MenuBarExtraContentView: View {
         gameActionsProvider.actions(for: game)
     }
 
-    /// Returns the SF Symbol name reflecting the game's current launch or running state.
-    private func gameStatusSymbolName(for game: GameVersionInfo) -> String {
-        switch actions(for: game).status {
-        case .launching:
-            return "progress.indicator"
-        case .running:
-            return "stop.fill"
-        case .stopped:
-            return "play.fill"
-        }
-    }
-
     var body: some View {
         Group {
             gamesSection
@@ -76,7 +64,7 @@ struct MenuBarExtraContentView: View {
         Menu {
             contextMenu
         } label: {
-            Image(systemName: gameStatusSymbolName(for: game))
+            Image(systemName: actions(for: game).status.symbolName)
             Text(game.gameName)
         }
     }

@@ -19,8 +19,7 @@ enum GarbageCollector: String, CaseIterable {
     var minimumJavaVersion: Int {
         switch self {
         case .g1gc: return 7
-        case .parallel: return 1
-        case .serial: return 1
+        case .parallel, .serial: return 1
         case .zgc: return 11
         case .shenandoah: return 12
         }

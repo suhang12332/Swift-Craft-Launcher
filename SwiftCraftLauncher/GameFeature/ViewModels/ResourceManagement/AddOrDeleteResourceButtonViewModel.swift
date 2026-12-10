@@ -7,7 +7,6 @@
 
 import Foundation
 import Observation
-import os
 import SwiftUI
 
 /// View model that manages the add, delete, and update actions for a Modrinth resource button.
@@ -18,7 +17,6 @@ final class AddOrDeleteResourceButtonViewModel {
     var isUpdateButtonLoading = false
     var projectPendingDeletion: ModrinthProject?
 
-    var activeAlert: ResourceButtonAlertType?
     var showGlobalResourceSheet = false
     var showModPackInstallSheet = false
     var showGameResourceInstallSheet = false

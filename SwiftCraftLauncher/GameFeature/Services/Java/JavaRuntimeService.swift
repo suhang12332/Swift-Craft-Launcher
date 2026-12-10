@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import ZIPFoundation
 
 /// Provides Java runtime version information and manifest URLs for the current platform.
 class JavaRuntimeService {
@@ -78,7 +77,7 @@ class JavaRuntimeService {
 
     private func fetchJavaRuntimeAPI() async throws -> [String: Any] {
         let url = URLConfig.API.JavaRuntime.allRuntimes
-        let data = try await fetchDataFromURL(url.absoluteString)
+        let data = try await APIClient.get(urlString: url.absoluteString)
 
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw GlobalError.validation(
@@ -89,17 +88,6 @@ class JavaRuntimeService {
         }
 
         return json
-    }
-
-    private func fetchDataFromURL(_ urlString: String) async throws -> Data {
-        guard let url = URL(string: urlString) else {
-            throw GlobalError.validation(
-                i18nKey: "error.network.invalid_url",
-                level: .notification,
-                message: "invalid URL: \(urlString)",
-            )
-        }
-        return try await APIClient.get(url: url)
     }
 
     private func getCurrentMacPlatform() -> String {

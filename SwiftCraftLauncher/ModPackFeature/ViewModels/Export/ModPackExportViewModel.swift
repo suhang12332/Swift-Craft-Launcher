@@ -90,21 +90,19 @@ class ModPackExportViewModel {
                 }
             }
 
-            await MainActor.run {
-                guard self.exportRunID == runID else { return }
-                if Task.isCancelled || result.error is CancellationError {
-                    return
-                }
-                if result.success {
-                    self.exportState = .completed
-                    AppLog.modPack.info("Modpack exported to temp location successfully: \(result.outputPath?.path ?? "unknown path")")
-                } else {
-                    self.cleanupTempFile()
-                    self.exportState = .idle
-                    self.exportError = result.message
-                    self.exportProgress = ModPackExporter.ExportProgress()
-                    AppLog.modPack.error("Modpack export failed: \(result.message)")
-                }
+            guard self.exportRunID == runID else { return }
+            if Task.isCancelled || result.error is CancellationError {
+                return
+            }
+            if result.success {
+                self.exportState = .completed
+                AppLog.modPack.info("Modpack exported to temp location successfully: \(result.outputPath?.path ?? "unknown path")")
+            } else {
+                self.cleanupTempFile()
+                self.exportState = .idle
+                self.exportError = result.message
+                self.exportProgress = ModPackExporter.ExportProgress()
+                AppLog.modPack.error("Modpack export failed: \(result.message)")
             }
         }
     }
@@ -155,17 +153,15 @@ class ModPackExportViewModel {
 
     /// Cleans up all export data and resets to the idle state.
     func cleanupAllData() {
-        resetExportState(resetFormat: true)
+        resetExportState()
     }
 
-    private func resetExportState(resetFormat: Bool) {
+    private func resetExportState() {
         cancelExport()
         modPackVersion = "1.0.0"
         summary = ""
         selectedURLs = []
-        if resetFormat {
-            currentExportFormat = DIContainer.shared.ui.gameSettingsManager.defaultModPackExportFormat
-        }
+        currentExportFormat = DIContainer.shared.ui.gameSettingsManager.defaultModPackExportFormat
     }
 
     private func cleanupTempFile() {

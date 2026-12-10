@@ -21,8 +21,6 @@ struct AddPlayerSheetView: View {
     var onLogin: (MinecraftProfileResponse) -> Void
     var onYggdrasilLogin: ((YggdrasilProfile) -> Void)?
 
-    @State private var isPremium: Bool = false
-    @State private var authenticatedProfile: MinecraftProfileResponse?
     @State private var viewModel = AddPlayerSheetViewModel()
 
     @Environment(\.openURL)
@@ -190,8 +188,6 @@ struct AddPlayerSheetView: View {
     private func clearAllData() {
         playerName = ""
         isPlayerNameValid = false
-        authenticatedProfile = nil
-        isPremium = false
         container.system.minecraftAuthService.clearAuthenticationData()
         container.system.yggdrasilAuthService.logout()
         viewModel.reset()

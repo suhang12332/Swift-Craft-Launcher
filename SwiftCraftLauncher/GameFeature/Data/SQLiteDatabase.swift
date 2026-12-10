@@ -211,6 +211,20 @@ class SQLiteDatabase: @unchecked Sendable {
         }
     }
 
+    /// Executes `sql` with a single string binding inside a transaction.
+    ///
+    /// - Parameters:
+    ///   - sql: The SQL statement to execute.
+    ///   - binding: The value bound to the statement's first parameter.
+    func execute(_ sql: String, binding: String) throws {
+        try transaction {
+            try withStatement(sql) { statement in
+                Self.bind(statement, index: 1, value: binding)
+                try stepDone(statement)
+            }
+        }
+    }
+
     /// Runs `body` with a prepared statement, entirely inside the database's critical section.
     ///
     /// Preparing, binding, stepping and finalizing happen while holding `lock`, so a statement
@@ -256,9 +270,22 @@ class SQLiteDatabase: @unchecked Sendable {
         return stmt
     }
 
-    /// The underlying database pointer.
-    var database: OpaquePointer? {
-        sync { db }
+    /// Steps a prepared statement, throwing unless it completes with `SQLITE_DONE`.
+    ///
+    /// Intended to be called from within ``withStatement(_:_:)`` or ``transaction(_:)``.
+    ///
+    /// - Parameter statement: A prepared statement that is expected to produce no rows.
+    /// - Throws: A ``GlobalError`` when `sqlite3_step` does not return `SQLITE_DONE`.
+    func stepDone(_ statement: OpaquePointer) throws {
+        let result = sqlite3_step(statement)
+        guard result == SQLITE_DONE else {
+            let errorMessage = db.map { String(cString: sqlite3_errmsg($0)) } ?? "Database not open"
+            throw GlobalError.validation(
+                i18nKey: "error.validation.sql_execution_failed",
+                level: .notification,
+                message: "SQLite step failed, expected SQLITE_DONE. Error: \(errorMessage)",
+            )
+        }
     }
 }
 

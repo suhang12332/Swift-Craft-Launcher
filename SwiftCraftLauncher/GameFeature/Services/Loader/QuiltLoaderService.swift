@@ -9,7 +9,7 @@ import Foundation
 
 /// Fetches and manages Quilt mod loader versions and profiles.
 enum QuiltLoaderService {
-    static let config = FabricLikeLoaderService.Config(
+    static let config = ModLoaderServiceConfig(
         gameLoader: .quilt,
         labelName: GameLoader.quilt.labelName,
         missingVersionErrorKey: "error.resource.quilt_missing_version",

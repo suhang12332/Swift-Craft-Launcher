@@ -9,49 +9,37 @@ import SwiftUI
 
 /// Shared installation form for local imports, direct URL downloads, and online projects.
 struct ModPackInstallView: View {
-    @State private var viewModel: ModPackInstallViewModel
-    @Environment(GameRepository.self)
-    private var gameRepository
+    @State private var lazyViewModel: LazyViewModel<ModPackInstallViewModel>
 
-    private let triggerConfirm: Binding<Bool>
-    private let triggerCancel: Binding<Bool>
+    private let formState: GameFormState
 
     init(
         source: ModPackInstallSource,
         configuration: GameFormConfiguration,
     ) {
-        triggerConfirm = configuration.triggerConfirm
-        triggerCancel = configuration.triggerCancel
+        formState = configuration.state
 
-        _viewModel = State(
-            wrappedValue: ModPackInstallViewModel(
-                source: source,
-                configuration: configuration,
-            ),
+        _lazyViewModel = State(
+            wrappedValue: LazyViewModel {
+                ModPackInstallViewModel(
+                    source: source,
+                    configuration: configuration,
+                )
+            },
         )
+    }
+
+    private var viewModel: ModPackInstallViewModel {
+        lazyViewModel.value
     }
 
     var body: some View {
         VStack {
             content
         }
-        .onAppear {
-            viewModel.setup(gameRepository: gameRepository)
-        }
-        .gameFormStateListeners(
-            viewModel: viewModel,
-            triggerConfirm: triggerConfirm,
-            triggerCancel: triggerCancel,
-        )
+        .gameFormLifecycle(viewModel: viewModel, state: formState)
         .onChange(of: viewModel.modPackInstallState.isInstalling) { _, _ in
             viewModel.updateParentState()
-        }
-        .onDisappear {
-            if viewModel.isCancellable {
-                viewModel.handleCancel()
-            } else {
-                viewModel.cleanupPreviewState()
-            }
         }
     }
 
@@ -235,14 +223,8 @@ struct ModPackInstallView: View {
 
     private var sharedSections: some View {
         ModPackInstallSharedSections(
-            gameName: Binding(
-                get: { viewModel.gameNameValidator.gameName },
-                set: { viewModel.gameNameValidator.gameName = $0 },
-            ),
-            isGameNameDuplicate: Binding(
-                get: { viewModel.gameNameValidator.isGameNameDuplicate },
-                set: { viewModel.gameNameValidator.isGameNameDuplicate = $0 },
-            ),
+            gameName: viewModel.gameNameValidator.gameNameBinding,
+            isGameNameDuplicate: viewModel.gameNameValidator.isGameNameDuplicateBinding,
             isGameNameInputDisabled: viewModel.isDownloading,
             showGameNameInput: true,
             gameInstaller: viewModel.gameInstaller,

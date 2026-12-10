@@ -43,24 +43,21 @@ final class GameLocalResourceViewModel {
         clearAllData()
     }
 
-    func updateContextOnRefreshToken(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
-        applyContext(game: game, query: query, localFilter: localFilter, forceResetDirectory: true)
-        refreshAllFiles()
-        resetPagination()
-        currentSearchText = searchText
-        Task { await loadPage(page: 1, append: false, searchText: currentSearchText) }
+    func updateContext(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
+        reloadContext(game: game, query: query, localFilter: localFilter, searchText: searchText)
     }
 
     func updateContextOnQueryChanged(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter) {
-        applyContext(game: game, query: query, localFilter: localFilter, forceResetDirectory: true)
-        refreshAllFiles()
-        resetPagination()
-        currentSearchText = ""
-        Task { await loadPage(page: 1, append: false, searchText: currentSearchText) }
+        reloadContext(game: game, query: query, localFilter: localFilter, searchText: "")
     }
 
-    func updateContextOnLocalFilterChanged(game: GameVersionInfo, query: String, localFilter: LocalResourceFilter, searchText: String) {
-        applyContext(game: game, query: query, localFilter: localFilter, forceResetDirectory: true)
+    private func reloadContext(
+        game: GameVersionInfo,
+        query: String,
+        localFilter: LocalResourceFilter,
+        searchText: String,
+    ) {
+        applyContext(game: game, query: query, localFilter: localFilter)
         refreshAllFiles()
         resetPagination()
         currentSearchText = searchText
@@ -140,14 +137,11 @@ final class GameLocalResourceViewModel {
         game: GameVersionInfo,
         query: String,
         localFilter: LocalResourceFilter,
-        forceResetDirectory: Bool,
     ) {
         self.game = game
         self.query = query
         self.localFilter = localFilter
-        if forceResetDirectory {
-            resourceDirectory = nil
-        }
+        resourceDirectory = nil
         initializeResourceDirectoryIfNeeded()
     }
 
@@ -308,19 +302,11 @@ final class GameLocalResourceViewModel {
         let isSearching = !effectiveSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let generationAtStart = searchGeneration
 
-        let (details, hasMore): ([ModrinthProjectDetail], Bool)
-        do {
-            (details, hasMore) = try await DIContainer.shared.core.modScanner.scanResourceFilesPageThrowing(
-                fileURLs: sourceFiles,
-                page: page,
-                pageSize: pageSize,
-            )
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.game.error("Failed to scan resource files (paged): \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            (details, hasMore) = ([], false)
-        }
+        let (details, hasMore) = await DIContainer.shared.core.modScanner.scanResourceFilesPage(
+            fileURLs: sourceFiles,
+            page: page,
+            pageSize: pageSize,
+        )
 
         guard generationAtStart == searchGeneration else { return }
 

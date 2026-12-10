@@ -9,25 +9,8 @@ import Foundation
 
 /// Shared implementation for Forge-family mod loaders (Forge and NeoForge).
 enum ForgeLikeLoaderService {
-    struct Config {
-        let gameLoader: GameLoader
-        let labelName: String
-        let missingVersionErrorKey: String
-    }
-
-    static func fetchSpecificProfile(config: Config, for minecraftVersion: String, loaderVersion: String) async throws -> ModrinthLoader {
-        let namespace = "\(config.gameLoader.displayName)-\(minecraftVersion)-\(loaderVersion)"
-
-        return try await CommonService.fetchLoaderProfile(
-            loaderId: config.gameLoader.modrinthLoaderId,
-            loaderVersion: loaderVersion,
-            namespace: namespace,
-            gameVersion: minecraftVersion,
-        )
-    }
-
     static func setupWithSpecificVersionThrowing(
-        config: Config,
+        config: ModLoaderServiceConfig,
         for gameVersion: String,
         loaderVersion: String,
         gameInfo: GameVersionInfo,
@@ -35,7 +18,7 @@ enum ForgeLikeLoaderService {
     ) async throws -> ModLoaderSetupResult {
         AppLog.game.info("Starting to set specified \(config.labelName) loader version: \(loaderVersion)")
 
-        let profile = try await fetchSpecificProfile(config: config, for: gameVersion, loaderVersion: loaderVersion)
+        let profile = try await config.fetchProfile(for: gameVersion, loaderVersion: loaderVersion)
         let librariesDirectory = AppPaths.librariesDirectory
         let fileManager = CommonFileManager()
 
@@ -66,20 +49,12 @@ enum ForgeLikeLoaderService {
             }
         }
 
-        let classpathString = CommonService.generateClasspath(from: profile, librariesDir: librariesDirectory)
-        let mainClass = profile.mainClass
-        guard let version = profile.version else {
-            throw GlobalError.installation(
-                i18nKey: config.missingVersionErrorKey,
-                level: .notification,
-                message: "\(config.labelName) profile missing version for game \(gameVersion), loaderVersion \(loaderVersion)",
-            )
-        }
-        return ModLoaderSetupResult(
-            loaderVersion: version,
-            classpath: classpathString,
-            mainClass: mainClass,
-            gameArguments: profile.arguments.game ?? [],
+        return try ModLoaderSetupResult(
+            profile: profile,
+            librariesDirectory: librariesDirectory,
+            config: config,
+            gameVersion: gameVersion,
+            loaderVersion: loaderVersion,
             jvmArguments: (profile.arguments.jvm ?? []).map {
                 $0.replacingJVMPlaceholders(gameVersion: gameVersion)
             },

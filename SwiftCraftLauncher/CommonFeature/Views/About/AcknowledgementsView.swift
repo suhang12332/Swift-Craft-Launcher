@@ -19,7 +19,7 @@ public struct AcknowledgementsView: View {
         ScrollView {
             LazyVStack(spacing: 16) {
                 if viewModel.isLoading {
-                    loadingView
+                    LoadingPlaceholderView()
                 } else {
                     librariesContent
                 }
@@ -32,13 +32,6 @@ public struct AcknowledgementsView: View {
         .onDisappear {
             viewModel.clearAllData()
         }
-    }
-
-    private var loadingView: some View {
-        VStack(spacing: 12) {
-            ProgressView().controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, minHeight: 100)
     }
 
     @ViewBuilder private var librariesContent: some View {
@@ -123,13 +116,9 @@ public struct AcknowledgementsView: View {
             .frame(width: avatarSize, height: avatarSize)
             .cornerRadius(avatarCornerRadius)
             .clipped()
-            .onDisappear {
-                URLCache.shared.removeCachedResponse(
-                    for: URLRequest(url: url),
-                )
-            }
+            .removeURLCacheOnDisappear(for: url)
         } else {
-            avatarPlaceholder()
+            AvatarPlaceholderView()
                 .frame(width: avatarSize, height: avatarSize)
                 .cornerRadius(avatarCornerRadius)
         }
@@ -139,27 +128,16 @@ public struct AcknowledgementsView: View {
     private func avatarImage(for phase: AsyncImagePhase) -> some View {
         switch phase {
         case .empty:
-            avatarPlaceholder(showLoading: true)
+            AvatarPlaceholderView(showLoading: true)
         case let .success(image):
             image
                 .resizable()
                 .scaledToFill()
         case .failure:
-            avatarPlaceholder()
+            AvatarPlaceholderView()
         @unknown default:
-            avatarPlaceholder()
+            AvatarPlaceholderView()
         }
-    }
-
-    private func avatarPlaceholder(showLoading: Bool = false) -> some View {
-        Rectangle()
-            .foregroundColor(.gray.opacity(0.3))
-            .overlay {
-                if showLoading {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-            }
     }
 
     private var errorView: some View {

@@ -19,7 +19,7 @@ struct ModPackInstallSharedSections: View {
     let showGameNameInput: Bool
 
     var gameInstaller: GameInstaller
-    var modPackInstallState: ModPackInstallState
+    let modPackInstallState: ModPackInstallState
 
     let lastParsedIndexInfo: ModrinthIndexInfo?
 

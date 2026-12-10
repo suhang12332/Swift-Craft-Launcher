@@ -7,7 +7,6 @@
 
 // Provides Minecraft server address resolution and connectivity checks.
 import Foundation
-import Network
 
 /// The status of a server connection check.
 enum ServerConnectionStatus: Sendable {

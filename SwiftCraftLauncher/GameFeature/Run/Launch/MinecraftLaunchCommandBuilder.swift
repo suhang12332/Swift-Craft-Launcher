@@ -226,7 +226,7 @@ enum MinecraftLaunchCommandBuilder {
     }
 
     private static func shouldIncludeLibrary(_ library: Library, minecraftVersion: String? = nil) -> Bool {
-        guard library.downloadable == true, library.includeInClasspath == true else {
+        guard library.downloadable, library.includeInClasspath else {
             return false
         }
 

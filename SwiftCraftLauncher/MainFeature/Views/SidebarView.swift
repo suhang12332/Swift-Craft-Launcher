@@ -24,7 +24,6 @@ public struct SidebarView: View {
     private var openSettings
 
     public var body: some View {
-        @Bindable var detailState = detailState
         let selection = Binding<SidebarItem?>(
             get: { detailState.selectedItem },
             set: { newValue in

@@ -61,7 +61,7 @@ class GameRepository {
         observeWorkingPath()
     }
 
-    private func initializeDatabase() async throws {
+    private func initializeDatabase() throws {
         let dataDir = AppPaths.dataDirectory
         try? FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
 
@@ -126,7 +126,7 @@ class GameRepository {
         let task = Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                try await initializeDatabase()
+                try initializeDatabase()
                 try await loadGamesThrowing()
                 await scanAllGamesModsDirectory()
                 await refreshWorkingPathOptions()
@@ -149,17 +149,7 @@ class GameRepository {
     }
 
     func addGame(_ game: GameVersionInfo) async throws {
-        let workingPath = currentWorkingPath
-        let gameToSave = game
-
-        try await Task.detached(priority: .userInitiated) {
-            try self.database.saveGame(gameToSave, workingPath: workingPath)
-        }.value
-
-        upsertGameInMemory(game, workingPath: workingPath)
-        await refreshWorkingPathOptions()
-
-        AppLog.game.info("Successfully added game: \(game.gameName) (working path: \(workingPath))")
+        try await persistGame(game, refreshWorkingPathOptions: true, action: "added")
     }
 
     func deleteGame(id: String) async throws {
@@ -236,16 +226,27 @@ class GameRepository {
     }
 
     func updateGame(_ game: GameVersionInfo) async throws {
+        try await persistGame(game, refreshWorkingPathOptions: false, action: "updated")
+    }
+
+    /// Persists `game` and updates the in-memory cache.
+    private func persistGame(
+        _ game: GameVersionInfo,
+        refreshWorkingPathOptions shouldRefreshWorkingPathOptions: Bool,
+        action: String,
+    ) async throws {
         let workingPath = currentWorkingPath
-        let gameToSave = game
 
         try await Task.detached(priority: .userInitiated) {
-            try self.database.saveGame(gameToSave, workingPath: workingPath)
+            try self.database.saveGame(game, workingPath: workingPath)
         }.value
 
         upsertGameInMemory(game, workingPath: workingPath)
+        if shouldRefreshWorkingPathOptions {
+            await refreshWorkingPathOptions()
+        }
 
-        AppLog.game.info("Successfully updated game: \(game.gameName) (working path: \(workingPath))")
+        AppLog.game.info("Successfully \(action) game: \(game.gameName) (working path: \(workingPath))")
     }
 
     private func upsertGameInMemory(_ game: GameVersionInfo, workingPath: String) {

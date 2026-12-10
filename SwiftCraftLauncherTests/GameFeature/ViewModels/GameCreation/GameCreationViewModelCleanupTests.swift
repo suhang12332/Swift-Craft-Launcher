@@ -12,15 +12,7 @@ import XCTest
 @MainActor
 final class GameCreationViewModelCleanupTests: XCTestCase {
     private func makeViewModel() -> GameCreationViewModel {
-        let config = GameFormConfiguration(
-            isDownloading: .constant(false),
-            isFormValid: .constant(false),
-            triggerConfirm: .constant(false),
-            triggerCancel: .constant(false),
-            onCancel: { },
-            onConfirm: { },
-        )
-        return GameCreationViewModel(configuration: config)
+        GameCreationViewModel(configuration: .standalone)
     }
 
     func testClearLoadedVersionsOnClose_resetsAllVersionState() {

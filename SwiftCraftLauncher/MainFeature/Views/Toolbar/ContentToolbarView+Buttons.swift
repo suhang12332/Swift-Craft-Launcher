@@ -28,7 +28,7 @@ struct AddGameToolbarButton: View {
     var body: some View {
         Button {
             if playerListViewModel.currentPlayer == nil {
-                container.ui.gameDialogsPresenter.installAlert = .noPlayer
+                container.ui.gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
             } else {
                 showForm.toggle()
             }
@@ -133,11 +133,13 @@ struct MinecraftFriendsToolbarButton: View {
     let currentPlayer: Player?
     let viewModel: MinecraftFriendsSheetViewModel
     @State private var presentation: MinecraftFriendsSheetPresentation?
+    @State private var host: MinecraftFriendsSheetHostAdapter?
 
     var body: some View {
         Button {
             guard let p = currentPlayer else { return }
             let host = MinecraftFriendsSheetHostAdapter(player: p)
+            self.host = host
             viewModel.prepare(playerId: p.id, host: host)
             presentation = MinecraftFriendsSheetPresentation(id: p.id)
         } label: {

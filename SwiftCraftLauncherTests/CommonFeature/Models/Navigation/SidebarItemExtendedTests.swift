@@ -74,6 +74,14 @@ final class SidebarItemExtendedTests: XCTestCase {
         XCTAssertNotEqual(a, b)
     }
 
+    func testKind_game() {
+        XCTAssertEqual(SidebarItem.game("test-game").kind, .game)
+    }
+
+    func testKind_resource() {
+        XCTAssertEqual(SidebarItem.resource(.mod).kind, .resource)
+    }
+
     func testResourceType_localizedName_notEmpty() {
         for type in ResourceType.allCases {
             let localizedName = type.localizedName.trimmingCharacters(in: .whitespacesAndNewlines)

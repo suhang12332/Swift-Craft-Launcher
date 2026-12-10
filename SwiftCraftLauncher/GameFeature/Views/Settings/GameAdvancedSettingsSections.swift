@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// A section for choosing the Java executable path for the current game.
 struct GameAdvancedSettingsJavaPathSection: View {

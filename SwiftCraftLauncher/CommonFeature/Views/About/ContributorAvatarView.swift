@@ -60,36 +60,21 @@ private struct AvatarRemoteImageView: View {
                             .resizable()
                             .scaledToFill()
                     case .empty:
-                        avatarPlaceholder(showLoading: true)
+                        AvatarPlaceholderView(showLoading: true)
                     case .failure:
-                        avatarPlaceholder()
+                        AvatarPlaceholderView()
                     @unknown default:
-                        avatarPlaceholder()
+                        AvatarPlaceholderView()
                     }
                 }
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(
-                        for: URLRequest(url: url),
-                    )
-                }
+                .removeURLCacheOnDisappear(for: url)
             } else {
-                avatarPlaceholder()
+                AvatarPlaceholderView()
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
     }
-}
-
-private func avatarPlaceholder(showLoading: Bool = false) -> some View {
-    Rectangle()
-        .foregroundColor(.gray.opacity(0.3))
-        .overlay {
-            if showLoading {
-                ProgressView()
-                    .controlSize(.small)
-            }
-        }
 }
 
 private func optimizedAvatarURL(from rawValue: String, size: CGFloat) -> URL? {

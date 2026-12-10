@@ -61,7 +61,7 @@ extension SkinToolDetailViewModel {
         let model = currentModel.rawValue
         Task {
             let path = await Task.detached(priority: .userInitiated) {
-                self.saveTempSkinFile(data: data)?.path
+                Self.saveTempSkinFile(data: data)?.path
             }.value
             self.selectedSkinPath = path
             self.updateHasChanges()
@@ -106,17 +106,7 @@ extension SkinToolDetailViewModel {
             Task { @MainActor in
                 guard let self else { return }
                 let tempURL = await Task.detached(priority: .userInitiated) { () -> URL? in
-                    do {
-                        let temporary = try TemporaryFile(
-                            purpose: .playerSkin,
-                            fileName: "temp_skin_\(UUID().uuidString).png",
-                        )
-                        try temporary.write(data)
-                        return temporary.url
-                    } catch {
-                        AppLog.player.error("Failed to save temporary skin file: \(error)")
-                        return nil
-                    }
+                    Self.saveTempSkinFile(data: data)
                 }.value
                 self.processSkinData(data, filePath: tempURL?.path)
             }
@@ -134,7 +124,7 @@ extension SkinToolDetailViewModel {
     }
 
     /// Saves skin data to a temporary file and returns the file URL.
-    nonisolated func saveTempSkinFile(data: Data) -> URL? {
+    nonisolated static func saveTempSkinFile(data: Data) -> URL? {
         do {
             let temporary = try TemporaryFile(
                 purpose: .playerSkin,

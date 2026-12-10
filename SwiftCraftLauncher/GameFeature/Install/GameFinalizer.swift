@@ -57,7 +57,7 @@ struct GameFinalizer {
         gameInfo: GameVersionInfo,
         manifest: MinecraftVersionManifest,
         loaderResult: LoaderResult?,
-    ) async throws -> GameVersionInfo {
+    ) throws -> GameVersionInfo {
         var updated = gameInfo
         updated.assetIndex = manifest.assetIndex.id
         updated.javaVersion = manifest.javaVersion.majorVersion

@@ -13,30 +13,15 @@ struct GameIconView: View {
     let game: GameVersionInfo
     let refreshTrigger: UUID
 
-    private var iconFileURL: URL? {
-        let trimmed = game.gameIcon.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-
-        let url = profileDir.appendingPathComponent(trimmed)
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue
-        else { return nil }
-
-        return url
-    }
-
     /// The icon URL with a cache-busting query parameter derived from `refreshTrigger`.
     private var iconURL: URL {
-        guard let baseURL = iconFileURL else { return profileDir }
-        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
-        components?.queryItems = [URLQueryItem(name: "refresh", value: refreshTrigger.uuidString)]
-        return components?.url ?? baseURL
+        guard let baseURL = game.iconFileURL else { return game.profileDirectory }
+        return GameIconURLResolver.cacheBustedURL(baseURL: baseURL, refreshTrigger: refreshTrigger)
     }
 
     var body: some View {
         Group {
-            if iconFileURL != nil {
+            if game.iconFileURL != nil {
                 AsyncImage(url: iconURL) { phase in
                     switch phase {
                     case .empty:
@@ -54,20 +39,12 @@ struct GameIconView: View {
                         EmptyView()
                     }
                 }
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(
-                        for: URLRequest(url: iconURL),
-                    )
-                }
+                .removeURLCacheOnDisappear(for: iconURL)
             } else {
                 iconPlaceholder
             }
         }
         .frame(width: 20, height: 20, alignment: .center)
-    }
-
-    private var profileDir: URL {
-        AppPaths.profileDirectory(gameName: game.gameName)
     }
 
     private var iconPlaceholder: some View {

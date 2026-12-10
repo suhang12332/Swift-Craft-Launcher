@@ -12,7 +12,6 @@ import TouchBarSupport
 struct MainView: View {
     @Environment(DIContainer.self)
     var container
-    @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var filterState = ResourceFilterState()
     @State private var detailState = ResourceDetailState()
     @State private var navigationHandler: SidebarNavigationHandler?
@@ -26,7 +25,7 @@ struct MainView: View {
     private var openSettings
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
+        NavigationSplitView {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 168, ideal: 168, max: 260)
         } content: {
@@ -36,7 +35,6 @@ struct MainView: View {
         }
         .environment(filterState)
         .environment(detailState)
-        .modPackImportSheet()
         .onChange(of: detailState.selectedItem) { oldValue, newValue in
             navigationHandler?.handleSidebarItemChange(from: oldValue, to: newValue)
         }
@@ -66,15 +64,6 @@ struct MainView: View {
             await loadInitialAppData()
         }
         .mainViewPresentations(container: container, detailState: detailState)
-        .gameCrashAlert()
-        .onOpenURL { url in
-            playerListViewModel.loadPlayersIfNeeded()
-            if playerListViewModel.currentPlayer == nil {
-                container.ui.gameDialogsPresenter.installAlert = .noPlayer
-            } else {
-                container.ui.openURLModPackImportPresenter.handle(url: url)
-            }
-        }
         .frame(minWidth: 900, minHeight: 500)
         .touchBarSupport(
             TouchBarSupportConfiguration.make(

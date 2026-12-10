@@ -47,7 +47,7 @@ extension GameAdvancedSettingsViewModel {
                 )
                 let scoped = globalError.withSource(.settings)
                 AppLog.game.error("Failed to auto-save game settings: \(scoped.localizedDescription)")
-                await MainActor.run { DIContainer.shared.core.errorHandler.handle(scoped) }
+                DIContainer.shared.core.errorHandler.handle(scoped)
             }
         }
     }

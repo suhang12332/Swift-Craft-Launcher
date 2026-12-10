@@ -22,62 +22,33 @@ struct DownloadProgressSection: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            gameDownloadProgressView
+            GameCoreDownloadProgressSections(gameInstaller: gameInstaller)
             modLoaderProgressView
         }
     }
 
-    private var gameDownloadProgressView: some View {
-        VStack(spacing: 24) {
-            progressSection(
-                title: "download.core.title".localized(),
-                phase: gameInstaller.progress.core,
-            )
-            progressSection(
-                title: "download.resources.title".localized(),
-                phase: gameInstaller.progress.resources,
-            )
-        }
-    }
-
     @ViewBuilder private var modLoaderProgressView: some View {
-        if let title = Self.loaderTitle(for: selectedModLoader) {
-            progressSection(
+        if let title = GameLoader.localizedTitle(for: selectedModLoader) {
+            DownloadProgressFormSection(
                 title: title,
                 phase: gameInstaller.progress.loader,
             )
         }
     }
+}
 
-    private func progressSection(
-        title: String,
-        phase: InstallProgressReporter.PhaseProgress,
-        version: String? = nil,
-    ) -> some View {
-        FormSection {
-            DownloadProgressRow(
-                title: title,
-                progress: phase.progress,
-                currentFile: phase.currentFile,
-                completed: phase.completed,
-                total: phase.total,
-                version: version,
-            )
-        }
-    }
+/// The core and asset download rows shared by game creation and modpack installation.
+struct GameCoreDownloadProgressSections: View {
+    var gameInstaller: GameInstaller
 
-    private static func loaderTitle(for loaderType: String) -> String? {
-        switch loaderType.lowercased() {
-        case GameLoader.fabric.displayName:
-            return "fabric.loader.title".localized()
-        case GameLoader.quilt.rawValue:
-            return "quilt.loader.title".localized()
-        case GameLoader.forge.displayName:
-            return "forge.loader.title".localized()
-        case GameLoader.neoforge.displayName:
-            return "neoforge.loader.title".localized()
-        default:
-            return nil
-        }
+    var body: some View {
+        DownloadProgressFormSection(
+            title: "download.core.title".localized(),
+            phase: gameInstaller.progress.core,
+        )
+        DownloadProgressFormSection(
+            title: "download.resources.title".localized(),
+            phase: gameInstaller.progress.resources,
+        )
     }
 }

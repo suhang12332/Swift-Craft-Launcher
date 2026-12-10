@@ -5,8 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
-
 // Displays log files as selectable chips with crash log highlighting.
 import SwiftUI
 

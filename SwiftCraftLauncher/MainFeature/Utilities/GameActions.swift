@@ -13,6 +13,23 @@ enum GameStatus {
     case stopped
     case launching
     case running
+
+    /// SF Symbol for the launch/stop action, or the launch progress indicator while starting.
+    var symbolName: String {
+        switch self {
+        case .stopped: "play.fill"
+        case .launching: "progress.indicator"
+        case .running: "stop.fill"
+        }
+    }
+
+    /// Localized title for the launch/stop action.
+    var actionTitle: String {
+        switch self {
+        case .stopped, .launching: "play.fill".localized()
+        case .running: "common.stop".localized()
+        }
+    }
 }
 
 /// Per-game commands and runtime state shared by menus, toolbar buttons, and the Touch Bar.

@@ -60,7 +60,7 @@ final class AddPlayerSheetViewModel {
         let canAdd = canAddOfflineAccount()
         guard canAdd else { return types }
 
-        if DIContainer.shared.ui.playerSettingsManager.enableOfflineLogin {
+        if DIContainer.shared.ui.playerSettingsManager.enableThirdPartyLogin {
             types.append(.yggdrasil)
         }
 

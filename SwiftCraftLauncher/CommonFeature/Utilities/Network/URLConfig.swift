@@ -292,8 +292,6 @@ enum URLConfig {
             static func webProjectURL(projectType: String) -> String {
                 let type = projectType.lowercased()
                 let pathPrefix = switch type {
-                case ResourceType.mod.rawValue:
-                    "mc-mods/"
                 case ResourceType.resourcepack.rawValue:
                     "texture-packs/"
                 case ResourceType.datapack.rawValue:

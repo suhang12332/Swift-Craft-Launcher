@@ -30,13 +30,7 @@ struct CapeTextureView: View {
                     .foregroundColor(.secondary)
             }
         }
-        .onDisappear {
-            if let url {
-                URLCache.shared.removeCachedResponse(
-                    for: URLRequest(url: url),
-                )
-            }
-        }
+        .removeURLCacheOnDisappear(for: url)
     }
 
     private func capeImageContent(image: Image) -> some View {
@@ -67,21 +61,15 @@ struct CapeTextureView: View {
 struct CapeSelectionView: View {
     let playerProfile: MinecraftProfileResponse?
     @Binding var selectedCapeId: String?
-    @Binding var selectedCapeImageURL: String?
-    @Binding var selectedCapeImage: NSImage?
     let onCapeSelected: (String?, String?) -> Void
 
     init(
         playerProfile: MinecraftProfileResponse?,
         selectedCapeId: Binding<String?>,
-        selectedCapeImageURL: Binding<String?>,
-        selectedCapeImage: Binding<NSImage?>,
         onCapeSelected: @escaping (String?, String?) -> Void,
     ) {
         self.playerProfile = playerProfile
         _selectedCapeId = selectedCapeId
-        _selectedCapeImageURL = selectedCapeImageURL
-        _selectedCapeImage = selectedCapeImage
         self.onCapeSelected = onCapeSelected
     }
 

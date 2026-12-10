@@ -6,9 +6,7 @@
 //
 
 import Foundation
-import SkinRenderKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// A sheet for managing the current player's skin and cape.
 struct SkinToolDetailView: View {
@@ -73,11 +71,11 @@ struct SkinToolDetailView: View {
             }
 
             SkinUploadSectionView(
-                currentModel: $viewModel.currentModel,
+                currentModel: viewModel.currentModel,
                 showingFileImporter: $viewModel.showingFileImporter,
-                selectedSkinImage: $viewModel.selectedSkinImage,
-                selectedSkinPath: $viewModel.selectedSkinPath,
-                currentSkinRenderImage: $viewModel.currentSkinRenderImage,
+                selectedSkinImage: viewModel.selectedSkinImage,
+                selectedSkinPath: viewModel.selectedSkinPath,
+                currentSkinRenderImage: viewModel.currentSkinRenderImage,
                 selectedCapeImage: $viewModel.selectedCapeImage,
                 showSkinLibrary: container.ui.playerSettingsManager.enableHistorySkinLibrary,
                 onSkinDropped: { image in
@@ -94,8 +92,6 @@ struct SkinToolDetailView: View {
             CapeSelectionView(
                 playerProfile: viewModel.playerProfile,
                 selectedCapeId: $viewModel.selectedCapeId,
-                selectedCapeImageURL: $viewModel.selectedCapeImageURL,
-                selectedCapeImage: $viewModel.selectedCapeImage,
             ) { id, imageURL in
                 viewModel.handleCapeSelection(id: id, imageURL: imageURL, resolvedPlayer: resolvedPlayer)
             }

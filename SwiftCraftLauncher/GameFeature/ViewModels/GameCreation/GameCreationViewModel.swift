@@ -6,12 +6,11 @@
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// View model for creating a new game instance, managing version selection, mod loader configuration, and game persistence.
 @MainActor
 @Observable
-class GameCreationViewModel: BaseGameFormViewModel {
+class GameCreationViewModel: BaseGameFormViewModel, GameFormContentViewModel {
     var selectedGameVersion = ""
     var versionTime = ""
     var selectedModLoader = GameLoader.vanilla.displayName {
@@ -85,5 +84,13 @@ class GameCreationViewModel: BaseGameFormViewModel {
         selectedLoaderVersion = ""
         versionTime = ""
         didInit = false
+    }
+
+    /// Cancels in-flight work and releases cached version data when the form closes.
+    func cleanupOnDisappear() {
+        if isCancellable {
+            handleCancel()
+        }
+        clearLoadedVersionsOnClose()
     }
 }

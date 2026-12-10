@@ -5,8 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import MinecraftFriendsKit
-
 /// System layer for IO heavy / network / runtime operations.
 /// `@unchecked Sendable`: immutable container; services are created through
 /// thread-safe `@Lazy` / `@MainActorLazy` wrappers.

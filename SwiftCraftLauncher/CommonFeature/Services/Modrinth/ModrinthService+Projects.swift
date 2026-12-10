@@ -24,9 +24,7 @@ extension ModrinthService {
         let url = URLConfig.API.Modrinth.project(id: id)
         let data = try await APIClient.get(url: url)
 
-        let decoder = JSONDecoder()
-        decoder.configureForModrinth()
-        var detail = try decoder.decode(ModrinthProjectDetail.self, from: data)
+        var detail = try decodeModrinth(ModrinthProjectDetail.self, from: data)
         let releaseGameVersions = detail.gameVersions.filter { CommonUtil.isReleaseVersionNumber($0) }
         let result = CommonUtil.sortMinecraftVersions(releaseGameVersions)
         detail.gameVersions = CommonUtil.versionsAtLeast(result)
@@ -38,9 +36,7 @@ extension ModrinthService {
         let url = URLConfig.API.Modrinth.projectV3(id: id)
         let data = try await APIClient.get(url: url)
 
-        let decoder = JSONDecoder()
-        decoder.configureForModrinth()
-        return try decoder.decode(ModrinthProjectDetailV3.self, from: data)
+        return try decodeModrinth(ModrinthProjectDetailV3.self, from: data)
     }
 
     static func fetchProjectVersionsThrowing(id: String) async throws -> [ModrinthProjectDetailVersion] {
@@ -53,9 +49,7 @@ extension ModrinthService {
         let url = URLConfig.API.Modrinth.version(id: id)
         let data = try await APIClient.get(url: url)
 
-        let decoder = JSONDecoder()
-        decoder.configureForModrinth()
-        return try decoder.decode([ModrinthProjectDetailVersion].self, from: data)
+        return try decodeModrinth([ModrinthProjectDetailVersion].self, from: data)
     }
 
     static func fetchProjectVersionsFilter(
@@ -88,8 +82,12 @@ extension ModrinthService {
         let url = URLConfig.API.Modrinth.versionId(versionId: id)
         let data = try await APIClient.get(url: url)
 
+        return try decodeModrinth(ModrinthProjectDetailVersion.self, from: data)
+    }
+
+    private static func decodeModrinth<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
         let decoder = JSONDecoder()
         decoder.configureForModrinth()
-        return try decoder.decode(ModrinthProjectDetailVersion.self, from: data)
+        return try decoder.decode(type, from: data)
     }
 }

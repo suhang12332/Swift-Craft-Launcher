@@ -372,31 +372,40 @@ enum PlayerSkinService {
         }
     }
 
+    /// Deletes the player's active profile resource at `url`, throwing on failure.
+    private static func deleteProfileResource(
+        _ url: URL,
+        operation: String,
+        player: Player,
+    ) async throws {
+        try validateAccessToken(player)
+        do {
+            _ = try await APIClient.delete(
+                url: url,
+                headers: [APIClient.Header.authorization: APIClient.bearer(player.authAccessToken)],
+            )
+        } catch let error as GlobalError where error.kind == .network {
+            try handleHTTPError(error, operation: operation)
+        }
+    }
+
     /// Hides the currently active cape, throwing on failure.
     ///
     /// Implements the [Mojang API hide cape](https://zh.minecraft.wiki/w/Mojang_API#hide-cape) specification.
     static func hideCapeThrowing(player: Player) async throws {
-        try validateAccessToken(player)
-        do {
-            _ = try await APIClient.delete(
-                url: URLConfig.API.Authentication.minecraftProfileActiveCape,
-                headers: [APIClient.Header.authorization: APIClient.bearer(player.authAccessToken)],
-            )
-        } catch let error as GlobalError where error.kind == .network {
-            try handleHTTPError(error, operation: "hide_cape")
-        }
+        try await deleteProfileResource(
+            URLConfig.API.Authentication.minecraftProfileActiveCape,
+            operation: "hide_cape",
+            player: player,
+        )
     }
 
     /// Resets the player's skin to the default, throwing on failure.
     static func resetSkinThrowing(player: Player) async throws {
-        try validateAccessToken(player)
-        do {
-            _ = try await APIClient.delete(
-                url: URLConfig.API.Authentication.minecraftProfileActiveSkin,
-                headers: [APIClient.Header.authorization: APIClient.bearer(player.authAccessToken)],
-            )
-        } catch let error as GlobalError where error.kind == .network {
-            try handleHTTPError(error, operation: "reset_skin")
-        }
+        try await deleteProfileResource(
+            URLConfig.API.Authentication.minecraftProfileActiveSkin,
+            operation: "reset_skin",
+            player: player,
+        )
     }
 }

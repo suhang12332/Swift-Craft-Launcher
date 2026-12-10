@@ -218,7 +218,7 @@ final class GameInstaller {
             specifiedLoaderVersion: specifiedLoaderVersion,
         )
 
-        var finalizedInfo = try await finalizer.finalize(
+        var finalizedInfo = try finalizer.finalize(
             gameInfo: baseGameInfo,
             manifest: manifest,
             loaderResult: loaderResult,

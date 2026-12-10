@@ -58,15 +58,13 @@ struct ResourceToolbarItems: View {
                 ) else {
                     return
                 }
-                await MainActor.run {
-                    applyProjectDetail(
-                        detail: detail,
-                        projectType: ResourceType.modpack.rawValue,
-                        versions: [],
-                        clientSide: "",
-                        serverSide: "",
-                    )
-                }
+                applyProjectDetail(
+                    detail: detail,
+                    projectType: ResourceType.modpack.rawValue,
+                    versions: [],
+                    clientSide: "",
+                    serverSide: "",
+                )
             } else {
                 guard let result = await ResourceDetailLoader.loadProjectDetail(
                     projectId: projectId,
@@ -75,16 +73,14 @@ struct ResourceToolbarItems: View {
                 ) else {
                     return
                 }
-                await MainActor.run {
-                    applyProjectDetail(
-                        detail: result.detail,
-                        compatibleGames: result.compatibleGames,
-                        projectType: result.detail.projectType,
-                        versions: result.detail.versions,
-                        clientSide: result.detail.clientSide,
-                        serverSide: result.detail.serverSide,
-                    )
-                }
+                applyProjectDetail(
+                    detail: result.detail,
+                    compatibleGames: result.compatibleGames,
+                    projectType: result.detail.projectType,
+                    versions: result.detail.versions,
+                    clientSide: result.detail.clientSide,
+                    serverSide: result.detail.serverSide,
+                )
             }
         }
     }
@@ -142,7 +138,7 @@ struct ResourceToolbarItems: View {
             Button {
                 if detailState.gameResourcesType == ResourceType.modpack.rawValue,
                    playerListViewModel.currentPlayer == nil {
-                    container.ui.gameDialogsPresenter.installAlert = .noPlayer
+                    container.ui.gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
                 } else {
                     isPreparingInstall = true
                     let task = openInstallSheet()
@@ -195,13 +191,7 @@ struct ResourceToolbarItems: View {
             .help("resource.open_in_browser".localized())
         } else {
             if detailState.gameType {
-                ResourceFilterMenus.dataSourceMenu(filterState: filterState)
-                    .disabled(
-                        detailState.gameResourcesType == ResourceType.minecraftJavaServer.rawValue,
-                    )
-                    .id(controlActiveState)
-                ResourceFilterMenus.favoritesFilterButton(filterState: filterState)
-                    .id(controlActiveState)
+                GameTypeFilterMenus()
             }
         }
     }

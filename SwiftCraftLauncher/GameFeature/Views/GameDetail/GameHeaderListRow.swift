@@ -95,25 +95,10 @@ struct GameHeaderListRow: View {
         )
     }
 
-    /// The URL of the icon file in the game profile directory.
-    private var iconFileURL: URL? {
-        let trimmed = game.gameIcon.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-
-        let url = profileDir.appendingPathComponent(trimmed)
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue
-        else { return nil }
-        return url
-    }
-
     /// A cache-busting URL that appends a refresh query parameter.
     private var iconDisplayURL: URL? {
-        guard let baseURL = iconFileURL else { return nil }
-        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
-        components?.queryItems = [URLQueryItem(name: "refresh", value: refreshTrigger.uuidString)]
-        return components?.url ?? baseURL
+        guard let baseURL = game.iconFileURL else { return nil }
+        return GameIconURLResolver.cacheBustedURL(baseURL: baseURL, refreshTrigger: refreshTrigger)
     }
 
     private var gameIcon: some View {
@@ -134,11 +119,7 @@ struct GameHeaderListRow: View {
                     }
                 }
                 .id(refreshTrigger)
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(
-                        for: URLRequest(url: iconURL),
-                    )
-                }
+                .removeURLCacheOnDisappear(for: iconURL)
             } else {
                 defaultIcon
             }
@@ -158,10 +139,6 @@ struct GameHeaderListRow: View {
             }
         }
         .applyPointerHandIfAvailable()
-    }
-
-    private var profileDir: URL {
-        AppPaths.profileDirectory(gameName: game.gameName)
     }
 
     private var renamePopover: some View {

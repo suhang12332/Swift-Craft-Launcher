@@ -20,7 +20,7 @@ struct AddOrDeleteResourceButton: View {
     @Environment(PlayerListViewModel.self)
     private var playerListViewModel
     @Binding var isResourceDisabled: Bool
-    @Binding var selectedItem: SidebarItem
+    let selectedItem: SidebarItem
 
     @State private var viewModel: AddOrDeleteResourceButtonViewModel
     @State private var serverToEdit: ServerAddress?
@@ -32,7 +32,7 @@ struct AddOrDeleteResourceButton: View {
         gameInfo: GameVersionInfo?,
         query: String,
         type: Bool,
-        selectedItem: Binding<SidebarItem>,
+        selectedItem: SidebarItem,
         scannedDetailIds: Set<String> = [],
         onScannedHashAdded: ((String) -> Void)? = nil,
         isResourceDisabled: Binding<Bool> = .constant(false),
@@ -43,7 +43,7 @@ struct AddOrDeleteResourceButton: View {
         self.gameInfo = gameInfo
         self.query = query
         self.type = type
-        _selectedItem = selectedItem
+        self.selectedItem = selectedItem
         self.scannedDetailIds = scannedDetailIds
         _isResourceDisabled = isResourceDisabled
 
@@ -69,7 +69,7 @@ struct AddOrDeleteResourceButton: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if isServer, type == false {
+            if isServer, !type {
                 ResourcePrimaryActionButton(
                     addButtonState: .idle,
                     type: false,
@@ -88,13 +88,13 @@ struct AddOrDeleteResourceButton: View {
 
             if !isServer {
                 LocalResourceUpdateButton(
-                    isVisible: type == false && viewModel.addButtonState == .update && !isResourceDisabled,
+                    isVisible: !type && viewModel.addButtonState == .update && !isResourceDisabled,
                     isUpdateButtonLoading: viewModel.isUpdateButtonLoading,
                     addButtonState: viewModel.addButtonState,
                     onTap: viewModel.handleUpdateTap,
                 )
                 LocalResourceToggle(
-                    isVisible: type == false,
+                    isVisible: !type,
                     isDisabled: viewModel.isDisabled,
                     onToggle: viewModel.toggleDisableState,
                 )

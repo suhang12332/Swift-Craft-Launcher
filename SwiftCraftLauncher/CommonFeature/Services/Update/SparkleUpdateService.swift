@@ -93,34 +93,28 @@ final class SparkleUpdateService: NSObject, SPUUpdaterDelegate, @unchecked Senda
 
     /// Checks for updates and displays the standard Sparkle UI.
     func checkForUpdatesWithUI() {
-        ensureUpdaterStarted()
-        guard let updater else {
-            AppLog.common.error("Updater not yet initialized")
-            return
-        }
-
-        if updater.sessionInProgress {
-            AppLog.common.error("Update session in progress, skipping duplicate update check")
-            return
-        }
-
-        updater.checkForUpdates()
+        readyUpdaterForCheck()?.checkForUpdates()
     }
 
     /// Checks for updates silently without showing any UI.
     func checkForUpdatesSilently() {
+        readyUpdaterForCheck()?.checkForUpdatesInBackground()
+    }
+
+    /// Ensures the updater is started and no update session is already in progress.
+    private func readyUpdaterForCheck() -> SPUUpdater? {
         ensureUpdaterStarted()
         guard let updater else {
             AppLog.common.error("Updater not yet initialized")
-            return
+            return nil
         }
 
         if updater.sessionInProgress {
             AppLog.common.error("Update session in progress, skipping duplicate update check")
-            return
+            return nil
         }
 
-        updater.checkForUpdatesInBackground()
+        return updater
     }
 }
 

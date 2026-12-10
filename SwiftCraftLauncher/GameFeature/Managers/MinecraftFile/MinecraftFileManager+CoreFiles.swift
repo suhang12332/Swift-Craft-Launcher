@@ -198,7 +198,7 @@ extension MinecraftFileManager {
         try FileManager.default.createDirectory(at: nativesDir, withIntermediateDirectories: true)
 
         if destinationURL.pathExtension == "jar" {
-            try await extractNativeLibrary(
+            try extractNativeLibrary(
                 jarURL: destinationURL,
                 nativesDir: nativesDir,
                 excludePatterns: library.extract?.exclude ?? [],
@@ -210,7 +210,7 @@ extension MinecraftFileManager {
         jarURL: URL,
         nativesDir: URL,
         excludePatterns: [String],
-    ) async throws {
+    ) throws {
         let fm = FileManager.default
         let temporary = try TemporaryDirectory(purpose: .minecraftNativeExtraction)
         defer { temporary.remove() }

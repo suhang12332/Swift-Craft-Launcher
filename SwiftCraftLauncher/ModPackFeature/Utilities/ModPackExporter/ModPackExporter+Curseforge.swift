@@ -79,7 +79,7 @@ extension ModPackExporter {
         files: [CurseForgeManifestBuilder.ManifestFile],
         modListItems: [CurseForgeModListItem],
         tempDir: URL,
-    ) async throws -> [String] {
+    ) throws -> [String] {
         let manifestJson = try CurseForgeManifestBuilder.build(
             gameInfo: params.gameInfo,
             modPackName: params.modPackName,

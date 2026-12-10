@@ -9,10 +9,10 @@ import SwiftUI
 
 /// Displays the application's about information including version and credits.
 public struct AboutView: View {
-    @State private var showingAcknowledgements: Bool
+    private let showingAcknowledgements: Bool
 
     public init(showingAcknowledgements: Bool = true) {
-        _showingAcknowledgements = State(initialValue: showingAcknowledgements)
+        self.showingAcknowledgements = showingAcknowledgements
     }
 
     private var appName: String { Bundle.main.appName }

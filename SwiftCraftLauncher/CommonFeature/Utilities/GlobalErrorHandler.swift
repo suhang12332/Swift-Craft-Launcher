@@ -241,12 +241,24 @@ extension GlobalError {
 extension GlobalError {
     /// Returns a copy of this error with the given source.
     func withSource(_ source: ErrorSource) -> GlobalError {
-        GlobalError(kind: kind, i18nKey: i18nKey, level: level, statusCode: statusCode, message: message, source: source, titleKey: titleKey)
+        copy(source: source, titleKey: titleKey)
     }
 
     /// Returns a copy of this error with a custom title key.
     func withTitleKey(_ titleKey: String?) -> GlobalError {
-        GlobalError(kind: kind, i18nKey: i18nKey, level: level, statusCode: statusCode, message: message, source: source, titleKey: titleKey)
+        copy(source: source, titleKey: titleKey)
+    }
+
+    private func copy(source: ErrorSource, titleKey: String?) -> GlobalError {
+        GlobalError(
+            kind: kind,
+            i18nKey: i18nKey,
+            level: level,
+            statusCode: statusCode,
+            message: message,
+            source: source,
+            titleKey: titleKey,
+        )
     }
 }
 

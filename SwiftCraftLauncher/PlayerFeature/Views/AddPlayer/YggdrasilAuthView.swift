@@ -20,7 +20,6 @@ struct YggdrasilAuthView: View {
     }
 
     var body: some View {
-        @Bindable var viewModel = viewModel
         VStack {
             if container.system.yggdrasilAuthService.currentServer == nil {
                 serverPickerSection

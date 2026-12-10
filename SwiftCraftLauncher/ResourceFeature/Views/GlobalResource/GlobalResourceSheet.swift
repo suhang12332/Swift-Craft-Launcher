@@ -58,15 +58,14 @@ struct GlobalResourceSheet: View {
 
     var body: some View {
         @Bindable var viewModel = viewModel
-        return CommonSheetView(
+        return ResourceInstallSheetScaffold(
+            viewModel: viewModel,
+            isPresented: $isPresented,
+            preloadedDetail: preloadedDetail,
             header: {
                 headerTitle
-                    .font(.headline)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             },
-            body: {
+            content: {
                 if let detail = preloadedDetail {
                     VStack {
                         ModrinthProjectTitleView(
@@ -82,36 +81,18 @@ struct GlobalResourceSheet: View {
                         )
                         if let game = viewModel.selectedGame {
                             if resourceType != ResourceType.minecraftJavaServer.rawValue {
-                                VersionPickerForSheet(
+                                ResourceInstallVersionSection(
                                     project: project,
                                     resourceType: resourceType,
-                                    selectedGame: game,
-                                    selectedVersion: $viewModel.selectedVersion,
-                                    availableVersions: $viewModel.availableVersions,
-                                    isLoading: $viewModel.isLoadingVersions,
-                                    mainVersionId: $viewModel.mainVersionId,
-                                ) { version in
-                                    viewModel.onVersionChanged(version)
-                                }
-                                if resourceType == ResourceType.mod.rawValue,
-                                   !viewModel.dependencyState.dependencies.isEmpty {
-                                    DependencySectionView(state: $viewModel.dependencyState)
-                                }
+                                    game: game,
+                                    showsDependencies: true,
+                                    viewModel: viewModel,
+                                )
                             }
                         }
                     }
                 }
             },
-            footer: {
-                ResourceInstallFooterView(
-                    projectDetail: preloadedDetail,
-                    viewModel: viewModel,
-                    isPresented: $isPresented,
-                )
-            },
         )
-        .onDisappear {
-            viewModel.cleanup()
-        }
     }
 }

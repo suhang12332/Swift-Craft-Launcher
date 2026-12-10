@@ -5,7 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import CryptoKit
 import Foundation
 
 /// Scans mod and resource files, resolving details from Modrinth and CurseForge.

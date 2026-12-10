@@ -17,49 +17,36 @@ private enum Constants {
 }
 
 struct GameCreationView: View {
-    @State private var viewModel: GameCreationViewModel
-    @Environment(GameRepository.self)
-    private var gameRepository
+    @State private var lazyViewModel: LazyViewModel<GameCreationViewModel>
 
-    private let triggerConfirm: Binding<Bool>
-    private let triggerCancel: Binding<Bool>
+    private let formState: GameFormState
     private let onRequestImagePicker: () -> Void
     private let onSetImagePickerHandler: (@escaping (Result<[URL], Error>) -> Void) -> Void
 
     init(
-        isDownloading: Binding<Bool>,
-        isFormValid: Binding<Bool>,
-        triggerConfirm: Binding<Bool>,
-        triggerCancel: Binding<Bool>,
-        isLoadingLoaderVersions: Binding<Bool> = .constant(false),
-        onCancel: @escaping () -> Void,
-        onConfirm: @escaping () -> Void,
+        configuration: GameFormConfiguration,
         onRequestImagePicker: @escaping () -> Void,
         onSetImagePickerHandler: @escaping (@escaping (Result<[URL], Error>) -> Void) -> Void,
     ) {
-        self.triggerConfirm = triggerConfirm
-        self.triggerCancel = triggerCancel
+        formState = configuration.state
         self.onRequestImagePicker = onRequestImagePicker
         self.onSetImagePickerHandler = onSetImagePickerHandler
-        let configuration = GameFormConfiguration(
-            isDownloading: isDownloading,
-            isFormValid: isFormValid,
-            triggerConfirm: triggerConfirm,
-            triggerCancel: triggerCancel,
-            isLoadingLoaderVersions: isLoadingLoaderVersions,
-            onCancel: onCancel,
-            onConfirm: onConfirm,
+        _lazyViewModel = State(
+            wrappedValue: LazyViewModel {
+                GameCreationViewModel(configuration: configuration)
+            },
         )
-        _viewModel = State(wrappedValue: GameCreationViewModel(configuration: configuration))
+    }
+
+    private var viewModel: GameCreationViewModel {
+        lazyViewModel.value
     }
 
     var body: some View {
         formContentView
-            .onAppear {
-                viewModel.setup(gameRepository: gameRepository)
+            .gameFormLifecycle(viewModel: viewModel, state: formState) {
                 onSetImagePickerHandler(viewModel.handleImagePickerResult)
             }
-            .gameFormStateListeners(viewModel: viewModel, triggerConfirm: triggerConfirm, triggerCancel: triggerCancel)
             .onChange(of: viewModel.selectedLoaderVersion) { oldValue, newValue in
                 if oldValue != newValue {
                     viewModel.updateParentState()
@@ -75,16 +62,6 @@ struct GameCreationView: View {
                     viewModel.handleGameVersionChange(newVersion)
                 }
             }
-            .onDisappear {
-                clearAllData()
-            }
-    }
-
-    private func clearAllData() {
-        if viewModel.isCancellable {
-            viewModel.handleCancel()
-        }
-        viewModel.clearLoadedVersionsOnClose()
     }
 
     private var formContentView: some View {
@@ -161,9 +138,7 @@ struct GameCreationView: View {
                             .controlSize(.small)
                     }
                 }
-                .onDisappear {
-                    URLCache.shared.removeCachedResponse(for: URLRequest(url: url))
-                }
+                .removeURLCacheOnDisappear(for: url)
                 .id(url.absoluteString)
             } else {
                 iconPlaceholderView
@@ -224,39 +199,20 @@ struct GameCreationView: View {
 
     private var loaderVersionPicker: some View {
         @Bindable var vm = viewModel
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("game.form.loader.version".localized())
-                    .font(.headline)
-                Spacer()
-                if viewModel.isLoadingLoaderVersions {
-                    ProgressView()
-                        .controlSize(.small)
-                        .scaleEffect(0.85)
-                }
-            }
-            CommonMenuPicker(
-                selection: $vm.selectedLoaderVersion,
-            ) {
-                ForEach(viewModel.availableLoaderVersions, id: \.self) { version in
-                    Text(version).tag(version)
-                }
-            }
-            .disabled(viewModel.gameInstaller.progress.isDownloading || viewModel.availableLoaderVersions.isEmpty)
-        }
+        return LoaderVersionPicker(
+            selection: $vm.selectedLoaderVersion,
+            versions: viewModel.availableLoaderVersions,
+            isLoading: viewModel.isLoadingLoaderVersions,
+            isDisabled: viewModel.gameInstaller.progress.isDownloading || viewModel.availableLoaderVersions.isEmpty,
+            spacing: 8,
+        )
     }
 
     private var gameNameSection: some View {
         FormSection {
             GameNameInputView(
-                gameName: Binding(
-                    get: { viewModel.gameNameValidator.gameName },
-                    set: { viewModel.gameNameValidator.gameName = $0 },
-                ),
-                isGameNameDuplicate: Binding(
-                    get: { viewModel.gameNameValidator.isGameNameDuplicate },
-                    set: { viewModel.gameNameValidator.isGameNameDuplicate = $0 },
-                ),
+                gameName: viewModel.gameNameValidator.gameNameBinding,
+                isGameNameDuplicate: viewModel.gameNameValidator.isGameNameDuplicateBinding,
                 isDisabled: viewModel.gameInstaller.progress.isDownloading,
             )
         }

@@ -66,10 +66,8 @@ struct VersionPickerForSheet: View {
                 try await loadVersionsThrowing()
             } catch {
                 let globalError = GlobalError.from(error)
-                _ = await MainActor.run {
-                    self.error = globalError
-                    isLoading = false
-                }
+                self.error = globalError
+                isLoading = false
             }
         }
     }
@@ -84,12 +82,10 @@ struct VersionPickerForSheet: View {
         }
 
         guard let game = selectedGame else {
-            _ = await MainActor.run {
-                availableVersions = []
-                selectedVersion = nil
-                mainVersionId = ""
-                isLoading = false
-            }
+            availableVersions = []
+            selectedVersion = nil
+            mainVersionId = ""
+            isLoading = false
             return
         }
 
@@ -100,15 +96,13 @@ struct VersionPickerForSheet: View {
             type: resourceType,
         )
 
-        _ = await MainActor.run {
-            availableVersions = filtered
-            selectedVersion = filtered.first
-            if let firstVersion = filtered.first {
-                mainVersionId = firstVersion.id
-            } else {
-                mainVersionId = ""
-            }
-            isLoading = false
+        availableVersions = filtered
+        selectedVersion = filtered.first
+        if let firstVersion = filtered.first {
+            mainVersionId = firstVersion.id
+        } else {
+            mainVersionId = ""
         }
+        isLoading = false
     }
 }

@@ -74,16 +74,7 @@ final class GameLoaderUpdateViewModel: BaseGameFormViewModel {
         selectedModLoader = existingGame.modLoader
         selectedLoaderVersion = existingGame.isVanilla ? "" : existingGame.modVersion
 
-        super.init(
-            configuration: GameFormConfiguration(
-                isDownloading: .constant(false),
-                isFormValid: .constant(false),
-                triggerConfirm: .constant(false),
-                triggerCancel: .constant(false),
-                onCancel: { },
-                onConfirm: { },
-            ),
-        )
+        super.init(configuration: .standalone)
     }
 
     /// Binds the repository and kicks off the initial loader-version fetch.

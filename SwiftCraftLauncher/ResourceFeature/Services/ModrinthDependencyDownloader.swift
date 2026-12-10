@@ -7,7 +7,6 @@
 
 import CFModrinthAdapterKit
 import Foundation
-import os
 
 /// Downloads Modrinth project dependencies and manages recursive and manual dependency resolution.
 enum ModrinthDependencyDownloader {

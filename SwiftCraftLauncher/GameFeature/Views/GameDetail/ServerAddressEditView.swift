@@ -5,8 +5,6 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import AppKit
-
 // A sheet for editing server address details including name, address, port, and options.
 import SwiftUI
 
