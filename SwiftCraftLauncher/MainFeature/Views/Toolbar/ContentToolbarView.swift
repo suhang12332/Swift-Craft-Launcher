@@ -22,10 +22,6 @@ public struct ContentToolbarView: ToolbarContent {
         playerListViewModel.currentPlayer
     }
 
-    private var isCurrentPlayerOnline: Bool {
-        currentPlayer?.isOnlineAccount ?? false
-    }
-
     public var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             AddGameToolbarButton()
@@ -34,7 +30,7 @@ public struct ContentToolbarView: ToolbarContent {
 
             AddPlayerToolbarButton()
 
-            if isCurrentPlayerOnline {
+            if currentPlayer?.isMicrosoftAccount == true {
                 SkinToolbarButton(
                     isLoadingSkin: viewModel.isLoadingSkin,
                     currentPlayer: currentPlayer,

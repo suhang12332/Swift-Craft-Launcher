@@ -23,11 +23,6 @@ public struct PlayerSettingsView: View {
         playerListViewModel.currentPlayer
     }
 
-    private var isMinecraftAccount: Bool {
-        guard let p = currentPlayer else { return false }
-        return p.isOnlineAccount
-    }
-
     public var body: some View {
         Form {
             PlayerSettingsEphemeralLoginRow()
@@ -37,7 +32,7 @@ public struct PlayerSettingsView: View {
                 PlayerSettingsAuthlibInjectorRow(viewModel: viewModel)
                 spacerView()
             }
-            if isMinecraftAccount {
+            if currentPlayer?.isMicrosoftAccount == true {
                 PlayerSettingsHistorySkinLibraryRow()
             }
         }

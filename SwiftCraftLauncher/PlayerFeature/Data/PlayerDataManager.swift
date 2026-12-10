@@ -23,7 +23,7 @@ class PlayerDataManager {
     /// - Parameters:
     ///   - name: The player's display name.
     ///   - uuid: A unique identifier. An offline UUID is generated when this is `nil`.
-    ///   - isOnline: A Boolean value indicating whether this is an online account.
+    ///   - isOnline: Whether the account uses Microsoft authentication and should persist its Keychain credential.
     ///   - avatarName: The avatar image name or URL.
     ///   - accToken: The access token for online authentication.
     ///   - refreshToken: The refresh token for online authentication.
