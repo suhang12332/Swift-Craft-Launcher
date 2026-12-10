@@ -25,7 +25,6 @@ struct YggdrasilAuthView: View {
                 serverPickerSection
             } else {
                 authStateSection
-                    .padding(.vertical, 20)
             }
         }
         .onChange(of: viewModel.selectedOption) { _, newValue in
@@ -68,18 +67,21 @@ struct YggdrasilAuthView: View {
     }
 
     @ViewBuilder private var authStateSection: some View {
-        switch container.system.yggdrasilAuthService.authState {
-        case .idle:
-            notAuthenticatedView
-        case .waitingForBrowser:
-            waitingForBrowserView
-        case .processing:
-            exchangingCodeView
-        case let .authenticated(profile):
-            authenticatedView(profile: profile)
-        case let .error(message):
-            failedView(message: message)
+        VStack(spacing: 20) {
+            switch container.system.yggdrasilAuthService.authState {
+            case .idle:
+                notAuthenticatedView
+            case .waitingForBrowser:
+                waitingForBrowserView
+            case .processing:
+                exchangingCodeView
+            case let .authenticated(profile):
+                authenticatedView(profile: profile)
+            case let .error(message):
+                failedView(message: message)
+            }
         }
+        .padding()
     }
 
     private var notAuthenticatedView: some View {

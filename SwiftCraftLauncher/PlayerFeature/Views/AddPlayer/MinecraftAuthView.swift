@@ -17,16 +17,12 @@ struct MinecraftAuthView: View {
             switch container.system.minecraftAuthService.authState {
             case .idle:
                 notAuthenticatedView
-
             case .waitingForBrowser:
                 waitingForBrowserAuthView
-
             case .processing:
                 processingAuthCodeView
-
             case let .authenticated(profile):
                 authenticatedView(profile: profile)
-
             case let .error(message):
                 errorView(message: message)
             }
