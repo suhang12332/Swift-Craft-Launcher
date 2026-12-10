@@ -35,10 +35,7 @@ struct GameContextMenu: View {
 
         if showsLaunchControls {
             Button(action: gameActions.toggleGameState) {
-                Label(
-                    gameActions.isRunning ? "common.stop".localized() : "play.fill".localized(),
-                    systemImage: gameActions.isRunning ? "stop.fill" : "play.fill",
-                )
+                Label(gameActions.status.actionTitle, systemImage: gameActions.status.symbolName)
             }
             .disabled(!gameActions.canLaunch)
 

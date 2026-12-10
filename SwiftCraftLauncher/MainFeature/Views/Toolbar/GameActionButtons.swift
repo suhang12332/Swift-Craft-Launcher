@@ -29,24 +29,16 @@ struct GameActionButtons: View {
 
         Group {
             Button(action: gameActions.toggleGameState) {
-                switch gameActions.status {
-                case .launching:
+                if gameActions.status == .launching {
                     ProgressView()
                         .controlSize(.small)
-                case .running:
-                    Label("common.stop".localized(), systemImage: "stop.fill")
-                        .applyReplaceTransition()
-                case .stopped:
-                    Label("play.fill".localized(), systemImage: "play.fill")
+                } else {
+                    Label(gameActions.status.actionTitle, systemImage: gameActions.status.symbolName)
                         .applyReplaceTransition()
                 }
             }
             .id(controlActiveState)
-            .help(
-                gameActions.status == .running
-                    ? "common.stop"
-                    : (gameActions.status == .launching ? "" : "play.fill"),
-            )
+            .help(gameActions.status.actionTitle)
             .disabled(gameActions.isLaunching)
 
             if !detailState.gameType,
