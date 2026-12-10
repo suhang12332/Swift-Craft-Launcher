@@ -66,7 +66,7 @@ struct YggdrasilAuthView: View {
         }
     }
 
-    @ViewBuilder private var authStateSection: some View {
+    private var authStateSection: some View {
         VStack(spacing: 20) {
             switch container.system.yggdrasilAuthService.authState {
             case .idle:

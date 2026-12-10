@@ -14,17 +14,7 @@ import SwiftUI
 struct AuthenticatedProfileView<NameContent: View>: View {
     let skinURL: String?
     let uuid: String
-    let nameContent: NameContent
-
-    init(
-        skinURL: String?,
-        uuid: String,
-        @ViewBuilder nameContent: () -> NameContent,
-    ) {
-        self.skinURL = skinURL
-        self.uuid = uuid
-        self.nameContent = nameContent()
-    }
+    @ViewBuilder let nameContent: NameContent
 
     var body: some View {
         VStack(spacing: 20) {
