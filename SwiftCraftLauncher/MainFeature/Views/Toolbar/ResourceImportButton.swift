@@ -33,6 +33,14 @@ struct ResourceImportButton: View {
         gameResourcesType.lowercased() == ResourceType.minecraftJavaServer.rawValue
     }
 
+    private var resourceType: LocalResourceInstaller.LocalResourceType {
+        switch gameResourcesType.lowercased() {
+        case "datapack": .datapack
+        case "resourcepack": .resourcepack
+        default: .mod
+        }
+    }
+
     var body: some View {
         if isServer {
             Button {
@@ -53,14 +61,9 @@ struct ResourceImportButton: View {
             .help("common.import".localized())
             .fileImporter(
                 isPresented: $showImporter,
-                allowedContentTypes: {
-                    var types: [UTType] = []
-                    if let jarType = UTType(filenameExtension: "jar") {
-                        types.append(jarType)
-                    }
-                    types.append(.zip)
-                    return types
-                }(),
+                allowedContentTypes: resourceType.allowedExtensions.compactMap {
+                    UTType(filenameExtension: $0)
+                },
                 allowsMultipleSelection: true,
             ) { result in
                 switch result {
@@ -101,7 +104,7 @@ struct ResourceImportButton: View {
             return
         }
 
-        let allowedExtensions = ["jar", "zip"]
+        let allowedExtensions = resourceType.allowedExtensions
         var importedCount = 0
 
         for fileURL in urls {
@@ -118,13 +121,7 @@ struct ResourceImportButton: View {
 
                 try LocalResourceInstaller.install(
                     fileURL: fileURL,
-                    resourceType: {
-                        switch queryLowercased {
-                        case "datapack": return .datapack
-                        case "resourcepack": return .resourcepack
-                        default: return .mod
-                        }
-                    }(),
+                    resourceType: resourceType,
                     gameRoot: gameRoot,
                 )
                 importedCount += 1
