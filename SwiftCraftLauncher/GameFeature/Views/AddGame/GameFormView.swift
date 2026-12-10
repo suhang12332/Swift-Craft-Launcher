@@ -72,7 +72,7 @@ struct GameFormView: View {
                                     configuration: configuration,
                                 )
                             } else {
-                                Text(verbatim: "Mod pack installation is unavailable.")
+                                Text("modpack.install.unavailable".localized())
                             }
                         }
                         .id(source.id)
