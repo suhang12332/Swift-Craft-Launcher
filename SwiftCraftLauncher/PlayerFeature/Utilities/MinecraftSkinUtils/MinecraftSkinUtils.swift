@@ -50,7 +50,7 @@ struct MinecraftSkinUtils: View {
                 ProgressView()
                     .controlSize(.small)
             } else if error != nil {
-                fallbackIcon
+                SkinAvatarPlaceholder(size: size)
             }
         }
         .frame(width: size, height: size)
@@ -77,17 +77,6 @@ struct MinecraftSkinUtils: View {
             loadTask?.cancel()
             loadTask = nil
         }
-    }
-
-    private var fallbackIcon: some View {
-        Image(systemName: "person.fill")
-            .resizable()
-            .interpolation(.none)
-            .frame(width: size * 0.6, height: size * 0.6)
-            .foregroundStyle(.secondary)
-            .frame(width: size, height: size)
-            .background(Color(nsColor: .controlBackgroundColor))
-            .clipShape(Circle())
     }
 
     private func avatarLayers(for cache: RenderedImageCache) -> some View {
@@ -174,5 +163,17 @@ struct MinecraftSkinUtils: View {
                 DIContainer.shared.core.errorHandler.handle(globalError)
             }
         }
+    }
+}
+
+/// A circular placeholder shown when no skin is available.
+struct SkinAvatarPlaceholder: View {
+    let size: CGFloat
+    var body: some View {
+        Image(systemName: "person.crop.circle.badge.xmark")
+            .font(.system(size: size * 0.8))
+            .symbolRenderingMode(.multicolor)
+            .symbolVariant(.none)
+            .foregroundColor(.secondary)
     }
 }
