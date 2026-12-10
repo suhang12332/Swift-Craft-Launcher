@@ -24,25 +24,13 @@ struct PlayerInfoSectionView: View {
                     )
                     Text(player.name).font(.title2.bold())
 
-                    HStack(spacing: 4) {
+                    CommonMenuPicker(selection: $currentModel) {
                         Text("skin.classic".localized())
-                            .font(.caption)
-                            .foregroundColor(currentModel == .classic ? .primary : .secondary)
-
-                        Toggle(isOn: Binding(
-                            get: { currentModel == .slim },
-                            set: { currentModel = $0 ? .slim : .classic },
-                        )) {
-                            EmptyView()
-                        }
-                        .labelsHidden()
-                        .toggleStyle(.switch)
-                        .controlSize(.mini)
-
+                            .tag(PlayerSkinService.PublicSkinInfo.SkinModel.classic)
                         Text("skin.slim".localized())
-                            .font(.caption)
-                            .foregroundColor(currentModel == .slim ? .primary : .secondary)
+                            .tag(PlayerSkinService.PublicSkinInfo.SkinModel.slim)
                     }
+                    .fixedSize()
                 }
             } else {
                 ContentUnavailableView(
