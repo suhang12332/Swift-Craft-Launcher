@@ -35,7 +35,6 @@ struct MainView: View {
         }
         .environment(filterState)
         .environment(detailState)
-        .modPackImportSheet()
         .onChange(of: detailState.selectedItem) { oldValue, newValue in
             navigationHandler?.handleSidebarItemChange(from: oldValue, to: newValue)
         }
@@ -65,15 +64,6 @@ struct MainView: View {
             await loadInitialAppData()
         }
         .mainViewPresentations(container: container, detailState: detailState)
-        .gameCrashAlert()
-        .onOpenURL { url in
-            playerListViewModel.loadPlayersIfNeeded()
-            if playerListViewModel.currentPlayer == nil {
-                container.ui.gameDialogsPresenter.installAlert = .noPlayer
-            } else {
-                container.ui.openURLModPackImportPresenter.handle(url: url)
-            }
-        }
         .frame(minWidth: 900, minHeight: 500)
         .touchBarSupport(
             TouchBarSupportConfiguration.make(

@@ -16,6 +16,9 @@ struct MainViewPresentationModifier: ViewModifier {
     @Environment(GameRepository.self)
     private var gameRepository
 
+    @Environment(PlayerListViewModel.self)
+    private var playerListViewModel
+
     @State private var memoryPressureAlertPresenter: MemoryPressureAlertPresenter
     @State private var authlibInjectorMissingPresenter: AuthlibInjectorMissingPresenter
     @State private var startupAnnouncementViewModel = StartupAnnouncementViewModel()
@@ -37,6 +40,9 @@ struct MainViewPresentationModifier: ViewModifier {
     func body(content: Content) -> some View {
         @Bindable var gameDialogsPresenter = gameDialogsPresenter
         @Bindable var detailState = detailState
+        let gameSessionStore = container.core.gameSessionStore
+        let pendingCrashDirectory = gameSessionStore.pendingCrashDirectory
+
         content
             .sheet(item: $gameDialogsPresenter.gameForExport) { game in
                 ModPackExportSheet(gameInfo: game)
@@ -44,6 +50,15 @@ struct MainViewPresentationModifier: ViewModifier {
             .sheet(item: $gameDialogsPresenter.gamePendingLoaderUpdate) { game in
                 GameLoaderUpdateView(gameInfo: game, mode: gameDialogsPresenter.pendingLoaderUpdateMode)
                     .presentationBackgroundInteraction(.automatic)
+            }
+            .modPackImportSheet()
+            .onOpenURL { url in
+                playerListViewModel.loadPlayersIfNeeded()
+                if playerListViewModel.currentPlayer == nil {
+                    gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
+                } else {
+                    container.ui.openURLModPackImportPresenter.handle(url: url)
+                }
             }
             .task {
                 await startupAnnouncementViewModel.checkAnnouncementIfNeeded()
@@ -60,7 +75,7 @@ struct MainViewPresentationModifier: ViewModifier {
             .sheet(isPresented: $showStartupInfo) {
                 StartupInfoSheetView(announcementData: startupAnnouncementViewModel.announcementData)
             }
-            .alert(item: $gameDialogsPresenter.installAlert) { $0.alert }
+            .alert(item: $gameDialogsPresenter.resourcePreconditionAlert) { $0.alert }
             .deleteConfirmationDialog(
                 pendingDeletion: $gameDialogsPresenter.gamePendingDeletion,
                 title: "delete.title".localized(),
@@ -76,6 +91,23 @@ struct MainViewPresentationModifier: ViewModifier {
                     )
                 },
             )
+            .presenterAlert(
+                isPresented: Binding(
+                    get: { pendingCrashDirectory != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            gameSessionStore.pendingCrashDirectory = nil
+                        }
+                    },
+                ),
+                title: "error.game_launch.game_crashed".localized(),
+                message: "error.game_launch.game_crashed.description".localized(),
+                primaryTitle: "menu.open.log".localized(),
+            ) {
+                if let pendingCrashDirectory {
+                    NSWorkspace.shared.open(pendingCrashDirectory)
+                }
+            }
             .presenterAlert(
                 isPresented: memoryPressureAlertPresenter.asBinding(),
                 title: "game_launch.memory_pressure.title".localized(),

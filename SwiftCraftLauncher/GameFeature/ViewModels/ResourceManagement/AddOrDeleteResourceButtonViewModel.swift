@@ -17,7 +17,6 @@ final class AddOrDeleteResourceButtonViewModel {
     var isUpdateButtonLoading = false
     var projectPendingDeletion: ModrinthProject?
 
-    var activeAlert: ResourceButtonAlertType?
     var showGlobalResourceSheet = false
     var showModPackInstallSheet = false
     var showGameResourceInstallSheet = false

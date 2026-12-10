@@ -117,7 +117,7 @@ extension AddOrDeleteResourceButtonViewModel {
             if type {
                 if query == ResourceType.modpack.rawValue {
                     if playerListViewModel?.currentPlayer == nil {
-                        DIContainer.shared.ui.gameDialogsPresenter.installAlert = .noPlayer
+                        DIContainer.shared.ui.gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
                         return
                     }
                     addButtonState = .loading
@@ -126,7 +126,7 @@ extension AddOrDeleteResourceButtonViewModel {
                 }
 
                 if gameRepository?.games.isEmpty ?? true {
-                    activeAlert = .noGame
+                    DIContainer.shared.ui.gameDialogsPresenter.resourcePreconditionAlert = .noGame
                     return
                 }
             } else {

@@ -28,7 +28,7 @@ struct AddGameToolbarButton: View {
     var body: some View {
         Button {
             if playerListViewModel.currentPlayer == nil {
-                container.ui.gameDialogsPresenter.installAlert = .noPlayer
+                container.ui.gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
             } else {
                 showForm.toggle()
             }

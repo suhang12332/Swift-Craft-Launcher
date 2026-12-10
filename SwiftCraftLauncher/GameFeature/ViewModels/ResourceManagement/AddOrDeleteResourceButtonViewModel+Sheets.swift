@@ -89,7 +89,7 @@ extension AddOrDeleteResourceButtonViewModel {
         preloadedCompatibleGames = result.compatibleGames
 
         if preloadedCompatibleGames.isEmpty {
-            activeAlert = .noCompatibleGame
+            DIContainer.shared.ui.gameDialogsPresenter.resourcePreconditionAlert = .noCompatibleGame
         } else {
             showGlobalResourceSheet = true
         }

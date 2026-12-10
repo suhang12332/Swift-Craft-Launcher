@@ -138,7 +138,7 @@ struct ResourceToolbarItems: View {
             Button {
                 if detailState.gameResourcesType == ResourceType.modpack.rawValue,
                    playerListViewModel.currentPlayer == nil {
-                    container.ui.gameDialogsPresenter.installAlert = .noPlayer
+                    container.ui.gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
                 } else {
                     isPreparingInstall = true
                     let task = openInstallSheet()
