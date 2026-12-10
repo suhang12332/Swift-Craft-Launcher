@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import os
 import SwiftUI
 
 /// Handles Microsoft OAuth authentication for Minecraft accounts.
@@ -19,7 +18,8 @@ final class MinecraftAuthService {
     let clientId = AppConstants.minecraftClientId
     let scope = AppConstants.minecraftScope
 
-    let refreshTasksLock = OSAllocatedUnfairLock<[String: Task<Player, Error>]>(initialState: [:])
+    /// In-flight refreshes keyed by player ID, used to deduplicate concurrent token refreshes.
+    @ObservationIgnored var refreshTasks: [String: Task<Player, Error>] = [:]
 
     private let authorizationFlow = OAuth2AuthorizationFlow()
 
