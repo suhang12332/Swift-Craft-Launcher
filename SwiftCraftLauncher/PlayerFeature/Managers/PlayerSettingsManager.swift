@@ -10,9 +10,9 @@ import SwiftUI
 /// Manages player-related settings persisted in `UserDefaults`.
 @Observable
 final class PlayerSettingsManager {
-    /// A Boolean value indicating whether offline login is allowed in the launcher.
-    var enableOfflineLogin: Bool = Defaults.loadBool(forKey: AppConstants.UserDefaultsKeys.enableOfflineLogin) {
-        didSet { Defaults.save(enableOfflineLogin, forKey: AppConstants.UserDefaultsKeys.enableOfflineLogin) }
+    /// A Boolean value indicating whether third-party (Yggdrasil) login is enabled.
+    var enableThirdPartyLogin: Bool = Defaults.loadBool(forKey: AppConstants.UserDefaultsKeys.enableThirdPartyLogin) {
+        didSet { Defaults.save(enableThirdPartyLogin, forKey: AppConstants.UserDefaultsKeys.enableThirdPartyLogin) }
     }
 
     /// A Boolean value indicating whether to use an ephemeral browser session for web login.

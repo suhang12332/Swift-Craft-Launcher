@@ -32,7 +32,7 @@ public struct PlayerSettingsView: View {
         Form {
             PlayerSettingsEphemeralLoginRow()
             if canAddOffline {
-                PlayerSettingsOfflineLoginRow()
+                PlayerSettingsThirdPartyLoginRow()
                 PlayerSettingsDefaultSkinServerRow()
                 PlayerSettingsAuthlibInjectorRow(viewModel: viewModel)
                 spacerView()
