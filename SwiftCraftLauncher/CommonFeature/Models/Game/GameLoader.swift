@@ -39,6 +39,9 @@ enum GameLoader: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// The Modrinth loader identifier for vanilla (no mod loader).
+    static let modrinthVanillaLoaderId = "minecraft"
+
     /// The Modrinth API loader identifier.
     var modrinthLoaderId: String {
         switch self {

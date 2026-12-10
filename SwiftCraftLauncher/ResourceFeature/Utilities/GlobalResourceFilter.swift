@@ -37,7 +37,7 @@ func filterCompatibleGames(
                 return supportedVersions.contains(game.gameVersion)
             case (ResourceType.resourcepack.rawValue, _) where game.isVanilla:
                 return supportedVersions.contains(game.gameVersion)
-                    && supportedLoaders.contains("minecraft")
+                    && supportedLoaders.contains(GameLoader.modrinthVanillaLoaderId)
             case (ResourceType.resourcepack.rawValue, _),
                  (ResourceType.minecraftJavaServer.rawValue, _):
                 return supportedVersions.contains(game.gameVersion)
