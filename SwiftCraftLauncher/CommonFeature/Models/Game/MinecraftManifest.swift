@@ -56,6 +56,13 @@ struct Arguments: Codable {
     let game: [String]?
     let jvm: [String]?
 
+    /// JVM arguments used by versions that predate the `arguments` manifest field.
+    static let legacyJvmArguments = [
+        "-Djava.library.path=${natives_directory}",
+        "-cp",
+        "${classpath}",
+    ]
+
     init() {
         game = nil
         jvm = nil

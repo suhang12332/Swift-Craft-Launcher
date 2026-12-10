@@ -33,12 +33,13 @@ struct Player: Identifiable, Equatable, Codable {
         set { profile.isCurrent = newValue }
     }
 
-    /// A Boolean value indicating whether this is an online-authenticated account.
+    /// A Boolean value indicating whether this is a Microsoft (official) account.
     ///
-    /// When an ``AuthCredential`` is available, the account is considered online.
+    /// When an ``AuthCredential`` is available, the account is considered a Microsoft account.
     /// For players without a credential, this property checks whether the avatar is
-    /// a remote URL and the player is not listed in the offline server map.
-    var isOnlineAccount: Bool {
+    /// a remote URL and the player is not listed in the offline server map (third-party
+    /// Yggdrasil accounts are tracked there).
+    var isMicrosoftAccount: Bool {
         if credential != nil {
             return true
         }
@@ -83,7 +84,7 @@ struct Player: Identifiable, Equatable, Codable {
     ///   - name: The player's display name.
     ///   - uuid: A unique identifier for the player. A UUID is generated when this is `nil`.
     ///   - avatar: An avatar name or URL. A default is used when this is `nil`.
-    ///   - credential: An authentication credential for online accounts.
+    ///   - credential: An authentication credential for Microsoft accounts.
     ///   - isCurrent: A Boolean value indicating whether this is the current player.
     /// - Throws: ``PlayerError`` if the player ID cannot be generated.
     init(

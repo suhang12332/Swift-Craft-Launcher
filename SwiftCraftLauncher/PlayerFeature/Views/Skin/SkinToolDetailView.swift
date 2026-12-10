@@ -104,7 +104,7 @@ struct SkinToolDetailView: View {
             Spacer()
 
             HStack(spacing: 12) {
-                if resolvedPlayer?.isOnlineAccount == true {
+                if resolvedPlayer?.isMicrosoftAccount == true {
                     Button {
                         viewModel.resetSkin(resolvedPlayer: resolvedPlayer)
                     } label: {

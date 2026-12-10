@@ -20,7 +20,7 @@ final class ContentToolbarViewModel {
 
     /// Preloads skin and profile data for the given player before opening the skin manager.
     ///
-    /// For online accounts the method validates and refreshes the player token before fetching.
+    /// For Microsoft accounts the method validates and refreshes the player token before fetching.
     /// - Parameter player: The player whose skin data should be loaded, or `nil` to skip.
     func preloadSkinDataForManager(player: Player?) async {
         guard let player else { return }
@@ -28,7 +28,7 @@ final class ContentToolbarViewModel {
         isLoadingSkin = true
         defer { isLoadingSkin = false }
 
-        if !player.isOnlineAccount {
+        if !player.isMicrosoftAccount {
             await loadPreloadedData(for: player)
             return
         }

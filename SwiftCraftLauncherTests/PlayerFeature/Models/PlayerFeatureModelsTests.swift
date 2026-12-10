@@ -26,7 +26,7 @@ final class PlayerFeatureModelsTests: XCTestCase {
 
         XCTAssertEqual(player.authAccessToken, "at")
         XCTAssertEqual(player.authRefreshToken, "rt")
-        XCTAssertTrue(player.isOnlineAccount)
+        XCTAssertTrue(player.isMicrosoftAccount)
     }
 
     func testPlayer_isRemote() {
@@ -37,11 +37,11 @@ final class PlayerFeatureModelsTests: XCTestCase {
         XCTAssertTrue(Player(profile: remoteProfile).isRemote)
     }
 
-    func testPlayer_isOnlineAccount_noCredential() {
+    func testPlayer_isMicrosoftAccount_noCredential() {
         let localProfile = UserProfile(id: "1", name: "Local", avatar: "steve")
         let player = Player(profile: localProfile)
 
-        XCTAssertFalse(player.isOnlineAccount)
+        XCTAssertFalse(player.isMicrosoftAccount)
     }
 
     func testPlayer_convenienceInit_offline() throws {
@@ -66,7 +66,7 @@ final class PlayerFeatureModelsTests: XCTestCase {
         let player = try Player(name: "Online", avatar: "https://example.com/skin.png", credential: credential)
 
         XCTAssertEqual(player.name, "Online")
-        XCTAssertTrue(player.isOnlineAccount)
+        XCTAssertTrue(player.isMicrosoftAccount)
     }
 
     func testPlayer_setProperties() {

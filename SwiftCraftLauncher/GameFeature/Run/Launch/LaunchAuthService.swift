@@ -33,7 +33,7 @@ struct LaunchAuthService {
             )
         }
 
-        guard player.isOnlineAccount else {
+        guard player.isMicrosoftAccount else {
             return LaunchPlayerValidation(player: player, nonFatalErrors: [])
         }
 

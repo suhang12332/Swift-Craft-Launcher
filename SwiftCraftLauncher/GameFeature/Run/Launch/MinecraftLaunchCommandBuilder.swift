@@ -38,7 +38,7 @@ enum MinecraftLaunchCommandBuilder {
             "user_properties": "{}",
         ]
 
-        let jvmArguments = manifest.arguments.jvm ?? legacyJvmArguments
+        let jvmArguments = manifest.arguments.jvm ?? Arguments.legacyJvmArguments
         var jvmArgs = jvmArguments.map { substituteVariables($0, with: variableMap) }
 
         let gameArguments: [String]
@@ -70,13 +70,6 @@ enum MinecraftLaunchCommandBuilder {
 
         return jvmArgs + [gameInfo.mainClass] + gameArgs
     }
-
-    /// JVM arguments used by versions that predate the `arguments` manifest field.
-    private static let legacyJvmArguments = [
-        "-Djava.library.path=${natives_directory}",
-        "-cp",
-        "${classpath}",
-    ]
 
     /// Ensures Forge receives the `libraryDirectory` JVM property.
     ///

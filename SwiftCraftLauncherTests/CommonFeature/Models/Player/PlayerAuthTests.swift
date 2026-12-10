@@ -107,12 +107,12 @@ final class PlayerAuthTests: XCTestCase {
         XCTAssertNotEqual(a, b)
     }
 
-    func testPlayer_onlineAccount_withCredential() {
+    func testPlayer_microsoftAccount_withCredential() {
         let profile = UserProfile(id: "uuid-1", name: "OnlinePlayer", avatar: "https://example.com/skin.png")
         let credential = AuthCredential(userId: "uuid-1", accessToken: "token123", refreshToken: "refresh456", xuid: "xuid-abc")
         let player = Player(profile: profile, credential: credential)
 
-        XCTAssertTrue(player.isOnlineAccount)
+        XCTAssertTrue(player.isMicrosoftAccount)
         XCTAssertTrue(player.isRemote)
         XCTAssertEqual(player.authAccessToken, "token123")
         XCTAssertEqual(player.authRefreshToken, "refresh456")
@@ -123,19 +123,19 @@ final class PlayerAuthTests: XCTestCase {
         let profile = UserProfile(id: "uuid-2", name: "OfflinePlayer", avatar: "steve")
         let player = Player(profile: profile, credential: nil)
 
-        XCTAssertFalse(player.isOnlineAccount)
+        XCTAssertFalse(player.isMicrosoftAccount)
         XCTAssertFalse(player.isRemote)
         XCTAssertEqual(player.authAccessToken, "")
         XCTAssertEqual(player.authRefreshToken, "")
         XCTAssertEqual(player.authXuid, "")
     }
 
-    func testPlayer_onlineAccount_remoteAvatar_noCredential_noServerMap() {
+    func testPlayer_microsoftAccount_remoteAvatar_noCredential_noServerMap() {
         let profile = UserProfile(id: "uuid-3", name: "RemoteNoCred", avatar: "https://example.com/avatar.png")
         let player = Player(profile: profile, credential: nil)
 
-        // Remote avatar with no server map entry → considered online account
-        XCTAssertTrue(player.isOnlineAccount)
+        // Remote avatar with no server map entry → considered a Microsoft account
+        XCTAssertTrue(player.isMicrosoftAccount)
     }
 
     func testPlayer_offlineAccount_remoteAvatar_withServerMap() {
@@ -147,8 +147,8 @@ final class PlayerAuthTests: XCTestCase {
             YggdrasilProfile(id: "uuid-4", name: "OfflineThirdParty", skins: [], capes: nil, accessToken: "token", refreshToken: "refresh", serverBaseURL: "https://yggdrasil-server.com"),
         )
 
-        // With server map entry, remote avatar player is NOT considered online
-        XCTAssertFalse(player.isOnlineAccount)
+        // With server map entry, remote avatar player is NOT considered a Microsoft account
+        XCTAssertFalse(player.isMicrosoftAccount)
 
         OfflineUserServerMap.removeServer(for: "uuid-4")
     }
@@ -194,7 +194,7 @@ final class PlayerAuthTests: XCTestCase {
         XCTAssertNotEqual(player.id, "")
         XCTAssertEqual(player.id.count, 32)
         XCTAssertNil(player.credential)
-        XCTAssertFalse(player.isOnlineAccount)
+        XCTAssertFalse(player.isMicrosoftAccount)
     }
 
     func testPlayer_convenienceInit_withProvidedUUID() throws {
@@ -236,7 +236,7 @@ final class PlayerAuthTests: XCTestCase {
         XCTAssertEqual(player.id, "id")
         XCTAssertEqual(player.name, "Name")
         XCTAssertEqual(player.authXuid, "x1")
-        XCTAssertTrue(player.isOnlineAccount)
+        XCTAssertTrue(player.isMicrosoftAccount)
     }
 
     func testPlayer_init_profileOnly() {
@@ -244,7 +244,7 @@ final class PlayerAuthTests: XCTestCase {
         let player = Player(profile: profile)
 
         XCTAssertNil(player.credential)
-        XCTAssertFalse(player.isOnlineAccount)
+        XCTAssertFalse(player.isMicrosoftAccount)
         XCTAssertEqual(player.authAccessToken, "")
     }
 

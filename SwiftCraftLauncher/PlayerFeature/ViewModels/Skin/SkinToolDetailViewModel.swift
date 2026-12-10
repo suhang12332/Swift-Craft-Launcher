@@ -104,7 +104,7 @@ final class SkinToolDetailViewModel {
 
     /// Returns a player with credentials loaded from the Keychain when needed.
     func playerWithCredentialIfNeeded(_ player: Player?) -> Player? {
-        guard let p = player, p.isOnlineAccount else { return player }
+        guard let p = player, p.isMicrosoftAccount else { return player }
         return DIContainer.shared.ui.playerDataManager.playerWithCredentialLoaded(p)
     }
 

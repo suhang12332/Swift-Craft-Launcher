@@ -37,29 +37,21 @@ extension MinecraftAuthService {
             )
         }
 
-        let (taskToAwait, didCreate): (Task<Player, Error>, Bool) = refreshTasksLock.withLock { tasks in
-            if let existingTask = tasks[player.id] {
-                return (existingTask, false)
-            }
-            let newTask = Task<Player, Error> { @MainActor [weak self] in
-                guard let self else { throw CancellationError() }
-                return try await doRefreshPlayerToken(for: player)
-            }
-            tasks[player.id] = newTask
-            return (newTask, true)
+        if let existingTask = refreshTasks[player.id] {
+            return try await existingTask.value
         }
 
-        if !didCreate {
-            return try await taskToAwait.value
+        let refreshTask = Task<Player, Error> { @MainActor [weak self] in
+            guard let self else { throw CancellationError() }
+            return try await doRefreshPlayerToken(for: player)
         }
+        refreshTasks[player.id] = refreshTask
 
         defer {
-            _ = refreshTasksLock.withLock { tasks in
-                tasks.removeValue(forKey: player.id)
-            }
+            refreshTasks[player.id] = nil
         }
 
-        return try await taskToAwait.value
+        return try await refreshTask.value
     }
 
     private func doRefreshPlayerToken(for player: Player) async throws -> Player {

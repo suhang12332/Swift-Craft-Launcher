@@ -68,7 +68,7 @@ struct PlayerSettingsDefaultSkinServerRow: View {
     }
 }
 
-/// A row toggling the history skin library for online accounts.
+/// A row toggling the history skin library for Microsoft accounts.
 struct PlayerSettingsHistorySkinLibraryRow: View {
     @Environment(PlayerSettingsManager.self)
     private var playerSettingsManager
