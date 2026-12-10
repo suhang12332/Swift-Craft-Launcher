@@ -41,7 +41,7 @@ struct ContentView: View {
     private func serverModeView(game: GameVersionInfo) -> some View {
         CategoryContentView(
             project: detailState.gameResourcesType,
-            type: "game",
+            type: detailState.selectedItem.kind,
             filterState: filterState,
             gameVersion: game.gameVersion,
             gameLoader: game.isVanilla ? nil : game.modLoader,
@@ -66,7 +66,7 @@ struct ContentView: View {
         } else {
             CategoryContentView(
                 project: type.rawValue,
-                type: "resource",
+                type: detailState.selectedItem.kind,
                 filterState: filterState,
             )
             .id(type)

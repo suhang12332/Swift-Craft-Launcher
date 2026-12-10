@@ -13,14 +13,14 @@ struct CategoryContentView: View {
     private var container
     let project: String
     @State private var viewModel: CategoryContentViewModel
-    let type: String
+    let type: SidebarItem.Kind
     @Bindable var filterState: ResourceFilterState
     let gameVersion: String?
     let gameLoader: String?
 
     init(
         project: String,
-        type: String,
+        type: SidebarItem.Kind,
         filterState: ResourceFilterState,
         gameVersion: String? = nil,
         gameLoader: String? = nil,
@@ -40,7 +40,7 @@ struct CategoryContentView: View {
             if let error = viewModel.error {
                 errorView(error)
             } else {
-                if type == "resource" {
+                if type == .resource {
                     versionSection
                 }
                 if project != ProjectType.minecraftJavaServer {
@@ -127,7 +127,7 @@ struct CategoryContentView: View {
     @ViewBuilder private var projectSpecificSections: some View {
         switch project {
         case ProjectType.modpack, ProjectType.mod:
-            if type == "resource" {
+            if type == .resource {
                 loaderSection
             }
             environmentSection
