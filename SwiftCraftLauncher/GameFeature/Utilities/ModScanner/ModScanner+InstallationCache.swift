@@ -22,6 +22,11 @@ extension ModScanner {
         func set(_ hashes: Set<String>, for directory: URL) {
             cache[directory.standardizedFileURL.path] = hashes
         }
+
+        func removeMods() {
+            guard !Task.isCancelled else { return }
+            cache = cache.filter { !$0.key.lowercased().hasSuffix("/\(AppConstants.DirectoryNames.mods)") }
+        }
     }
 
     actor ModInstallationCache {
@@ -55,6 +60,11 @@ extension ModScanner {
 
         func removeGame(gameName: String) {
             cache.removeValue(forKey: gameName)
+        }
+
+        func removeAll() {
+            guard !Task.isCancelled else { return }
+            cache.removeAll()
         }
     }
 

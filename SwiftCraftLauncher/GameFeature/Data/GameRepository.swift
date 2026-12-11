@@ -98,6 +98,11 @@ class GameRepository {
                 try await Task.sleep(for: .milliseconds(100))
                 guard !Task.isCancelled else { return }
 
+                let core = DIContainer.shared.core
+                await core.modInstallationCache.removeAll()
+                await core.directoryHashCache.removeMods()
+                guard !Task.isCancelled else { return }
+
                 workingPathChanged = true
                 try await loadGamesThrowing()
                 if !Task.isCancelled {
