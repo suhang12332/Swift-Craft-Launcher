@@ -15,13 +15,12 @@ struct DownloadingProgressView: View {
     let subtitle: String
 
     var body: some View {
+        let fractionCompleted = totalSize > 0 ? Double(max(progress, 0)) / Double(totalSize) : 0
+
         VStack(spacing: 24) {
-            ProgressView(
-                value: Double(max(progress, 0)),
-                total: Double(max(totalSize, 100)),
-            )
-            .progressViewStyle(.circular)
-            .controlSize(.extraLarge)
+            ProgressView(value: fractionCompleted)
+                .progressViewStyle(.circular)
+                .controlSize(.extraLarge)
 
             Text(title)
                 .font(.headline)
@@ -32,15 +31,11 @@ struct DownloadingProgressView: View {
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text(ByteCountFormatter.string(
-                fromByteCount: progress,
-                countStyle: .file,
-            ) + " / " + ByteCountFormatter.string(
-                fromByteCount: totalSize,
-                countStyle: .file,
-            ))
-            .font(.subheadline)
-            .foregroundColor(.secondary)
+            let downloadedSize = ByteCountFormatter.string(fromByteCount: progress, countStyle: .file)
+            let totalSuffix = totalSize > 0 ? " / " + ByteCountFormatter.string(fromByteCount: totalSize, countStyle: .file) : ""
+            Text(downloadedSize + totalSuffix)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
         }
         .padding()
     }

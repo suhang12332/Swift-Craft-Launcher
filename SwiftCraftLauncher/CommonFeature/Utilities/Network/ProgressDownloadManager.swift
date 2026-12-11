@@ -22,6 +22,7 @@ enum ProgressDownloadManager {
     ///   - destinationURL: The local file URL to write to.
     ///   - expectedSha1: An optional SHA1 hash for integrity validation.
     ///   - progressHandler: An optional closure invoked with (bytesWritten, totalBytes) on progress updates.
+    ///     The total is `NSURLSessionTransferSizeUnknown` when the download length is unknown.
     /// - Returns: The local file URL after a successful download.
     /// - Throws: An error if the download fails after retries.
     static func downloadFile(
@@ -47,21 +48,13 @@ enum ProgressDownloadManager {
             return destinationURL
         }
 
-        let fileSize: Int64
-        if let progressHandler {
-            fileSize = try await getRemoteFileSize(from: url, headers: headers)
-            progressHandler(0, fileSize)
-        } else {
-            fileSize = 0
-        }
-
         var attempt = 0
         while true {
             try Task.checkCancellation()
+            progressHandler?(0, NSURLSessionTransferSizeUnknown)
             do {
                 let tempURL = try await ProgressDownloadSession.shared.download(
                     from: url,
-                    totalSize: fileSize,
                     headers: headers,
                     progressHandler: progressHandler,
                 )
@@ -81,21 +74,6 @@ enum ProgressDownloadManager {
                 try await Task.sleep(nanoseconds: retryDelayNanoseconds(for: attempt))
             }
         }
-    }
-
-    private static func getRemoteFileSize(from url: URL, headers: [String: String]? = nil) async throws -> Int64 {
-        let (_, httpResponse) = try await ProgressDownloadSession.shared.head(url: url, headers: headers)
-
-        guard httpResponse.statusCode == 200,
-              let contentLength = httpResponse.value(forHTTPHeaderField: APIClient.Header.contentLength),
-              let fileSize = Int64(contentLength) else {
-            throw GlobalError.download(
-                i18nKey: "error.download.cannot_get_file_size",
-                level: .notification,
-                message: "HEAD to \(url.absoluteString) returned status \(httpResponse.statusCode), Content-Length: \(httpResponse.value(forHTTPHeaderField: APIClient.Header.contentLength) ?? "nil")",
-            )
-        }
-        return fileSize
     }
 
     private static func shouldRetry(_ error: Error) -> Bool {
@@ -199,11 +177,10 @@ private final class ProgressDownloadSession: NSObject, URLSessionDownloadDelegat
 
     func download(
         from url: URL,
-        totalSize: Int64,
         headers: [String: String]? = nil,
         progressHandler: ((Int64, Int64) -> Void)?,
     ) async throws -> URL {
-        let tracker = ProgressDownloadTracker(totalSize: totalSize, progressCallback: progressHandler)
+        let tracker = ProgressDownloadTracker(progressCallback: progressHandler)
         let context = ProgressDownloadTaskContext()
 
         return try await withTaskCancellationHandler(operation: {
@@ -223,21 +200,6 @@ private final class ProgressDownloadSession: NSObject, URLSessionDownloadDelegat
         }, onCancel: {
             context.cancel()
         })
-    }
-
-    func head(url: URL, headers: [String: String]? = nil) async throws -> (Data, HTTPURLResponse) {
-        let request = URLRequest(url: url)
-            .method(APIClient.HTTPMethods.head)
-            .headers(headers)
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw GlobalError.network(
-                i18nKey: "error.network.invalid_response",
-                level: .notification,
-                message: "HEAD request to \(url.absoluteString) returned non-HTTP response: \(type(of: response))",
-            )
-        }
-        return (data, httpResponse)
     }
 
     func finishTasksAndInvalidate() {
@@ -271,6 +233,10 @@ private final class ProgressDownloadSession: NSObject, URLSessionDownloadDelegat
         totalBytesWritten: Int64,
         totalBytesExpectedToWrite: Int64,
     ) {
+        if let httpResponse = downloadTask.response as? HTTPURLResponse,
+           !(200 ... 299).contains(httpResponse.statusCode) {
+            return
+        }
         tracker(for: downloadTask)?.reportProgress(
             totalBytesWritten: totalBytesWritten,
             totalBytesExpectedToWrite: totalBytesExpectedToWrite,
@@ -335,20 +301,17 @@ private final class ProgressDownloadSession: NSObject, URLSessionDownloadDelegat
 
 /// `@unchecked Sendable`: all mutable state is guarded by `OSAllocatedUnfairLock` (`state`).
 private final class ProgressDownloadTracker: @unchecked Sendable {
-    private let totalFileSize: Int64
     private let progressCallback: ((Int64, Int64) -> Void)?
     private let state = OSAllocatedUnfairLock<(isCompleted: Bool, continuation: CheckedContinuation<URL, Error>?)>(initialState: (false, nil))
 
-    init(totalSize: Int64, progressCallback: ((Int64, Int64) -> Void)?) {
-        totalFileSize = totalSize
+    init(progressCallback: ((Int64, Int64) -> Void)?) {
         self.progressCallback = progressCallback
     }
 
     func reportProgress(totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        let actualTotalSize = totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : totalFileSize
-        guard actualTotalSize > 0 else { return }
+        guard progressCallback != nil else { return }
         Task { @MainActor [weak self] in
-            self?.progressCallback?(totalBytesWritten, actualTotalSize)
+            self?.progressCallback?(totalBytesWritten, totalBytesExpectedToWrite)
         }
     }
 

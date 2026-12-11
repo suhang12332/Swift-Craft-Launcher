@@ -14,7 +14,6 @@ enum APIClient {
         static let contentType = "Content-Type"
         static let authorization = "Authorization"
         static let xAPIKey = "x-api-key"
-        static let contentLength = "Content-Length"
     }
 
     enum MimeType {
@@ -53,7 +52,6 @@ enum APIClient {
         static let post = "POST"
         static let put = "PUT"
         static let delete = "DELETE"
-        static let head = "HEAD"
     }
 
     /// Performs a GET request.
