@@ -222,7 +222,6 @@ class GameRepository {
 
         game.gameName = newName
         try await updateGame(game)
-        await refreshWorkingPathOptions()
         AppLog.game.info("Successfully renamed game from '\(oldName)' to '\(newName)'")
     }
 
