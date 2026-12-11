@@ -22,109 +22,35 @@ struct ModrinthSearchContext: Equatable {
     let searchText: String
     /// Whether the search is restricted to locally stored favorite projects.
     let favoritesOnly: Bool
-
-    func paramsKey(page: Int) -> String {
-        let favoritesKey = favoritesOnly ? "favorites:on" : "favorites:off"
-
-        return [
-            query,
-            selectedVersions.joined(separator: ","),
-            selectedCategories.joined(separator: ","),
-            selectedFeatures.joined(separator: ","),
-            selectedResolutions.joined(separator: ","),
-            selectedPerformanceImpact.joined(separator: ","),
-            selectedLoader.joined(separator: ","),
-            String(gameType),
-            searchText,
-            favoritesKey,
-            "page:\(page)",
-            dataSource.rawValue,
-        ].joined(separator: "|")
-    }
 }
 
 /// Coordinates pagination, debounce, and error handling for Modrinth search.
 @MainActor
 @Observable
 final class ModrinthDetailCoordinatorViewModel {
-    var hasLoaded: Bool = false
+    private(set) var searchContext: ModrinthSearchContext?
 
     private var currentPage: Int = 1
-    private var lastSearchParams: String = ""
-    private var debounceTask: Task<Void, Never>?
+    private var searchTask: Task<Void, Never>?
 
     init() { }
 
-    /// Resets pagination back to page one.
-    func resetPagination() {
-        currentPage = 1
-        lastSearchParams = ""
+    /// Cancels the pending search or page request.
+    func cancelSearch() {
+        searchTask?.cancel()
+        searchTask = nil
+        searchContext = nil
     }
 
-    /// Cancels any pending debounced search.
-    func cancelDebounce() {
-        debounceTask?.cancel()
-        debounceTask = nil
-    }
-
-    /// Performs the initial search on first load if game type is enabled.
-    func initialLoadIfNeeded(
-        gameType: Bool,
-        searchViewModel: ModrinthSearchViewModel,
-        context: ModrinthSearchContext,
-    ) async {
-        guard gameType else { return }
-        guard !hasLoaded else { return }
-        hasLoaded = true
-        resetPagination()
-        await performSearchWithErrorHandling(
-            searchViewModel: searchViewModel,
-            context: context,
-            page: 1,
-            append: false,
-        )
-    }
-
-    /// Triggers an immediate search with the given context.
+    /// Starts a fresh search, optionally waiting for text input to settle.
     func triggerSearch(
         searchViewModel: ModrinthSearchViewModel,
         context: ModrinthSearchContext,
+        debounced: Bool = false,
     ) {
-        Task {
-            await performSearchWithErrorHandling(
-                searchViewModel: searchViewModel,
-                context: context,
-                page: 1,
-                append: false,
-            )
-        }
-    }
-
-    /// Triggers a search after the specified delay, canceling any previous pending search.
-    /// - Parameters:
-    ///   - delaySeconds: The delay before triggering the search.
-    ///   - searchViewModel: The search view model.
-    ///   - context: The search context.
-    func debounceSearch(
-        delaySeconds: Double = 0.5,
-        searchViewModel: ModrinthSearchViewModel,
-        context: ModrinthSearchContext,
-    ) {
-        debounceTask?.cancel()
-        debounceTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await Task.sleep(nanoseconds: UInt64(delaySeconds * 1_000_000_000))
-            } catch {
-                return
-            }
-            await performSearchWithErrorHandling(
-                searchViewModel: searchViewModel,
-                context: context,
-                page: 1,
-                append: false,
-            )
-        }
+        cancelSearch()
+        searchContext = context
+        startSearch(searchViewModel: searchViewModel, context: context, page: 1, debounced: debounced)
     }
 
     /// Loads the next page of results if the current item is near the end of the list.
@@ -137,9 +63,9 @@ final class ModrinthDetailCoordinatorViewModel {
         searchViewModel: ModrinthSearchViewModel,
         context: ModrinthSearchContext,
     ) {
-        guard searchViewModel.hasMoreResults,
-              !searchViewModel.isLoading,
-              !searchViewModel.isLoadingMore
+        guard searchTask == nil,
+              searchContext == context,
+              searchViewModel.hasMoreResults
         else { return }
 
         guard let index = searchViewModel.results.firstIndex(where: { $0.projectId == currentItem.projectId }) else {
@@ -149,36 +75,37 @@ final class ModrinthDetailCoordinatorViewModel {
         let thresholdIndex = max(searchViewModel.results.count - 5, 0)
         guard index >= thresholdIndex else { return }
 
-        currentPage += 1
-        let nextPage = currentPage
-        Task {
-            await performSearchWithErrorHandling(
-                searchViewModel: searchViewModel,
-                context: context,
-                page: nextPage,
-                append: true,
-            )
-        }
+        startSearch(searchViewModel: searchViewModel, context: context, page: currentPage + 1)
     }
 
-    private func performSearchWithErrorHandling(
+    private func startSearch(
         searchViewModel: ModrinthSearchViewModel,
         context: ModrinthSearchContext,
         page: Int,
-        append: Bool,
-    ) async {
-        do {
-            try await performSearchThrowing(
-                searchViewModel: searchViewModel,
-                context: context,
-                page: page,
-                append: append,
-            )
-            preloadImages(searchViewModel: searchViewModel)
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.resource.error("Search failed: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
+        debounced: Bool = false,
+    ) {
+        searchTask = Task {
+            defer {
+                if !Task.isCancelled {
+                    searchTask = nil
+                }
+            }
+
+            do {
+                if debounced {
+                    try await Task.sleep(for: .milliseconds(500))
+                }
+                try Task.checkCancellation()
+                try await performSearchThrowing(searchViewModel: searchViewModel, context: context, page: page)
+                try Task.checkCancellation()
+                currentPage = page
+                preloadImages(searchViewModel: searchViewModel)
+            } catch {
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
+                let globalError = GlobalError.from(error)
+                AppLog.resource.error("Search failed: \(globalError.localizedDescription)")
+                DIContainer.shared.core.errorHandler.handle(globalError)
+            }
         }
     }
 
@@ -186,14 +113,10 @@ final class ModrinthDetailCoordinatorViewModel {
         searchViewModel: ModrinthSearchViewModel,
         context: ModrinthSearchContext,
         page: Int,
-        append: Bool,
     ) async throws {
-        let params = context.paramsKey(page: page)
-        if params == lastSearchParams {
-            return
-        }
-
+        let append = page > 1
         guard !context.query.isEmpty else {
+            searchViewModel.clearResults()
             throw GlobalError.validation(
                 i18nKey: "error.validation.query_type_empty",
                 level: .notification,
@@ -218,12 +141,7 @@ final class ModrinthDetailCoordinatorViewModel {
             }
         }
 
-        lastSearchParams = params
-        if !append {
-            searchViewModel.beginNewSearch()
-        }
-
-        await searchViewModel.search(
+        try await searchViewModel.search(
             query: context.searchText,
             projectType: context.query,
             filterOptions: FilterOptions(

@@ -60,56 +60,26 @@ struct ModrinthDetailView: View {
             }
         }
         .listStyle(.plain)
-        .task {
-            if gameType {
-                await coordinator.initialLoadIfNeeded(
-                    gameType: gameType,
-                    searchViewModel: viewModel,
-                    context: currentSearchContext,
-                )
+        .onChange(of: currentSearchContext, initial: true) { previous, context in
+            guard context.gameType else {
+                clearSearch()
+                return
             }
+            // Let the cleared text trigger the search for the new resource type.
+            if previous.query != context.query, !context.searchText.isEmpty {
+                clearSearch()
+                searchText = ""
+                return
+            }
+            coordinator.triggerSearch(
+                searchViewModel: viewModel,
+                context: context,
+                debounced: previous.searchText != context.searchText && !context.searchText.isEmpty,
+            )
         }
-        // Re-trigger search when filter criteria change.
-        .onChange(of: filterState.selectedVersions) { _, _ in
-            coordinator.resetPagination()
-            coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
-        }
-        .onChange(of: filterState.selectedCategories) { _, _ in
-            coordinator.resetPagination()
-            coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
-        }
-        .onChange(of: filterState.selectedFeatures) { _, _ in
-            coordinator.resetPagination()
-            coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
-        }
-        .onChange(of: filterState.selectedResolutions) { _, _ in
-            coordinator.resetPagination()
-            coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
-        }
-        .onChange(of: filterState.selectedPerformanceImpact) { _, _ in
-            coordinator.resetPagination()
-            coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
-        }
-        .onChange(of: filterState.selectedLoaders) { _, _ in
-            coordinator.resetPagination()
-            coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
-        }
-        .onChange(of: filterState.dataSource) { _, _ in
-            viewModel.clearResults()
-            coordinator.resetPagination()
-            coordinator.hasLoaded = false
-            coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
-        }
-        // Favorites-only mode searches by the stored favorite IDs, so toggling
-        // the filter must run a new query instead of re-filtering loaded pages.
-        .onChange(of: filterState.showFavoritesOnly) { _, _ in
-            reloadSearchResults()
-        }
-        // Removing a favorite in favorites-only mode can be applied to the
-        // loaded results directly. Only additions need a new query, since the
-        // project payload is not available here.
+        // Apply removals locally when no response can put the removed rows back.
         .onChange(of: favoriteStore.favoriteIds) { oldValue, newValue in
-            guard filterState.showFavoritesOnly else { return }
+            guard filterState.showFavoritesOnly, coordinator.searchContext == currentSearchContext else { return }
 
             let oldIds = oldValue[query] ?? []
             let newIds = newValue[query] ?? []
@@ -119,14 +89,14 @@ struct ModrinthDetailView: View {
             let addedIds = newIds
                 .subtracting(oldIds)
                 .filter { $0.asProjectId.isCurseForge == wantsCurseForge }
-            guard addedIds.isEmpty else {
-                reloadSearchResults()
-                return
-            }
-
             let removedIds = oldIds
                 .subtracting(newIds)
                 .filter { $0.asProjectId.isCurseForge == wantsCurseForge }
+            let isLoading = viewModel.isLoading || viewModel.isLoadingMore
+            if !addedIds.isEmpty || (!removedIds.isEmpty && isLoading) {
+                reloadSearchResults()
+                return
+            }
             viewModel.removeProjects(withIds: Set(removedIds))
 
             // If all loaded rows were removed while more favorites remain,
@@ -135,43 +105,23 @@ struct ModrinthDetailView: View {
                 reloadSearchResults()
             }
         }
-        .onChange(of: query) { _, _ in
-            reloadSearchResults()
-            searchText = ""
-        }
         .searchable(
             text: $searchText,
             placement: .toolbar,
             prompt: "search.resources".localized(),
         )
 
-        .onChange(of: searchText) { oldValue, newValue in
-            if oldValue != newValue {
-                coordinator.resetPagination()
-                coordinator.debounceSearch(
-                    searchViewModel: viewModel,
-                    context: currentSearchContext,
-                )
-            }
-        }
         .errorHandler(container.core.errorHandler)
-        .onDisappear {
-            cleanupOnDisappear()
-        }
+        .onDisappear(perform: clearSearch)
     }
 
     /// Clears the current results and searches again with the latest context.
     private func reloadSearchResults() {
-        viewModel.clearResults()
-        coordinator.cancelDebounce()
-        coordinator.resetPagination()
         coordinator.triggerSearch(searchViewModel: viewModel, context: currentSearchContext)
     }
 
-    private func cleanupOnDisappear() {
-        coordinator.cancelDebounce()
-        coordinator.resetPagination()
-        coordinator.hasLoaded = false
+    private func clearSearch() {
+        coordinator.cancelSearch()
         viewModel.clearResults()
     }
 
