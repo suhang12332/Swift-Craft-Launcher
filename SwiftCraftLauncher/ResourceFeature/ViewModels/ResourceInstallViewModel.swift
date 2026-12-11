@@ -101,15 +101,14 @@ final class ResourceInstallViewModel {
         loadDependencies(for: version, game: game)
     }
 
-    private func loadDependencies(for _: ModrinthProjectDetailVersion, game: GameVersionInfo) {
+    private func loadDependencies(for version: ModrinthProjectDetailVersion, game: GameVersionInfo) {
         dependencyTask?.cancel()
         dependencyState.isLoading = true
 
-        let projectId = project.projectId
         dependencyTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let state = try await Self.fetchDependencyState(projectId: projectId, game: game)
+                let state = try await Self.fetchDependencyState(version: version, game: game)
                 guard !Task.isCancelled else { return }
                 dependencyState = state
             } catch is CancellationError {
@@ -127,10 +126,10 @@ final class ResourceInstallViewModel {
     }
 
     private static func fetchDependencyState(
-        projectId: String,
+        version: ModrinthProjectDetailVersion,
         game: GameVersionInfo,
     ) async throws -> DependencyState {
-        guard !projectId.isEmpty else {
+        guard !version.projectId.isEmpty else {
             throw GlobalError.validation(
                 i18nKey: "error.validation.project_id_empty",
                 level: .notification,
@@ -139,7 +138,7 @@ final class ResourceInstallViewModel {
         }
 
         let missing = await ModrinthDependencyDownloader.getMissingDependenciesWithVersions(
-            for: projectId,
+            for: version,
             gameInfo: game,
         )
 

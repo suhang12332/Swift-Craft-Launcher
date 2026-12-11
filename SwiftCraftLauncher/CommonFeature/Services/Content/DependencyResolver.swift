@@ -9,7 +9,7 @@ import Foundation
 
 /// Unified dependency resolution for both Modrinth and CurseForge projects.
 ///
-/// The core algorithm (fetch first version → resolve required deps in batches →
+/// The core algorithm (read the selected version → resolve required deps in batches →
 /// filter already-installed) is shared. Provider-specific fetching is injected
 /// via closures so the resolver stays decoupled from either API.
 enum DependencyResolver {
@@ -17,7 +17,7 @@ enum DependencyResolver {
     struct Context {
         let type: String
         let cachePath: URL
-        let id: String
+        let version: ModrinthProjectDetailVersion
         let fetchVersions: @Sendable (String) async throws -> [ModrinthProjectDetailVersion]
         /// Fetches an exact version by ID. Providers without version-level lookup
         /// (e.g. CurseForge) leave this nil and fall back to the first compatible version.
@@ -31,14 +31,9 @@ enum DependencyResolver {
         let candidateVersions: [ModrinthProjectDetailVersion]
     }
 
-    /// Resolves missing dependencies for a project.
+    /// Resolves missing dependencies for the selected project version.
     static func resolveThrowing(_ context: Context) async throws -> ModrinthProjectDependency {
-        let versions = try await context.fetchVersions(context.id)
-        guard let firstVersion = versions.first else {
-            return ModrinthProjectDependency(projects: [])
-        }
-
-        let requiredDeps = firstVersion.dependencies.filter {
+        let requiredDeps = context.version.dependencies.filter {
             $0.dependencyType == "required" && $0.projectId != nil
         }
 
