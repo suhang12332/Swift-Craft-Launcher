@@ -238,9 +238,10 @@ final class GameInstaller {
         gameName: String,
     ) async throws {
         let assetIndex = try await downloadAssetIndex(manifest: manifest)
+        let corePlan = MinecraftFileManager.CoreDownloadPlan(manifest: manifest)
 
         progress.start(
-            coreTotalFiles: fileManager.calculateTotalFiles(manifest),
+            coreTotalFiles: corePlan.totalFiles,
             resourcesTotalFiles: assetIndex.objects.count,
         )
 
@@ -251,7 +252,7 @@ final class GameInstaller {
         }
 
         try await fileManager.downloadVersionFilesThrowing(
-            manifest: manifest,
+            corePlan: corePlan,
             gameName: gameName,
             assetIndex: assetIndex,
         )
