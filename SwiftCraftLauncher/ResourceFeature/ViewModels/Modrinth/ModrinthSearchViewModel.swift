@@ -53,7 +53,7 @@ final class ModrinthSearchViewModel {
             isLoadingMore = true
         } else {
             clearResults()
-            isLoading = true
+            isLoading = !favoritesOnly
         }
         defer {
             if !Task.isCancelled {
@@ -156,33 +156,30 @@ final class ModrinthSearchViewModel {
             try Task.checkCancellation()
 
             let remaining = pageSize - hits.count
-            let ids = store.favoriteIdsPage(
+            let batch = store.favoriteIdsPage(
                 type: projectType,
                 dataSource: dataSource,
                 after: cursor,
                 limit: remaining,
             )
-            guard !ids.isEmpty else {
-                hasMore = false
-                break
+            hasMore = batch.hasMore
+            guard !batch.ids.isEmpty else { break }
+
+            // Wait for a nonempty local batch before showing placeholders.
+            if !append, !isLoading {
+                isLoading = true
             }
 
             let projects = try await favoriteProjects(
-                favoriteIds: ids,
+                favoriteIds: batch.ids,
                 projectType: projectType,
                 filterOptions: filterOptions,
                 query: query,
                 dataSource: dataSource,
             )
             hits.append(contentsOf: projects)
-            cursor = ids.last
+            cursor = batch.ids.last
 
-            hasMore = !store.favoriteIdsPage(
-                type: projectType,
-                dataSource: dataSource,
-                after: cursor,
-                limit: 1,
-            ).isEmpty
             if !hasMore {
                 break
             }

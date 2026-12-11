@@ -124,23 +124,6 @@ final class ModrinthDetailCoordinatorViewModel {
             )
         }
 
-        // Favorites-only mode with no favorites resolves to an empty list
-        // locally. Skip the search (and its loading state) so the list does not
-        // flash placeholder rows before it goes empty.
-        if context.favoritesOnly, !append {
-            let store = DIContainer.shared.core.favoriteStore
-            let firstId = store.favoriteIdsPage(
-                type: context.query,
-                dataSource: context.dataSource,
-                after: nil,
-                limit: 1,
-            )
-            if firstId.isEmpty {
-                searchViewModel.clearResults()
-                return
-            }
-        }
-
         try await searchViewModel.search(
             query: context.searchText,
             projectType: context.query,

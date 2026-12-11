@@ -103,13 +103,13 @@ final class FavoriteStore {
     ///   - after: The last ID of the previously loaded page, or `nil` for the
     ///     first page.
     ///   - limit: The maximum number of IDs to return. Must be greater than zero.
-    /// - Returns: The next page of favorite IDs, ordered ascending.
+    /// - Returns: The next page of favorite IDs, ordered ascending, and whether more IDs follow.
     func favoriteIdsPage(
         type: String,
         dataSource: DataSource,
         after: String?,
         limit: Int,
-    ) -> [String] {
+    ) -> (ids: [String], hasMore: Bool) {
         try? ensureInitialized()
 
         let sourceFilter = dataSource == .curseforge
@@ -132,19 +132,24 @@ final class FavoriteStore {
                     SQLiteDatabase.bind(statement, index: index, value: after)
                     index += 1
                 }
-                SQLiteDatabase.bind(statement, index: index, value: limit)
+                let fetchLimit = limit + 1
+                SQLiteDatabase.bind(statement, index: index, value: fetchLimit)
 
                 var ids: [String] = []
-                ids.reserveCapacity(limit)
+                ids.reserveCapacity(fetchLimit)
                 while sqlite3_step(statement) == SQLITE_ROW {
                     if let id = SQLiteDatabase.stringColumn(statement, index: 0) {
                         ids.append(id)
                     }
                 }
-                return ids
+                let hasMore = ids.count > limit
+                if hasMore {
+                    ids.removeLast()
+                }
+                return (ids, hasMore)
             }
         } catch {
-            return []
+            return ([], false)
         }
     }
 
