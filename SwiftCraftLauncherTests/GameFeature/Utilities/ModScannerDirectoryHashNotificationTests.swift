@@ -131,6 +131,38 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         await fulfillment(of: [added], timeout: 10)
     }
 
+    func testSelectingGameWatchesShaderpacksForInstallAndDeletion() async throws {
+        let game = GameVersionInfo(
+            gameName: "ShaderWatchTests-\(UUID().uuidString)",
+            gameIcon: "",
+            gameVersion: "1.21",
+            assetIndex: "",
+            modLoader: "fabric",
+        )
+        let scanner = DIContainer.shared.core.modScanner
+        let profile = AppPaths.profileDirectory(gameName: game.gameName)
+        let shaderpacks = AppPaths.shaderpacksDirectory(gameName: game.gameName)
+        try FileManager.default.createDirectory(at: shaderpacks, withIntermediateDirectories: true)
+        addTeardownBlock {
+            await scanner.updateWatchedGame(nil)
+            try FileManager.default.removeItem(at: profile)
+        }
+        await scanner.updateWatchedGame(game)
+
+        let added = expectation(forNotification: .localResourceChanged, object: nil) {
+            $0.userInfo?["gameName"] as? String == game.gameName
+        }
+        let shader = shaderpacks.appendingPathComponent("shader.zip")
+        try Data([1]).write(to: shader)
+        await fulfillment(of: [added], timeout: 10)
+
+        let removed = expectation(forNotification: .localResourceChanged, object: nil) {
+            $0.userInfo?["gameName"] as? String == game.gameName
+        }
+        try FileManager.default.removeItem(at: shader)
+        await fulfillment(of: [removed], timeout: 10)
+    }
+
     /// A rename inside a watched directory must not reach the observer.
     func testWatcherDeliversNoNotificationOnRename() async throws {
         try writeJar("a.jar", contents: "alpha")

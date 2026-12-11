@@ -105,13 +105,13 @@ extension ModScanner {
 
         guard let game else { return }
 
-        let modsDir = AppPaths.modsDirectory(gameName: game.gameName).standardizedFileURL
-        guard FileManager.default.fileExists(atPath: modsDir.path) else { return }
-
-        await ensureFSEventsWatcherRegistered(
-            standardizedDirectory: modsDir,
-            gameNameHint: game.gameName,
-        )
+        for resourceType in ResourceType.allCases {
+            guard let directory = AppPaths.resourceDirectory(for: resourceType.rawValue, gameName: game.gameName) else { continue }
+            await ensureFSEventsWatcherRegistered(
+                standardizedDirectory: directory.standardizedFileURL,
+                gameNameHint: game.gameName,
+            )
+        }
     }
 
     /// Returns cached detail IDs or performs a full scan if no cache exists.

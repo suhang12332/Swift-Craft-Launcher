@@ -257,6 +257,7 @@ final class ResourceInstallViewModel {
         dismiss: @escaping () -> Void,
         operation: @escaping @MainActor () async throws -> (fileName: String?, hash: String?),
     ) {
+        let watchedGame = fixedGame == nil ? resolvedGame : nil
         isDownloadingAll = true
 
         installTasks.start(
@@ -266,6 +267,10 @@ final class ResourceInstallViewModel {
             operation: { [weak self] in
                 guard let self else { return }
                 do {
+                    if let watchedGame {
+                        try Task.checkCancellation()
+                        await DIContainer.shared.core.modScanner.updateWatchedGame(watchedGame)
+                    }
                     let result = try await operation()
                     configuration.onSuccess?(result.fileName, result.hash)
                     dismiss()
