@@ -61,7 +61,7 @@ class GameActionManager {
 
                 try MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
 
-                await modScanner.clearModCache(for: gameName)
+                await modScanner.clearResourceHashCache(for: gameName)
 
                 try await gameRepository.deleteGame(id: gameId)
 
@@ -100,7 +100,7 @@ class GameActionManager {
 
                 try MinecraftFileManager.cleanupGameDirectories(gameName: name)
 
-                await modScanner.clearModCache(for: name)
+                await modScanner.clearResourceHashCache(for: name)
 
                 try await gameRepository.deleteGamesByName(name)
 

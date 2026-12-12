@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// In-memory caches for directory file hashes and per-game mod installation state.
+/// Directory-scoped hash cache shared by every resource type.
 extension ModScanner {
     /// Caches the set of file hashes for each directory, keyed by the absolute directory path.
     actor DirectoryHashCache {
@@ -16,71 +16,74 @@ extension ModScanner {
         init() { }
 
         func get(for directory: URL) -> Set<String>? {
-            cache[directory.standardizedFileURL.path]
+            cache[Self.key(for: directory)]
         }
 
-        func set(_ hashes: Set<String>, for directory: URL) {
-            cache[directory.standardizedFileURL.path] = hashes
+        @discardableResult
+        func set(_ hashes: Set<String>, for directory: URL) -> Bool {
+            let key = Self.key(for: directory)
+            let previousHashes = cache.updateValue(hashes, forKey: key)
+            return previousHashes != hashes
         }
 
-        func removeMods() {
-            guard !Task.isCancelled else { return }
-            cache = cache.filter { !$0.key.lowercased().hasSuffix("/\(AppConstants.DirectoryNames.mods)") }
+        /// Inserts a hash into an existing directory entry.
+        ///
+        /// Does nothing when the directory has not been scanned yet: starting from a
+        /// single hash would make every other file look uninstalled. The next scan
+        /// reads the complete directory from disk instead.
+        @discardableResult
+        func insert(_ hash: String, for directory: URL) -> Bool {
+            let key = Self.key(for: directory)
+            guard var hashes = cache[key] else { return false }
+            let inserted = hashes.insert(hash).inserted
+            cache[key] = hashes
+            return inserted
         }
-    }
 
-    actor ModInstallationCache {
-        private var cache: [String: Set<String>] = [:]
+        /// Removes a hash from an existing directory entry.
+        @discardableResult
+        func remove(_ hash: String, for directory: URL) -> Bool {
+            let key = Self.key(for: directory)
+            guard var hashes = cache[key] else { return false }
+            let removed = hashes.remove(hash) != nil
+            cache[key] = hashes
+            return removed
+        }
 
-        init() { }
-
-        func addHash(_ hash: String, to gameName: String) {
-            if var cached = cache[gameName] {
-                cached.insert(hash)
-                cache[gameName] = cached
-            } else {
-                cache[gameName] = [hash]
+        /// Removes cached entries for the given directory and all of its subdirectories.
+        func removeEntries(under directory: URL) {
+            let target = Self.key(for: directory)
+            let prefix = target + "/"
+            cache = cache.filter { entry in
+                entry.key != target && !entry.key.hasPrefix(prefix)
             }
         }
 
-        func removeHash(_ hash: String, from gameName: String) {
-            if var cached = cache[gameName] {
-                cached.remove(hash)
-                cache[gameName] = cached
-            }
-        }
-
-        func getAllModsInstalled(for gameName: String) -> Set<String> {
-            cache[gameName] ?? Set<String>()
-        }
-
-        func setAllModsInstalled(for gameName: String, hashes: Set<String>) {
-            cache[gameName] = hashes
-        }
-
-        func removeGame(gameName: String) {
-            cache.removeValue(forKey: gameName)
-        }
-
-        func removeAll() {
-            guard !Task.isCancelled else { return }
-            cache.removeAll()
+        private static func key(for directory: URL) -> String {
+            directory.standardizedFileURL.path
         }
     }
 
-    func addModHash(_ hash: String, to gameName: String) {
-        Task {
-            await DIContainer.shared.core.modInstallationCache.addHash(hash, to: gameName)
+    /// Records a newly installed resource in its directory's hash set.
+    func addResourceHash(_ hash: String, in directory: URL) async {
+        if await DIContainer.shared.core.directoryHashCache.insert(hash, for: directory) {
+            resourceFileCache.invalidate(directory)
+            await notifyLocalResourceChanged(gameName: extractGameName(from: directory))
         }
     }
 
-    func removeModHash(_ hash: String, from gameName: String) {
-        Task {
-            await DIContainer.shared.core.modInstallationCache.removeHash(hash, from: gameName)
+    /// Removes a deleted resource from its directory's hash set.
+    func removeResourceHash(_ hash: String, in directory: URL) async {
+        if await DIContainer.shared.core.directoryHashCache.remove(hash, for: directory) {
+            resourceFileCache.invalidate(directory)
+            await notifyLocalResourceChanged(gameName: extractGameName(from: directory))
         }
     }
 
-    func clearModCache(for gameName: String) async {
-        await DIContainer.shared.core.modInstallationCache.removeGame(gameName: gameName)
+    /// Drops every cached directory under the game's profile, including its resource folders.
+    func clearResourceHashCache(for gameName: String) async {
+        await DIContainer.shared.core.directoryHashCache.removeEntries(
+            under: AppPaths.profileDirectory(gameName: gameName),
+        )
     }
 }

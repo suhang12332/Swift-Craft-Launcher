@@ -45,6 +45,7 @@ class GameRepository {
     /// `nonisolated` so database work can be performed off the main actor via
     /// `Task.detached`; `GameVersionDatabase` is safe to use from any thread.
     nonisolated let database: GameVersionDatabase
+    private var workspaceResourceWatcher: ModsDirectoryTreeWatcher?
     private var lastWorkingPath: String = ""
     private var initialLoadTask: Task<Void, Never>?
     private var workspaceSwitchTask: Task<Void, Never>?
@@ -98,10 +99,11 @@ class GameRepository {
                 try await Task.sleep(for: .milliseconds(100))
                 guard !Task.isCancelled else { return }
 
-                let core = DIContainer.shared.core
-                await core.modInstallationCache.removeAll()
-                await core.directoryHashCache.removeMods()
-                guard !Task.isCancelled else { return }
+                let profilesDirectory = AppPaths.profileRootDirectory
+                workspaceResourceWatcher = nil
+                await DIContainer.shared.core.directoryHashCache.removeEntries(under: profilesDirectory)
+                try Task.checkCancellation()
+                workspaceResourceWatcher = ModsDirectoryTreeWatcher(profilesDirectory: profilesDirectory)
 
                 workingPathChanged = true
                 try await loadGamesThrowing()
@@ -132,6 +134,7 @@ class GameRepository {
             guard let self else { return }
             do {
                 try initializeDatabase()
+                workspaceResourceWatcher = ModsDirectoryTreeWatcher(profilesDirectory: AppPaths.profileRootDirectory)
                 try await loadGamesThrowing()
                 await scanAllGamesModsDirectory()
                 await refreshWorkingPathOptions()

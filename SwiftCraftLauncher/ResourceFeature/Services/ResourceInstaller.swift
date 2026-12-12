@@ -61,7 +61,10 @@ enum ResourceInstaller {
         if let sha1 {
             DIContainer.shared.core.modScanner.saveToCache(hash: sha1, detail: detail)
             if resourceType.lowercased() == ResourceType.mod.rawValue {
-                DIContainer.shared.core.modScanner.addModHash(sha1, to: gameInfo.gameName)
+                await DIContainer.shared.core.modScanner.addResourceHash(
+                    sha1,
+                    in: fileURL.deletingLastPathComponent(),
+                )
             }
         }
 

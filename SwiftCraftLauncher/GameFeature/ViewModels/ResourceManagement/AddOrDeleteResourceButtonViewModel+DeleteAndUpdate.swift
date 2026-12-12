@@ -163,17 +163,16 @@ extension AddOrDeleteResourceButtonViewModel {
             )
         }
 
+        let directory = fileURL.deletingLastPathComponent()
         var hash: String?
-        var gameName: String?
-        if fileURL.deletingLastPathComponent().lastPathComponent.lowercased() == "mods" {
-            gameName = fileURL.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
+        if directory.lastPathComponent.lowercased() == AppConstants.DirectoryNames.mods {
             hash = await DIContainer.shared.core.modScanner.sha1Hash(of: fileURL)
         }
 
         do {
             try FileManager.default.removeItem(at: fileURL)
-            if let hash, let gameName {
-                DIContainer.shared.core.modScanner.removeModHash(hash, from: gameName)
+            if let hash {
+                await DIContainer.shared.core.modScanner.removeResourceHash(hash, in: directory)
             }
         } catch {
             throw GlobalError.fileSystem(

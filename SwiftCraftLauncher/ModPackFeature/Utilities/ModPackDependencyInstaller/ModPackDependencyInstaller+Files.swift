@@ -143,6 +143,13 @@ extension ModPackDependencyInstaller {
                 DIContainer.shared.core.modScanner.saveToCache(hash: hash, detail: detailWithFile)
             }
 
+            if let hash {
+                await DIContainer.shared.core.modScanner.addResourceHash(
+                    hash,
+                    in: downloadedFile.deletingLastPathComponent(),
+                )
+            }
+
             return true
         } catch {
             AppLog.modPack.error("Failed to download CurseForge file: \(fileDetail.fileName)")
@@ -182,6 +189,13 @@ extension ModPackDependencyInstaller {
             detailWithFile.fileName = fileUrl.lastPathComponent
             detailWithFile.type = AppPaths.resourceType(for: fileUrl)
             DIContainer.shared.core.modScanner.saveToCache(hash: hash, detail: detailWithFile)
+        }
+
+        if let hash {
+            await DIContainer.shared.core.modScanner.addResourceHash(
+                hash,
+                in: downloadedFile.deletingLastPathComponent(),
+            )
         }
         return true
     }

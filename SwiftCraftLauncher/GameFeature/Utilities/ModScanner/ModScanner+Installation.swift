@@ -9,15 +9,6 @@ import Foundation
 
 /// Mod installation status checking by file hash lookup.
 extension ModScanner {
-    /// Returns whether the mod with the given hash is installed for the specified game.
-    func checkModInstalledCore(
-        hash: String,
-        gameName: String,
-    ) async -> Bool {
-        let cachedMods = await DIContainer.shared.core.modInstallationCache.getAllModsInstalled(for: gameName)
-        return cachedMods.contains(hash)
-    }
-
     /// Determines whether a resource is installed in the given directory based on its hash.
     /// - Parameters:
     ///   - hash: The SHA-1 hash of the resource file.
@@ -38,12 +29,14 @@ extension ModScanner {
         }
     }
 
-    /// Checks whether a mod is installed by consulting the cache, throwing on errors.
+    /// Checks whether the mod with the given hash is installed in `modsDir`.
+    ///
+    /// Uses the same directory-scoped hash cache as every other resource type,
+    /// falling back to a scan when the directory has not been cached yet.
     func isModInstalled(
         hash: String,
         in modsDir: URL,
     ) async -> Bool {
-        let gameName = extractGameName(from: modsDir)
-        return await checkModInstalledCore(hash: hash, gameName: gameName)
+        await isResourceInstalledByHash(hash, in: modsDir)
     }
 }

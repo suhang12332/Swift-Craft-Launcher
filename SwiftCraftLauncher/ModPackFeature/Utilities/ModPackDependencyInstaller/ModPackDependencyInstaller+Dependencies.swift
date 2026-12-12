@@ -140,7 +140,7 @@ extension ModPackDependencyInstaller {
         if let primaryFile = ModrinthService.filterPrimaryFiles(from: version.files),
            await DIContainer.shared.core.modScanner.isModInstalled(
                hash: primaryFile.hashes.sha1,
-               in: resourceDir,
+               in: AppPaths.modsDirectory(gameName: gameInfo.gameName),
            ) {
             return .skipped
         }
@@ -178,7 +178,7 @@ extension ModPackDependencyInstaller {
             if let primaryFile = ModrinthService.filterPrimaryFiles(from: latestVersion.files),
                await DIContainer.shared.core.modScanner.isModInstalled(
                    hash: primaryFile.hashes.sha1,
-                   in: resourceDir,
+                   in: AppPaths.modsDirectory(gameName: gameInfo.gameName),
                ) {
                 return .skipped
             }

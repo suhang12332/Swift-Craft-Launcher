@@ -8,15 +8,27 @@
 import CoreServices
 import Foundation
 
-/// Watches an entire directory tree for changes using FSEvents, including subdirectories.
+/// Uses one FSEvents stream for the workspace's profile resource directories.
 final class ModsDirectoryTreeWatcher {
-    private var stream: FSEventStreamRef?
-    private let rootPath: String
-    private let callback: () -> Void
+    private static let resourceFolders = Set(ResourceType.allCases.map(\.folderName).filter { !$0.isEmpty })
 
-    init(path: String, callback: @escaping () -> Void) {
-        rootPath = (path as NSString).standardizingPath
-        self.callback = callback
+    private var stream: FSEventStreamRef?
+    private let profilesDirectory: URL
+    private let watchedPathPrefix: String
+
+    init?(profilesDirectory: URL) {
+        do {
+            try FileManager.default.createDirectory(at: profilesDirectory, withIntermediateDirectories: true)
+        } catch {
+            AppLog.game.error("Could not watch workspace profiles at \(profilesDirectory.path): \(error.localizedDescription)")
+            return nil
+        }
+
+        self.profilesDirectory = profilesDirectory
+        let values = try? profilesDirectory.resourceValues(forKeys: [.canonicalPathKey])
+        let watchedPath = values?.canonicalPath ?? profilesDirectory.path
+        // FSEvents can report /private/var for a workspace configured under /var.
+        watchedPathPrefix = watchedPath + "/"
 
         var context = FSEventStreamContext(
             version: 0,
@@ -26,7 +38,7 @@ final class ModsDirectoryTreeWatcher {
             copyDescription: nil,
         )
 
-        let pathsToWatch = [path] as CFArray
+        let pathsToWatch = [watchedPath] as CFArray
 
         stream = FSEventStreamCreate(
             kCFAllocatorDefault,
@@ -38,43 +50,43 @@ final class ModsDirectoryTreeWatcher {
                 let paths = eventPathsPointer.assumingMemoryBound(
                     to: UnsafePointer<CChar>?.self,
                 )
-                var changedPaths: [String] = []
-                changedPaths.reserveCapacity(Int(numEvents))
                 for i in 0 ..< Int(numEvents) {
                     if let cPath = paths[i] {
-                        changedPaths.append(String(cString: cPath))
+                        watcher.handleEvent(path: String(cString: cPath))
                     }
                 }
-                watcher.handleEvents(changedPaths: changedPaths)
             },
             &context,
             pathsToWatch,
             FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
-            0.5, // Coalesces multiple change events within a short time window
+            0.5,
             FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents),
         )
 
         if let stream {
             FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)
-            FSEventStreamStart(stream)
+            if FSEventStreamStart(stream) { return }
         }
+        AppLog.game.error("Could not start FSEvents for workspace profiles at \(profilesDirectory.path)")
+        return nil
     }
 
-    /// Responds only to direct child file events under the root directory, ignoring deeper changes.
-    private func handleEvents(changedPaths: [String]) {
-        let standardizedRoot = rootPath
-        let prefix = standardizedRoot.hasSuffix("/") ? standardizedRoot : standardizedRoot + "/"
-
-        let hasDirectChildChange = changedPaths.contains { fullPath in
-            let standardized = (fullPath as NSString).standardizingPath
-            guard standardized.hasPrefix(prefix) else { return false }
-            let relative = String(standardized.dropFirst(prefix.count))
-            return !relative.isEmpty && !relative.contains("/")
-        }
-
-        if hasDirectChildChange {
-            callback()
-        }
+    private func handleEvent(path: String) {
+        guard path.hasPrefix(watchedPathPrefix) else { return }
+        // profiles/<game>/<resource folder>/<file>
+        let components = path.dropFirst(watchedPathPrefix.count).split(separator: "/", maxSplits: 3)
+        guard components.count == 3 else { return }
+        let folder = components[1].lowercased()
+        guard Self.resourceFolders.contains(folder) else { return }
+        let fileExtension = (String(components[2]) as NSString).pathExtension.lowercased()
+        guard ModScanner.archiveExtensions.contains(fileExtension) else { return }
+        let gameName = String(components[0])
+        let directory = profilesDirectory.appendingPathComponent(gameName, isDirectory: true)
+            .appendingPathComponent(folder, isDirectory: true)
+        DIContainer.shared.core.modScanner.scheduleDirectoryHashRebuild(
+            standardizedDirectoryURL: directory.standardizedFileURL,
+            gameNameHint: gameName,
+        )
     }
 
     deinit {

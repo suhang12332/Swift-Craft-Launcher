@@ -11,36 +11,6 @@ import XCTest
 final class ModScannerLogicTests: XCTestCase {
     private let scanner = ModScanner()
 
-    func testIsModsDirectory_mods() {
-        let url = URL(fileURLWithPath: "/path/to/game/mods")
-        XCTAssertTrue(scanner.isModsDirectory(url))
-    }
-
-    func testIsModsDirectory_Mods_caseInsensitive() {
-        let url = URL(fileURLWithPath: "/path/to/game/Mods")
-        XCTAssertTrue(scanner.isModsDirectory(url))
-    }
-
-    func testIsModsDirectory_MODS_caseInsensitive() {
-        let url = URL(fileURLWithPath: "/path/to/game/MODS")
-        XCTAssertTrue(scanner.isModsDirectory(url))
-    }
-
-    func testIsModsDirectory_notMods() {
-        let url = URL(fileURLWithPath: "/path/to/game/resourcepacks")
-        XCTAssertFalse(scanner.isModsDirectory(url))
-    }
-
-    func testIsModsDirectory_modsSubdirectory() {
-        let url = URL(fileURLWithPath: "/path/to/game/mods/subdir")
-        XCTAssertFalse(scanner.isModsDirectory(url))
-    }
-
-    func testIsModsDirectory_modsInName() {
-        let url = URL(fileURLWithPath: "/path/to/game/mods_backup")
-        XCTAssertFalse(scanner.isModsDirectory(url))
-    }
-
     func testExtractGameName_standard() {
         let url = URL(fileURLWithPath: "/Users/user/.minecraft/games/MyGame/mods")
         XCTAssertEqual(scanner.extractGameName(from: url), "MyGame")
