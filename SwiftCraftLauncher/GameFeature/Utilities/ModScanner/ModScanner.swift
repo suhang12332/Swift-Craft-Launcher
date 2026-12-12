@@ -24,23 +24,11 @@ class ModScanner: @unchecked Sendable {
     ) {
         resourceFileCache.invalidate(standardizedDirectoryURL)
         Task.detached(priority: .utility) { [modScanner = self] in
-            do {
-                _ = try await modScanner.rebuildDirectoryHashes(
-                    dir: standardizedDirectoryURL,
-                    gameNameHint: gameNameHint,
-                )
-            } catch {
-                let globalError = GlobalError.from(error)
-                if let gameNameHint {
-                    AppLog.game.error(
-                        "FSEvents rescan of game \(gameNameHint) mods directory failed: \(globalError.localizedDescription)",
-                    )
-                } else {
-                    AppLog.game.error(
-                        "FSEvents rescan of directory \(standardizedDirectoryURL.lastPathComponent) failed: \(globalError.localizedDescription)",
-                    )
-                }
-            }
+            // Rescans race with games being created, renamed, or deleted, so failures are expected here.
+            _ = try? await modScanner.rebuildDirectoryHashes(
+                dir: standardizedDirectoryURL,
+                gameNameHint: gameNameHint,
+            )
         }
     }
 
