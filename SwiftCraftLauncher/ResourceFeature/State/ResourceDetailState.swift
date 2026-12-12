@@ -28,7 +28,7 @@ public final class ResourceDetailState {
     public var loadedProjectDetail: ModrinthProjectDetail?
     public var showInstallSheet: Bool = false
     public var currentProject: ModrinthProject?
-    var compatibleGames: [GameVersionInfo] = []
+    var compatibleGames = GlobalInstallOptions()
 
     public init(
         selectedItem: SidebarItem = .resource(.mod),

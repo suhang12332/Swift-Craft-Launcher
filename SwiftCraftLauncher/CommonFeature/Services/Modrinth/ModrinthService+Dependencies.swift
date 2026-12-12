@@ -11,7 +11,7 @@ import Foundation
 extension ModrinthService {
     static func fetchProjectDependencies(
         type: String,
-        cachePath: URL,
+        installedHashes: @escaping @Sendable () async -> Set<String>,
         version: ModrinthProjectDetailVersion,
         selectedVersions: [String],
         selectedLoaders: [String],
@@ -21,7 +21,7 @@ extension ModrinthService {
         if projectId.isCurseForge {
             return try await CurseForgeService.fetchProjectDependenciesAsModrinth(
                 type: type,
-                cachePath: cachePath,
+                installedHashes: installedHashes,
                 version: version,
                 selectedVersions: selectedVersions,
                 selectedLoaders: selectedLoaders,
@@ -29,7 +29,7 @@ extension ModrinthService {
         }
 
         let context = DependencyResolver.Context(
-            cachePath: cachePath,
+            installedHashes: installedHashes,
             version: version,
             fetchVersions: { projectID in
                 try await fetchProjectVersionsFilter(
@@ -46,13 +46,13 @@ extension ModrinthService {
         return try await DependencyResolver.resolveThrowing(context)
     }
 
-    static func isProjectInstalledByAnyCompatibleVersion(
+    static func checkProjectInstallation(
         projectId: String,
         selectedVersions: [String],
         selectedLoaders: [String],
         type: String,
         modsDir: URL,
-    ) async -> Bool {
+    ) async -> (isInstalled: Bool, hashes: Set<String>?) {
         do {
             let versions = try await fetchProjectVersionsFilter(
                 id: projectId,
@@ -60,16 +60,16 @@ extension ModrinthService {
                 selectedLoaders: selectedLoaders,
                 type: type,
             )
-            guard !versions.isEmpty else { return false }
+            guard !versions.isEmpty else { return (false, nil) }
             let hashes = await DIContainer.shared.core.modScanner.installedHashes(in: modsDir)
-            return isAnyVersionInstalled(versions, in: hashes)
+            return (isAnyVersionInstalled(versions, in: hashes), hashes)
         } catch {
             let globalError = GlobalError.from(error)
             AppLog.common.error("Failed to check project installation status (ID: \(projectId)): \(globalError.localizedDescription)")
             DIContainer.shared.core.errorHandler.handle(globalError)
         }
 
-        return false
+        return (false, nil)
     }
 
     /// Match all candidate versions against one directory snapshot.

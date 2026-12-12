@@ -15,7 +15,7 @@ import Foundation
 enum DependencyResolver {
     /// Bundles the parameters shared across the resolution pipeline.
     struct Context {
-        let cachePath: URL
+        let installedHashes: @Sendable () async -> Set<String>
         let version: ModrinthProjectDetailVersion
         let fetchVersions: @Sendable (String) async throws -> [ModrinthProjectDetailVersion]
         /// Fetches an exact version by ID. Providers without version-level lookup
@@ -42,7 +42,7 @@ enum DependencyResolver {
         )
 
         guard !allDependencyVersions.isEmpty else { return ModrinthProjectDependency(projects: []) }
-        let hashes = await DIContainer.shared.core.modScanner.installedHashes(in: context.cachePath)
+        let hashes = await context.installedHashes()
         let missingVersions = allDependencyVersions.compactMap { dependency in
             ModrinthService.isAnyVersionInstalled(dependency.candidateVersions, in: hashes) ? nil : dependency.version
         }

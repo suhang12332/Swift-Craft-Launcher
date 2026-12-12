@@ -21,7 +21,7 @@ enum ResourceDetailLoader {
         gameRepository: GameRepository,
         resourceType: String,
         skipCompatibleGameResolution: Bool = false,
-    ) async -> (detail: ModrinthProjectDetail, compatibleGames: [GameVersionInfo])? {
+    ) async -> (detail: ModrinthProjectDetail, compatibleGames: GlobalInstallOptions)? {
         let isServer = resourceType == ResourceType.minecraftJavaServer.rawValue
         guard let detail = try? await ModrinthService.fetchProjectDetailsThrowing(id: projectId, type: isServer ? resourceType : "") else {
             DIContainer.shared.core.errorHandler.handle(
@@ -33,25 +33,22 @@ enum ResourceDetailLoader {
             return nil
         }
         if skipCompatibleGameResolution {
-            return (detail, [])
+            return (detail, .init())
         }
-        let compatibleGames = await filterCompatibleGames(
+        var compatibleGames = await filterCompatibleGames(
             detail: detail,
             gameRepository: gameRepository,
             resourceType: resourceType,
             projectId: projectId,
         )
-        let finalGames: [GameVersionInfo]
         if isServer {
-            finalGames = await DIContainer.shared.system.serverAddressService.filterGamesWithoutExistingServer(
+            compatibleGames.games = await DIContainer.shared.system.serverAddressService.filterGamesWithoutExistingServer(
                 detail: detail,
-                games: compatibleGames,
+                games: compatibleGames.games,
             )
-        } else {
-            finalGames = compatibleGames
         }
 
-        return (detail, finalGames)
+        return (detail, compatibleGames)
     }
 
     /// Loads a modpack project detail.

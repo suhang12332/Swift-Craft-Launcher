@@ -7,6 +7,13 @@
 
 import Foundation
 
+/// Discarded with the global install sheet's game list.
+struct GlobalInstallOptions {
+    var games: [GameVersionInfo] = []
+    var modHashes: [String: Set<String>] = [:]
+    var isEmpty: Bool { games.isEmpty }
+}
+
 /// Filters compatible games for a resource by checking version support and installation state.
 /// - Parameters:
 ///   - detail: The project detail containing supported versions and loaders.
@@ -20,7 +27,7 @@ func filterCompatibleGames(
     gameRepository: GameRepository,
     resourceType: String,
     projectId: String,
-) async -> [GameVersionInfo] {
+) async -> GlobalInstallOptions {
     let supportedVersions = Set(detail.gameVersions)
     let supportedLoaders = Set(detail.loaders.map { $0.lowercased() })
     let resourceTypeLowercased = resourceType.lowercased()
@@ -50,7 +57,7 @@ func filterCompatibleGames(
     }
 
     // Check installation state using hashes from all compatible versions.
-    return await withTaskGroup(of: GameVersionInfo?.self) { group in
+    return await withTaskGroup(of: (GameVersionInfo, Set<String>?)?.self) { group in
         for game in compatibleGames {
             group.addTask {
                 // Determine the resource installation directory for this game.
@@ -59,7 +66,7 @@ func filterCompatibleGames(
                     ?? AppPaths.modsDirectory(gameName: game.gameName)
 
                 // Check whether the resource is already installed using hash matching.
-                let isInstalled = await ModrinthService.isProjectInstalledByAnyCompatibleVersion(
+                let installation = await ModrinthService.checkProjectInstallation(
                     projectId: projectId,
                     selectedVersions: [game.gameVersion],
                     selectedLoaders: [game.modLoader],
@@ -67,19 +74,15 @@ func filterCompatibleGames(
                     modsDir: resourceDir,
                 )
 
-                if isInstalled {
-                    return nil
-                }
-
-                return game
+                guard !installation.isInstalled else { return nil }
+                return (game, resourceTypeLowercased == ResourceType.mod.rawValue ? installation.hashes : nil)
             }
         }
 
-        var results: [GameVersionInfo] = []
-        for await game in group {
-            if let game {
-                results.append(game)
-            }
+        var results = GlobalInstallOptions()
+        for await case let (game, hashes)? in group {
+            results.games.append(game)
+            results.modHashes[game.id] = hashes
         }
         return results
     }

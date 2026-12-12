@@ -12,13 +12,13 @@ extension CurseForgeService {
     /// Fetches project dependencies mapped to Modrinth format.
     static func fetchProjectDependenciesAsModrinth(
         type: String,
-        cachePath: URL,
+        installedHashes: @escaping @Sendable () async -> Set<String>,
         version: ModrinthProjectDetailVersion,
         selectedVersions: [String],
         selectedLoaders: [String],
     ) async throws -> ModrinthProjectDependency {
         let context = DependencyResolver.Context(
-            cachePath: cachePath,
+            installedHashes: installedHashes,
             version: version,
             fetchVersions: { projectID in
                 try await ModrinthService.fetchProjectVersionsFilter(

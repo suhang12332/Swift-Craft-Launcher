@@ -45,6 +45,25 @@ final class ResourceInstallViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.isUpdateMode)
     }
 
+    func testGlobalSheetReusesHashesPerGameUntilCleanup() async {
+        let first = makeGame(name: UUID().uuidString)
+        let second = makeGame(name: UUID().uuidString)
+        let viewModel = ResourceInstallViewModel(
+            project: makeProject(),
+            resourceType: ResourceType.mod.rawValue,
+            fixedGame: nil,
+            modHashes: [first.id: ["alpha"], second.id: ["beta"]],
+        )
+
+        for game in [first, second, first] {
+            let hashes = await viewModel.installedModHashes(for: game)
+            XCTAssertEqual(hashes, game.id == first.id ? ["alpha"] : ["beta"])
+        }
+        viewModel.cleanup()
+        let afterDismissal = await viewModel.installedModHashes(for: first)
+        XCTAssertTrue(afterDismissal.isEmpty)
+    }
+
     func testOnVersionChanged_nonMod_clearsDependencyState() {
         let viewModel = makeViewModel(
             resourceType: ResourceType.resourcepack.rawValue,
