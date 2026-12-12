@@ -18,7 +18,7 @@ class ModScanner: @unchecked Sendable {
     func getModrinthProjectDetail(
         for fileURL: URL,
     ) async throws -> ModrinthProjectDetail? {
-        let hash = try await requiredSHA1Hash(for: fileURL)
+        let hash = try await SHA1Calculator.sha1InBackground(ofFileAt: fileURL)
         return try await getModrinthProjectDetail(for: fileURL, hash: hash)
     }
 
@@ -60,14 +60,6 @@ class ModScanner: @unchecked Sendable {
         )
         saveToCache(hash: hash, detail: fallbackDetail)
         return fallbackDetail
-    }
-
-    /// A local list refresh can reuse the hashes just computed by the watcher.
-    func requiredSHA1Hash(for fileURL: URL) async throws -> String {
-        if let cached = await DIContainer.shared.core.directoryHashCache.cachedHash(for: fileURL) {
-            return cached
-        }
-        return try await SHA1Calculator.sha1InBackground(ofFileAt: fileURL)
     }
 
     /// Returns a cached mod detail for the given hash, or `nil` if absent.

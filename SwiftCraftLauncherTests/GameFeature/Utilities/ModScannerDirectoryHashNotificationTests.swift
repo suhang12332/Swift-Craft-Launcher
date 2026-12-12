@@ -58,7 +58,7 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
     }
 
     private func rebuild() async throws {
-        _ = try await DIContainer.shared.core.directoryHashCache.hashes(in: modsDirectory, mode: .incremental)
+        _ = try await DIContainer.shared.core.directoryHashCache.hashes(in: modsDirectory, mode: .full)
     }
 
     private func startWorkspaceWatcher() throws -> ModsDirectoryTreeWatcher {
@@ -152,10 +152,10 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         let file = try writeJar("dependency.jar", contents: "version-1")
         let hash = try SHA1Calculator.sha1(ofFileAt: file)
         try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: modsDirectory.path)
-        let installed = await scanner.installedHashes(in: modsDirectory, mode: .incremental)
+        let installed = await scanner.installedHashes(in: modsDirectory, mode: .full)
         XCTAssertTrue(installed.contains(hash))
-        let cached = await DIContainer.shared.core.directoryHashCache.cachedHash(for: file)
-        XCTAssertEqual(cached, hash)
+        let cached = await scanner.installedHashes(in: modsDirectory)
+        XCTAssertEqual(cached, [hash])
     }
 
     func testWatcherReplacesHashForInPlaceEditWithRestoredTimestamp() async throws {
@@ -228,8 +228,13 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         handler.collectChange(for: profilesDirectory.appendingPathComponent("notes.txt").path, flags: fileFlags, into: &changes)
         XCTAssertTrue(changes.isEmpty)
 
+        handler.collectChange(for: modsDirectory.appendingPathComponent("nested/d.jar").path, flags: fileFlags, into: &changes)
+        handler.collectChange(for: modsDirectory.appendingPathComponent("notes.txt").path, flags: fileFlags, into: &changes)
+        XCTAssertTrue(changes.isEmpty)
+
         handler.collectChange(for: modsDirectory.appendingPathComponent("a.jar").path, flags: fileFlags, into: &changes)
         handler.collectChange(for: modsDirectory.appendingPathComponent("b.jar").path, flags: fileFlags, into: &changes)
+        XCTAssertEqual(changes, [modsDirectory])
         handler.collectChange(for: modsDirectory.path, flags: directoryFlags, into: &changes)
         XCTAssertEqual(changes, [modsDirectory])
 
@@ -255,12 +260,12 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         let secondAdded = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.matchesResource(gameName: secondGameName, query: "mod")
         }
-        let added = try writeJar("b.jar", contents: "beta")
+        try writeJar("b.jar", contents: "beta")
         try Data([1]).write(to: secondMods.appendingPathComponent("c.jar"))
         await fulfillment(of: [firstAdded, secondAdded], timeout: 10)
 
-        let refreshed = await core.directoryHashCache.cachedHash(for: added)
-        XCTAssertEqual(refreshed, SHA1Calculator.sha1(of: Data("beta".utf8)))
+        let refreshed = try await core.directoryHashCache.hashes(in: modsDirectory)
+        XCTAssertEqual(refreshed, [SHA1Calculator.sha1(of: Data("alpha".utf8)), SHA1Calculator.sha1(of: Data("beta".utf8))])
         let indexed = await core.directoryHashCache.directories(under: secondMods)
         XCTAssertTrue(indexed.isEmpty)
 

@@ -84,7 +84,9 @@ final class ResourceEventHandler: Sendable {
     typealias Changes = Set<URL>
 
     private static let resourceFolders = Set(ResourceType.allCases.map(\.folderName).filter { !$0.isEmpty })
-    private static let mustRescan = FSEventStreamEventFlags(kFSEventStreamEventFlagMustScanSubDirs)
+    private static let mustRescan = FSEventStreamEventFlags(
+        kFSEventStreamEventFlagMustScanSubDirs | kFSEventStreamEventFlagUserDropped | kFSEventStreamEventFlagKernelDropped,
+    )
     private static let itemIsFile = FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsFile)
 
     let profilesDirectory: URL
@@ -101,28 +103,28 @@ final class ResourceEventHandler: Sendable {
         flags: UnsafePointer<FSEventStreamEventFlags>,
     ) {
         var changes = Changes()
-        var mode = ModScanner.DirectoryHashCache.ScanMode.incremental
+        var recoverWorkspace = false
         for index in 0 ..< count {
             if flags[index] & Self.mustRescan != 0 {
                 // Full recovery supersedes any file changes collected earlier in this batch.
                 changes.removeAll()
-                mode = .full
+                recoverWorkspace = true
                 break
             }
             if let path = paths[index] {
                 collectChange(for: String(cString: path), flags: flags[index], into: &changes)
             }
         }
-        guard mode == .full || !changes.isEmpty else { return }
-        Task(priority: .utility) { [changes, mode] in
-            await self.processChanges(changes, mode: mode)
+        guard recoverWorkspace || !changes.isEmpty else { return }
+        Task(priority: .utility) { [changes, recoverWorkspace] in
+            await self.processChanges(changes, recoverWorkspace: recoverWorkspace)
         }
     }
 
-    private func processChanges(_ batch: Changes, mode: ModScanner.DirectoryHashCache.ScanMode) async {
+    private func processChanges(_ batch: Changes, recoverWorkspace: Bool) async {
         let cache = DIContainer.shared.core.directoryHashCache
         var changes = batch
-        if mode == .full {
+        if recoverWorkspace {
             // Include deleted profiles as well as those still present on disk.
             changes.formUnion(await cache.directories(under: profilesDirectory))
             let profiles = try? FileManager.default.contentsOfDirectory(at: profilesDirectory, includingPropertiesForKeys: nil)
@@ -133,7 +135,7 @@ final class ResourceEventHandler: Sendable {
         await withTaskGroup(of: Void.self) { group in
             for directory in changes {
                 group.addTask {
-                    await cache.directoryDidChange(directory, mode: mode)
+                    await cache.directoryDidChange(directory)
                 }
             }
         }

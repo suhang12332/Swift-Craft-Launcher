@@ -29,7 +29,7 @@ extension ModPackDependencyInstaller {
         } else {
             await DIContainer.shared.core.modScanner.installedHashes(
                 in: resourceDir.appendingPathComponent(ResourceType.mod.folderName, isDirectory: true),
-                mode: .incremental,
+                mode: .full,
             )
         }
 

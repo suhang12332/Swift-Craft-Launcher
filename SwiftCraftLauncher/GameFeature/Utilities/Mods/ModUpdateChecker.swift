@@ -30,8 +30,8 @@ enum ModUpdateChecker {
     ) async -> UpdateCheckResult {
         guard let installedFileName,
               let resourceDir = AppPaths.resourceDirectory(for: resourceType, gameName: gameInfo.gameName),
-              let currentHash = try? await DIContainer.shared.core.modScanner.requiredSHA1Hash(
-                  for: resourceDir.appendingPathComponent(installedFileName),
+              let currentHash = try? await SHA1Calculator.sha1InBackground(
+                  ofFileAt: resourceDir.appendingPathComponent(installedFileName),
               ) else {
             return UpdateCheckResult(hasUpdate: false)
         }

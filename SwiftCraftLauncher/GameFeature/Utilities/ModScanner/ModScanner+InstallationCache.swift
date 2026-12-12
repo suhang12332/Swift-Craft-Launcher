@@ -12,7 +12,6 @@ extension ModScanner {
     actor DirectoryHashCache {
         enum ScanMode {
             case cached
-            case incremental
             case full
         }
 
@@ -21,17 +20,8 @@ extension ModScanner {
             var pendingMode: ScanMode?
         }
 
-        private var snapshots: [String: DirectorySnapshot] = [:]
+        private var snapshots: [String: Set<String>] = [:]
         private var scans: [String: Scan] = [:]
-
-        func cachedHash(for file: URL) async -> String? {
-            let key = ModScanner.directoryKey(for: file.deletingLastPathComponent())
-            if let scan = scans[key], case .failure = await scan.task.result {
-                return nil
-            }
-            guard let snapshot = snapshots[key], let stamp = FileStamp(file) else { return nil }
-            return snapshot.digests[stamp]
-        }
 
         private func directoryKeys(under root: String) -> Set<String> {
             let prefix = root + "/"
@@ -51,14 +41,14 @@ extension ModScanner {
         }
 
         /// File events maintain existing snapshots. Only an explicit lookup starts the first scan.
-        func directoryDidChange(_ directory: URL, mode: ScanMode) async {
+        func directoryDidChange(_ directory: URL) async {
             guard !Task.isCancelled else { return }
             let key = ModScanner.directoryKey(for: directory)
             guard snapshots[key] != nil || scans[key] != nil else {
                 await Self.notifyLocalResourceChanged(in: directory)
                 return
             }
-            _ = try? await hashes(in: directory, key: key, mode: mode)
+            _ = try? await hashes(in: directory, key: key, mode: .full)
         }
 
         func hashes(in directory: URL, mode: ScanMode = .cached) async throws -> Set<String> {
@@ -71,13 +61,12 @@ extension ModScanner {
 
         private func hashes(in directory: URL, key: String, mode: ScanMode) async throws -> Set<String> {
             if let scan = scans[key] {
-                // A read only joins. An incremental refresh must never downgrade a full recovery.
-                if mode != .cached, scan.pendingMode != .full {
-                    scans[key]?.pendingMode = mode
+                if mode == .full {
+                    scans[key]?.pendingMode = .full
                 }
                 return try await scan.task.value
             }
-            if mode == .cached, let hashes = snapshots[key]?.hashes {
+            if mode == .cached, let hashes = snapshots[key] {
                 return hashes
             }
 
@@ -91,16 +80,12 @@ extension ModScanner {
         private func rebuild(_ directory: URL, key: String) async throws -> Set<String> {
             try Task.checkCancellation()
             let previous = snapshots[key]
-            var next = previous
+            var next: Set<String>?
             var notify = false
             do {
                 while let mode = scans[key]?.pendingMode {
                     scans[key]?.pendingMode = nil
-                    if let files = try await ModScanner.archiveFiles(in: directory) {
-                        next = await indexFiles(files, reusing: mode == .full ? nil : next)
-                    } else {
-                        next = nil
-                    }
+                    next = try await scanHashes(in: directory)
                     try Task.checkCancellation()
                     notify = mode != .cached
                 }
@@ -114,10 +99,10 @@ extension ModScanner {
 
             scans[key] = nil
             snapshots[key] = next
-            if notify, previous?.hashes != next?.hashes {
+            if notify, previous != next {
                 await Self.notifyLocalResourceChanged(in: directory)
             }
-            return next?.hashes ?? []
+            return next ?? []
         }
     }
 }

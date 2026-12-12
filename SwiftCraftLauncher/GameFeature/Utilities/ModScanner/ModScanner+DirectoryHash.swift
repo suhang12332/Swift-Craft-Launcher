@@ -10,61 +10,31 @@ import Foundation
 
 /// Directory hash scanning for local resources.
 extension ModScanner.DirectoryHashCache {
-    /// Include ctime even across renames: an in-place edit can preserve both size and mtime.
-    struct FileStamp: Hashable {
-        let device: dev_t
-        let inode: ino_t
-        let size: off_t
-        let modified: Duration
-        let changed: Duration
-
-        init?(_ file: URL) {
-            var info = stat()
-            guard stat(file.path, &info) == 0 else { return nil }
-            device = info.st_dev
-            inode = info.st_ino
-            size = info.st_size
-            modified = .seconds(info.st_mtimespec.tv_sec) + .nanoseconds(info.st_mtimespec.tv_nsec)
-            changed = .seconds(info.st_ctimespec.tv_sec) + .nanoseconds(info.st_ctimespec.tv_nsec)
-        }
-    }
-
-    struct DirectorySnapshot {
-        let digests: [FileStamp: String]
-        let hashes: Set<String>
-    }
-
     private static let hashConcurrency = 4
     private static let hashSlots = AsyncSemaphore(value: hashConcurrency)
 
-    nonisolated func indexFiles(_ files: [URL], reusing previous: DirectorySnapshot?) async -> DirectorySnapshot {
-        var digests = [FileStamp: String](minimumCapacity: files.count)
-        await withTaskGroup(of: (FileStamp, String?).self) { group in
-            var pending = 0
-            for file in files {
+    /// A missing directory has no cache entry; an empty directory has an empty set.
+    nonisolated func scanHashes(in directory: URL) async throws -> Set<String>? {
+        guard let files = try await ModScanner.archiveFiles(in: directory) else { return nil }
+        return await withTaskGroup(of: String?.self) { group in
+            var hashes = Set<String>(minimumCapacity: files.count)
+            for (index, file) in files.enumerated() {
                 guard !Task.isCancelled else { break }
-                guard let stamp = FileStamp(file) else { continue }
-                if let hash = previous?.digests[stamp] {
-                    digests[stamp] = hash
-                    continue
-                }
-                if pending == Self.hashConcurrency, let (key, value) = await group.next() {
-                    digests[key] = value
-                    pending -= 1
+                if index >= Self.hashConcurrency, let result = await group.next(), let hash = result {
+                    hashes.insert(hash)
                 }
                 group.addTask(priority: .utility) {
                     await Self.hashSlots.wait()
                     let hash = Task.isCancelled ? nil : try? SHA1Calculator.sha1(ofFileAt: file)
                     await Self.hashSlots.signal()
-                    return (stamp, hash)
+                    return hash
                 }
-                pending += 1
             }
-            for await (key, value) in group {
-                digests[key] = value
+            for await case let hash? in group {
+                hashes.insert(hash)
             }
+            return hashes
         }
-        return DirectorySnapshot(digests: digests, hashes: Set(digests.values))
     }
 
     @MainActor
