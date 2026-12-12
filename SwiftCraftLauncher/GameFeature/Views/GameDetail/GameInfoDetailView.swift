@@ -98,6 +98,9 @@ struct GameInfoDetailView: View {
             updateHeaders()
         }
         .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
+            if notification.userInfo?["gameName"] as? String == game.gameName, notification.userInfo?["folder"] != nil {
+                container.core.profileStorageManager.calculateGameStorageInfo(game.gameName)
+            }
             guard notification.matchesResource(gameName: game.gameName, query: query) else { return }
             refreshInstalledResources()
         }
