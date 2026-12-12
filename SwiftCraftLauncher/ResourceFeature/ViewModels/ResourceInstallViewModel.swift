@@ -55,16 +55,19 @@ final class ResourceInstallViewModel {
 
     private let installTasks = InstallTaskCoordinator()
     private var dependencyTask: Task<Void, Never>?
+    @ObservationIgnored private var modHashes: [String: Set<String>]
 
     init(
         project: ModrinthProject,
         resourceType: String,
         fixedGame: GameVersionInfo?,
+        modHashes: [String: Set<String>] = [:],
         configuration: Configuration = .init(),
     ) {
         self.project = project
         self.resourceType = resourceType
         self.fixedGame = fixedGame
+        self.modHashes = modHashes
         self.configuration = configuration
         selectedGame = fixedGame
     }
@@ -108,7 +111,7 @@ final class ResourceInstallViewModel {
         dependencyTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let state = try await Self.fetchDependencyState(version: version, game: game)
+                let state = try await fetchDependencyState(version: version, game: game)
                 guard !Task.isCancelled else { return }
                 dependencyState = state
             } catch is CancellationError {
@@ -125,7 +128,19 @@ final class ResourceInstallViewModel {
         dependencyTask = nil
     }
 
-    private static func fetchDependencyState(
+    func installedModHashes(for game: GameVersionInfo) async -> Set<String> {
+        if let hashes = modHashes[game.id] {
+            return hashes
+        }
+        let directory = AppPaths.modsDirectory(gameName: game.gameName)
+        let hashes = await DIContainer.shared.core.modScanner.installedHashes(in: directory)
+        if fixedGame == nil, !Task.isCancelled {
+            modHashes[game.id] = hashes
+        }
+        return hashes
+    }
+
+    private func fetchDependencyState(
         version: ModrinthProjectDetailVersion,
         game: GameVersionInfo,
     ) async throws -> DependencyState {
@@ -137,10 +152,9 @@ final class ResourceInstallViewModel {
             )
         }
 
-        let missing = await ModrinthDependencyDownloader.getMissingDependenciesWithVersions(
-            for: version,
-            gameInfo: game,
-        )
+        let missing = await ModrinthDependencyDownloader.getMissingDependenciesWithVersions(for: version, gameInfo: game) {
+            await self.installedModHashes(for: game)
+        }
 
         var versions: [String: [ModrinthProjectDetailVersion]] = [:]
         var selected: [String: ModrinthProjectDetailVersion?] = [:]
@@ -245,6 +259,7 @@ final class ResourceInstallViewModel {
     func cleanup() {
         cancelInstall()
         cancelDependencyLoad()
+        modHashes.removeAll()
         selectedGame = fixedGame
         selectedVersion = nil
         availableVersions = []

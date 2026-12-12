@@ -92,7 +92,7 @@ struct ResourceToolbarItems: View {
     /// Populates the detail state with loaded project information and shows the install sheet.
     private func applyProjectDetail(
         detail: ModrinthProjectDetail,
-        compatibleGames: [GameVersionInfo]? = nil,
+        compatibleGames: GlobalInstallOptions? = nil,
         projectType: String,
         versions: [String],
         clientSide: String,
@@ -183,7 +183,7 @@ struct ResourceToolbarItems: View {
             }
             .onChange(of: detailState.showInstallSheet) { _, newValue in
                 if !newValue {
-                    detailState.compatibleGames = []
+                    detailState.compatibleGames = .init()
                 }
             }
             Button {

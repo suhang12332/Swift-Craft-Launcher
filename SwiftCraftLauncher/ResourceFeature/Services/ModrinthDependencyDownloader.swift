@@ -14,17 +14,14 @@ enum ModrinthDependencyDownloader {
     static func getMissingDependenciesWithVersions(
         for version: ModrinthProjectDetailVersion,
         gameInfo: GameVersionInfo,
+        installedHashes: @escaping @Sendable () async -> Set<String>,
     ) async -> [(
         detail: ModrinthProjectDetail, versions: [ModrinthProjectDetailVersion]
     )] {
         let query = ResourceType.mod.rawValue
-        let resourceDir = AppPaths.modsDirectory(
-            gameName: gameInfo.gameName,
-        )
-
         let dependencies = (try? await ModrinthService.fetchProjectDependencies(
             type: query,
-            cachePath: resourceDir,
+            installedHashes: installedHashes,
             version: version,
             selectedVersions: [gameInfo.gameVersion],
             selectedLoaders: [gameInfo.modLoader],

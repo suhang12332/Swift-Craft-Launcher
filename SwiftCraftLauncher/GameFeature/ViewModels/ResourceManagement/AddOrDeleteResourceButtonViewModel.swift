@@ -25,7 +25,7 @@ final class AddOrDeleteResourceButtonViewModel {
     var showGameResourceInstallSheet = false
 
     var preloadedDetail: ModrinthProjectDetail?
-    var preloadedCompatibleGames: [GameVersionInfo] = []
+    var preloadedCompatibleGames = GlobalInstallOptions()
 
     var isDisabled = false
     var currentFileName: String?

@@ -53,7 +53,7 @@ extension AddOrDeleteResourceButtonViewModel {
     func onGlobalResourceSheetDismiss() {
         addButtonState = .idle
         preloadedDetail = nil
-        preloadedCompatibleGames = []
+        preloadedCompatibleGames = .init()
     }
 
     func onModPackInstallSheetDismiss() {

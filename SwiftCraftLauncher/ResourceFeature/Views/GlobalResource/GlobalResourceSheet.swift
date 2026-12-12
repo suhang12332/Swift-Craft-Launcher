@@ -22,18 +22,19 @@ struct GlobalResourceSheet: View {
         resourceType: String,
         isPresented: Binding<Bool>,
         preloadedDetail: ModrinthProjectDetail?,
-        preloadedCompatibleGames: [GameVersionInfo],
+        preloadedCompatibleGames: GlobalInstallOptions,
     ) {
         self.project = project
         self.resourceType = resourceType
         _isPresented = isPresented
         self.preloadedDetail = preloadedDetail
-        self.preloadedCompatibleGames = preloadedCompatibleGames
+        self.preloadedCompatibleGames = preloadedCompatibleGames.games
         _viewModel = State(
             wrappedValue: ResourceInstallViewModel(
                 project: project,
                 resourceType: resourceType,
                 fixedGame: nil,
+                modHashes: preloadedCompatibleGames.modHashes,
                 configuration: .init(
                     hasCompatibleGames: !preloadedCompatibleGames.isEmpty,
                     dismissOnFailure: true,
