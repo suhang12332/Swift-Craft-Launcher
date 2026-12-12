@@ -5,15 +5,15 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import CoreServices
 @testable import SwiftCraftLauncher
 import XCTest
 
 /// Unindexed directories notify directly; indexed directories compare installed SHA-1 sets.
 final class ModScannerDirectoryHashNotificationTests: XCTestCase {
     private var temporaryDirectory: URL?
+    private var repository: GameRepository?
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         let directory = FileManager.default.temporaryDirectory
             .resolvingSymlinksInPath()
             .appendingPathComponent("HashNotificationTests-\(UUID().uuidString)", isDirectory: true)
@@ -22,9 +22,14 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
             at: modsDirectory,
             withIntermediateDirectories: true,
         )
+        let repository = await GameRepository()
+        self.repository = repository
+        await repository.watchResources(in: profileURL)
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
+        await repository?.watchResources(in: nil)
+        repository = nil
         if let temporaryDirectory {
             try? FileManager.default.removeItem(at: temporaryDirectory)
         }
@@ -61,10 +66,6 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         _ = try await DIContainer.shared.core.directoryHashCache.hashes(in: modsDirectory, mode: .full)
     }
 
-    private func startWorkspaceWatcher() throws -> ModsDirectoryTreeWatcher {
-        try XCTUnwrap(ModsDirectoryTreeWatcher(profilesDirectory: profilesDirectory))
-    }
-
     func testAddingAndDeletingFilesPostNotification() async throws {
         try writeJar("a.jar", contents: "alpha")
 
@@ -90,9 +91,6 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         let core = DIContainer.shared.core
         let files = try await ModScanner.archiveFiles(in: modsDirectory) ?? []
         XCTAssertEqual(files.map(\.lastPathComponent), [file.lastPathComponent])
-        let watcher = try startWorkspaceWatcher()
-        defer { withExtendedLifetime(watcher) { } }
-
         let gameName = profileURL.lastPathComponent
         let removed = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.matchesResource(gameName: gameName, query: "mod")
@@ -108,9 +106,6 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
 
     func testWatcherCollectsAllWritesAndForgetsRemovedDirectory() async throws {
         _ = try await DIContainer.shared.core.directoryHashCache.hashes(in: modsDirectory)
-        let watcher = try startWorkspaceWatcher()
-        defer { withExtendedLifetime(watcher) { } }
-
         let gameName = profileURL.lastPathComponent
         let directory = modsDirectory
         let contents = (0 ..< 20).map { "mod-\($0)" }
@@ -140,7 +135,8 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         }
         try FileManager.default.moveItem(at: modsDirectory, to: testDirectory.appendingPathComponent("removed"))
         await fulfillment(of: [removed], timeout: 10)
-        let afterRemoval = await DIContainer.shared.core.directoryHashCache.directories(under: modsDirectory)
+        try FileManager.default.createDirectory(at: modsDirectory, withIntermediateDirectories: true)
+        let afterRemoval = try await DIContainer.shared.core.directoryHashCache.hashes(in: modsDirectory)
         XCTAssertTrue(afterRemoval.isEmpty)
     }
 
@@ -163,9 +159,6 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         let date = Date(timeIntervalSince1970: 1_700_000_000)
         try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
         _ = try await DIContainer.shared.core.directoryHashCache.hashes(in: modsDirectory)
-        let watcher = try startWorkspaceWatcher()
-        defer { withExtendedLifetime(watcher) { } }
-
         let gameName = profileURL.lastPathComponent
         let updated = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.matchesResource(gameName: gameName, query: "mod") && !$0.matchesResource(gameName: gameName, query: "shader")
@@ -220,29 +213,21 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
     }
 
     func testProfileEventsIgnoreRootFilesAndDeduplicateResourceDirectories() {
-        let handler = ResourceEventHandler(watchedPath: profilesDirectory.path)
+        let handler = ResourceEventHandler(profile: profileURL)
         var changes = ResourceEventHandler.Changes()
-        let fileFlags = FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsFile)
-        let directoryFlags = FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsDir | kFSEventStreamEventFlagItemRenamed)
-
-        handler.collectChange(for: profilesDirectory.appendingPathComponent("notes.txt").path, flags: fileFlags, into: &changes)
+        handler.collectChange(for: profileURL.appendingPathComponent("servers.dat").path, into: &changes)
+        handler.collectChange(for: modsDirectory.appendingPathComponent("nested/d.jar").path, into: &changes)
+        handler.collectChange(for: modsDirectory.appendingPathComponent("notes.txt").path, into: &changes)
+        handler.collectChange(for: profileURL.path + "-other/mods/a.jar", into: &changes)
         XCTAssertTrue(changes.isEmpty)
 
-        handler.collectChange(for: modsDirectory.appendingPathComponent("nested/d.jar").path, flags: fileFlags, into: &changes)
-        handler.collectChange(for: modsDirectory.appendingPathComponent("notes.txt").path, flags: fileFlags, into: &changes)
-        XCTAssertTrue(changes.isEmpty)
-
-        handler.collectChange(for: modsDirectory.appendingPathComponent("a.jar").path, flags: fileFlags, into: &changes)
-        handler.collectChange(for: modsDirectory.appendingPathComponent("b.jar").path, flags: fileFlags, into: &changes)
+        handler.collectChange(for: modsDirectory.appendingPathComponent("a.jar").path, into: &changes)
+        handler.collectChange(for: modsDirectory.appendingPathComponent("b.jar").path, into: &changes)
+        handler.collectChange(for: modsDirectory.path, into: &changes)
         XCTAssertEqual(changes, [modsDirectory])
-        handler.collectChange(for: modsDirectory.path, flags: directoryFlags, into: &changes)
-        XCTAssertEqual(changes, [modsDirectory])
-
-        handler.collectChange(for: profileURL.path, flags: directoryFlags, into: &changes)
-        XCTAssertEqual(Set(changes.map(\.lastPathComponent)), ["mods", "shaderpacks", "datapacks", "resourcepacks"])
     }
 
-    func testWatcherNotifiesBothProfilesButOnlyRefreshesIndexedDirectories() async throws {
+    func testWatcherOnlyNotifiesSelectedProfile() async throws {
         let core = DIContainer.shared.core
         try writeJar("a.jar", contents: "alpha")
         _ = try await core.directoryHashCache.hashes(in: modsDirectory)
@@ -251,8 +236,7 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         let secondGameName = firstGameName + "-Second"
         let secondMods = profilesDirectory.appendingPathComponent(secondGameName).appendingPathComponent("mods")
         try FileManager.default.createDirectory(at: secondMods, withIntermediateDirectories: true)
-        let watcher = try startWorkspaceWatcher()
-        defer { withExtendedLifetime(watcher) { } }
+        _ = await core.modScanner.installedHashes(in: secondMods)
 
         let firstAdded = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.matchesResource(gameName: firstGameName, query: "mod")
@@ -260,25 +244,20 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         let secondAdded = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.matchesResource(gameName: secondGameName, query: "mod")
         }
+        secondAdded.isInverted = true
         try writeJar("b.jar", contents: "beta")
         try Data([1]).write(to: secondMods.appendingPathComponent("c.jar"))
-        await fulfillment(of: [firstAdded, secondAdded], timeout: 10)
+        await fulfillment(of: [firstAdded, secondAdded], timeout: 2)
 
         let refreshed = try await core.directoryHashCache.hashes(in: modsDirectory)
         XCTAssertEqual(refreshed, [SHA1Calculator.sha1(of: Data("alpha".utf8)), SHA1Calculator.sha1(of: Data("beta".utf8))])
-        let indexed = await core.directoryHashCache.directories(under: secondMods)
-        XCTAssertTrue(indexed.isEmpty)
-
         let installed = await core.modScanner.installedHashes(in: secondMods)
         XCTAssertEqual(installed, [SHA1Calculator.sha1(of: Data([1]))])
     }
 
-    func testWorkspaceWatcherWatchesShaderpacksCreatedAfterStart() async throws {
+    func testWatcherWatchesShaderpacksCreatedAfterStart() async throws {
         let gameName = profileURL.lastPathComponent
         let shaderpacks = profileURL.appendingPathComponent("shaderpacks", isDirectory: true)
-        let watcher = try startWorkspaceWatcher()
-        defer { withExtendedLifetime(watcher) { } }
-
         let added = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.matchesResource(gameName: gameName, query: "shader")
         }
@@ -298,19 +277,16 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         XCTAssertEqual(hashes, [])
     }
 
-    func testWorkspaceWatcherSwitchesRootsAndIgnoresUnrelatedPaths() async throws {
+    func testWatcherSwitchesProfilesAndIgnoresUnrelatedPaths() async throws {
         let oldGameName = profileURL.lastPathComponent
         let newGameName = oldGameName + "-Other"
-        let newProfiles = testDirectory.appendingPathComponent("other-profiles", isDirectory: true)
-        let newProfile = newProfiles.appendingPathComponent(newGameName, isDirectory: true)
+        let newProfile = profilesDirectory.appendingPathComponent(newGameName, isDirectory: true)
         let newMods = newProfile.appendingPathComponent("mods", isDirectory: true)
         let saves = newProfile.appendingPathComponent("saves", isDirectory: true)
         try FileManager.default.createDirectory(at: newMods, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: saves, withIntermediateDirectories: true)
 
-        var watcher = try startWorkspaceWatcher()
-        watcher = try XCTUnwrap(ModsDirectoryTreeWatcher(profilesDirectory: newProfiles))
-        defer { withExtendedLifetime(watcher) { } }
+        await repository?.watchResources(in: newProfile)
 
         let added = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.userInfo?["gameName"] as? String == newGameName
@@ -328,13 +304,28 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         await fulfillment(of: [ignored], timeout: 2)
     }
 
+    func testLeavingGameStopsNotificationsAndReleasesItsSnapshot() async throws {
+        let cache = DIContainer.shared.core.directoryHashCache
+        _ = try await cache.hashes(in: modsDirectory)
+        await repository?.watchResources(in: nil)
+
+        let gameName = profileURL.lastPathComponent
+        let ignored = expectation(forNotification: .localResourceChanged, object: nil) {
+            $0.matchesResource(gameName: gameName, query: "mod")
+        }
+        ignored.isInverted = true
+        let file = try writeJar("new.jar", contents: "new")
+        // A callback queued by the previous stream can arrive after leaving the game.
+        await cache.directoryDidChange(modsDirectory)
+        let installed = try await cache.hashes(in: modsDirectory)
+        XCTAssertEqual(installed, [try SHA1Calculator.sha1(ofFileAt: file)])
+        await fulfillment(of: [ignored], timeout: 1)
+    }
+
     func testWatcherDoesNotRefreshWhenFileCountChangesButHashesMatch() async throws {
         let gameName = profileURL.lastPathComponent
         let file = try writeJar("a.jar", contents: "alpha")
         _ = try await DIContainer.shared.core.directoryHashCache.hashes(in: modsDirectory)
-        let watcher = try startWorkspaceWatcher()
-        defer { withExtendedLifetime(watcher) { } }
-
         let refreshed = expectation(forNotification: .localResourceChanged, object: nil) {
             $0.matchesResource(gameName: gameName, query: "mod")
         }

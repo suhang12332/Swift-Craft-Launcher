@@ -20,30 +20,33 @@ extension ModScanner {
             var pendingMode: ScanMode?
         }
 
+        private var watchedProfile: String?
         private var snapshots: [String: Set<String>] = [:]
         private var scans: [String: Scan] = [:]
 
-        private func directoryKeys(under root: String) -> Set<String> {
-            let prefix = root + "/"
-            return Set(snapshots.keys).union(scans.keys).filter { $0 == root || $0.hasPrefix(prefix) }
-        }
-
-        func directories(under root: URL) -> [URL] {
-            directoryKeys(under: ModScanner.directoryKey(for: root)).map { URL(fileURLWithPath: $0, isDirectory: true) }
-        }
-
-        func removeEntries(under root: URL) {
-            let rootKey = ModScanner.directoryKey(for: root)
-            for key in directoryKeys(under: rootKey) {
-                scans.removeValue(forKey: key)?.task.cancel()
-                snapshots[key] = nil
+        func setWatchedProfileKey(_ profileKey: String?) {
+            let previous = watchedProfile
+            watchedProfile = profileKey
+            snapshots.removeAll()
+            for key in scans.keys {
+                let parent = (key as NSString).deletingLastPathComponent
+                if parent == previous {
+                    scans.removeValue(forKey: key)?.task.cancel()
+                } else if parent == watchedProfile {
+                    // A global lookup may have started before the new stream was listening.
+                    scans[key]?.pendingMode = .full
+                }
             }
+        }
+
+        private func isWatched(_ key: String) -> Bool {
+            (key as NSString).deletingLastPathComponent == watchedProfile
         }
 
         /// File events maintain existing snapshots. Only an explicit lookup starts the first scan.
         func directoryDidChange(_ directory: URL) async {
-            guard !Task.isCancelled else { return }
             let key = ModScanner.directoryKey(for: directory)
+            guard isWatched(key) else { return }
             guard snapshots[key] != nil || scans[key] != nil else {
                 await Self.notifyLocalResourceChanged(in: directory)
                 return
@@ -90,7 +93,7 @@ extension ModScanner {
                     notify = mode != .cached
                 }
             } catch {
-                // A cancelled workspace's task must not remove a newer scan for the same path.
+                // A cancelled profile's task must not remove a newer scan for the same path.
                 if !Task.isCancelled {
                     scans[key] = nil
                 }
@@ -98,9 +101,12 @@ extension ModScanner {
             }
 
             scans[key] = nil
-            snapshots[key] = next
-            if notify, previous != next {
-                await Self.notifyLocalResourceChanged(in: directory)
+            // Other games share in-flight work, but nothing keeps their results up to date.
+            if isWatched(key) {
+                snapshots[key] = next
+                if notify, previous != next {
+                    await Self.notifyLocalResourceChanged(in: directory)
+                }
             }
             return next ?? []
         }

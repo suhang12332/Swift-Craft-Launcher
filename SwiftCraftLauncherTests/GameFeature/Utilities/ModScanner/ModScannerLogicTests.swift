@@ -112,14 +112,12 @@ final class ModScannerLogicTests: XCTestCase {
         let directory = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        let cache = DIContainer.shared.core.directoryHashCache
-        addTeardownBlock { await cache.removeEntries(under: directory) }
+        let cache = ModScanner.DirectoryHashCache()
+        await cache.setWatchedProfileKey(ModScanner.directoryKey(for: directory.deletingLastPathComponent()))
         let first = directory.appendingPathComponent("a.jar")
         try Data([1]).write(to: first)
         let initial = try await ModScanner.archiveFiles(in: directory) ?? []
-        let indexed = await cache.directories(under: directory)
         XCTAssertEqual(initial.map(\.lastPathComponent), ["a.jar"])
-        XCTAssertTrue(indexed.isEmpty)
 
         let hashes = try await cache.hashes(in: directory)
         XCTAssertEqual(hashes, [SHA1Calculator.sha1(of: Data([1]))])

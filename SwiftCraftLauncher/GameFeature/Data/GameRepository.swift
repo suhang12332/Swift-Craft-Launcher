@@ -46,7 +46,7 @@ class GameRepository {
     /// `nonisolated` so database work can be performed off the main actor via
     /// `Task.detached`; `GameVersionDatabase` is safe to use from any thread.
     nonisolated let database: GameVersionDatabase
-    private var workspaceResourceWatcher: ModsDirectoryTreeWatcher?
+    private var resourceWatcher: ModsDirectoryTreeWatcher?
     private var initialLoadTask: Task<Void, Never>?
     private var workspaceSwitchTask: Task<Void, Never>?
     private var hasLoadedInitialData = false
@@ -85,16 +85,7 @@ class GameRepository {
                 try await Task.sleep(for: .milliseconds(100))
                 guard let self, !Task.isCancelled else { return }
                 let workingPath = settings.currentWorkingPath
-                guard workingPath != activeWorkingPath || workspaceResourceWatcher == nil else { return }
-
-                let previousDirectory = workspaceResourceWatcher?.profilesDirectory
-                workspaceResourceWatcher = nil
-                let cache = DIContainer.shared.core.directoryHashCache
-                if let previousDirectory {
-                    await cache.removeEntries(under: previousDirectory)
-                }
-                await cache.removeEntries(under: AppPaths.profileRootDirectory(for: workingPath))
-                try Task.checkCancellation()
+                guard workingPath != activeWorkingPath else { return }
                 try await loadWorkspace(at: workingPath)
             } catch is CancellationError {
                 return
@@ -208,6 +199,11 @@ class GameRepository {
         games.first { $0.id == id }
     }
 
+    func watchResources(in profile: URL?) async {
+        resourceWatcher = profile.flatMap(ModsDirectoryTreeWatcher.init(profileDirectory:))
+        await DIContainer.shared.core.directoryHashCache.setWatchedProfileKey(resourceWatcher?.profileKey)
+    }
+
     func updateGame(_ game: GameVersionInfo) async throws {
         try await persistGame(game, refreshWorkingPathOptions: false, action: "updated")
     }
@@ -261,7 +257,6 @@ class GameRepository {
 
     private func loadWorkspace(at workingPath: String) async throws {
         let profileRootDir = AppPaths.profileRootDirectory(for: workingPath)
-        workspaceResourceWatcher = ModsDirectoryTreeWatcher(profilesDirectory: profileRootDir)
         activeWorkingPath = workingPath
 
         let (validGames, corruptedNames) = try await Task.detached(priority: .userInitiated) {

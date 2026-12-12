@@ -14,8 +14,9 @@ final class DirectoryHashCacheTests: XCTestCase {
     private var mods: URL { root.appendingPathComponent("profile/mods", isDirectory: true) }
     private let cache = ModScanner.DirectoryHashCache()
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         try FileManager.default.createDirectory(at: mods, withIntermediateDirectories: true)
+        await cache.setWatchedProfileKey(ModScanner.directoryKey(for: mods.deletingLastPathComponent()))
     }
 
     override func tearDownWithError() throws {
@@ -61,10 +62,9 @@ final class DirectoryHashCacheTests: XCTestCase {
         try Data([1]).write(to: mods.appendingPathComponent("a.jar"))
         try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: mods.path)
         let initial = try await cache.hashes(in: linkedMods)
+        try Data([2]).write(to: mods.appendingPathComponent("b.jar"))
         let viaCanonicalPath = try await cache.hashes(in: canonical)
         XCTAssertEqual(viaCanonicalPath, initial)
-        let directories = await cache.directories(under: root)
-        XCTAssertEqual(directories, [canonical])
 
         try FileManager.default.removeItem(at: mods)
         let beforeEvent = try await cache.hashes(in: linkedMods)
@@ -72,10 +72,8 @@ final class DirectoryHashCacheTests: XCTestCase {
         await cache.directoryDidChange(canonical)
         try FileManager.default.createDirectory(at: mods, withIntermediateDirectories: true)
         try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: mods.path)
-        let afterRecreation = await cache.directories(under: linkedMods)
+        let afterRecreation = try await cache.hashes(in: linkedMods)
         XCTAssertTrue(afterRecreation.isEmpty)
-        let files = try await ModScanner.archiveFiles(in: linkedMods) ?? []
-        XCTAssertTrue(files.isEmpty)
     }
 
     func testEditWithRestoredTimestampThenRenameReplacesInstalledHash() async throws {
@@ -127,14 +125,14 @@ final class DirectoryHashCacheTests: XCTestCase {
         let file = mods.appendingPathComponent("a.jar")
         try Data([1]).write(to: file)
         await cache.directoryDidChange(mods)
-        let beforeLookup = await cache.directories(under: root)
-        XCTAssertTrue(beforeLookup.isEmpty)
-
-        _ = try await cache.hashes(in: mods)
         try Data([2]).write(to: file)
+        let initial = try await cache.hashes(in: mods)
+        XCTAssertEqual(initial, [SHA1Calculator.sha1(of: Data([2]))])
+
+        try Data([3]).write(to: file)
         await cache.directoryDidChange(mods)
         let refreshed = try await cache.hashes(in: mods)
-        XCTAssertEqual(refreshed, [SHA1Calculator.sha1(of: Data([2]))])
+        XCTAssertEqual(refreshed, [SHA1Calculator.sha1(of: Data([3]))])
     }
 
     func testDisabledArchiveRemainsInstalledAndCanBeUpdated() async throws {
@@ -153,13 +151,42 @@ final class DirectoryHashCacheTests: XCTestCase {
         XCTAssertEqual(changed, [SHA1Calculator.sha1(of: Data([1, 2]))])
     }
 
-    func testWorkspaceSwitchOnlyDiscardsAffectedDirectories() async throws {
+    func testOnlySelectedGameRetainsHashesAcrossReads() async throws {
         let other = root.appendingPathComponent("profile-other/mods", isDirectory: true)
         try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
         _ = try await cache.hashes(in: mods)
         _ = try await cache.hashes(in: other)
-        await cache.removeEntries(under: mods.deletingLastPathComponent())
-        let remaining = await cache.directories(under: root)
-        XCTAssertEqual(remaining.map(\.path), [ModScanner.directoryKey(for: other)])
+        let data = Data([1])
+        try data.write(to: mods.appendingPathComponent("a.jar"))
+        try data.write(to: other.appendingPathComponent("b.jar"))
+        let selected = try await cache.hashes(in: mods)
+        let unselected = try await cache.hashes(in: other)
+        XCTAssertTrue(selected.isEmpty)
+        XCTAssertEqual(unselected, [SHA1Calculator.sha1(of: data)])
+
+        await cache.setWatchedProfileKey(ModScanner.directoryKey(for: other.deletingLastPathComponent()))
+        let previous = try await cache.hashes(in: mods)
+        XCTAssertEqual(previous, [SHA1Calculator.sha1(of: data)])
+        _ = try await cache.hashes(in: other)
+        await cache.setWatchedProfileKey(nil)
+        try FileManager.default.removeItem(at: other.appendingPathComponent("b.jar"))
+        let global = try await cache.hashes(in: other)
+        XCTAssertTrue(global.isEmpty)
+    }
+
+    func testReturningToGameReadsChangesMadeWhileAway() async throws {
+        let file = mods.appendingPathComponent("a.jar")
+        try Data([1]).write(to: file)
+        _ = try await cache.hashes(in: mods)
+        await cache.setWatchedProfileKey(nil)
+        _ = try await cache.hashes(in: mods, mode: .full)
+        try Data([2]).write(to: file)
+        let global = try await cache.hashes(in: mods)
+        XCTAssertEqual(global, [SHA1Calculator.sha1(of: Data([2]))])
+
+        try Data([3]).write(to: file)
+        await cache.setWatchedProfileKey(ModScanner.directoryKey(for: mods.deletingLastPathComponent()))
+        let reselected = try await cache.hashes(in: mods)
+        XCTAssertEqual(reselected, [SHA1Calculator.sha1(of: Data([3]))])
     }
 }

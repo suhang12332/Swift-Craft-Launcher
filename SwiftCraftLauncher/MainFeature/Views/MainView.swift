@@ -24,6 +24,11 @@ struct MainView: View {
     @Environment(\.openSettings)
     private var openSettings
 
+    private var selectedProfile: URL? {
+        guard case let .game(id) = detailState.selectedItem, let game = gameRepository.getGame(by: id) else { return nil }
+        return AppPaths.profileDirectory(gameName: game.gameName)
+    }
+
     var body: some View {
         NavigationSplitView {
             SidebarView()
@@ -48,6 +53,12 @@ struct MainView: View {
         .onChange(of: gameRepository.activeWorkingPath) { _, _ in
             detailState.selectedItem = .resource(.mod)
             detailState.gameType = true
+        }
+        .task(id: selectedProfile) {
+            await gameRepository.watchResources(in: selectedProfile)
+        }
+        .onDisappear {
+            Task { await gameRepository.watchResources(in: nil) }
         }
         .task {
             navigationHandler = SidebarNavigationHandler(
