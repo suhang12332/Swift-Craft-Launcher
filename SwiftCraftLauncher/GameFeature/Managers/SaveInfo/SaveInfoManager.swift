@@ -280,9 +280,7 @@ final class SaveInfoManager {
     private func loadArchiveCounts(generation: Int) async {
         guard generation == loadGeneration else { return }
         let resources = activeArchiveResources
-        let result = await Task.detached(priority: .userInitiated) {
-            Self.countArchives(in: resources)
-        }.value
+        let result = await Self.countArchives(in: resources)
         guard generation == loadGeneration, !Task.isCancelled else { return }
         archiveCounts = result.counts
         for resource in resources {
@@ -366,17 +364,16 @@ final class SaveInfoManager {
         resourceCounts = items
     }
 
-    /// Counts archive files using the same cached scan as the local resource list.
+    /// Count the files on disk without loading project details or hashing archives.
     nonisolated private static func countArchives(
         in resources: [ArchiveResource],
-    ) -> (counts: [GameOverviewItem.Kind: Int], failedKinds: Set<GameOverviewItem.Kind>) {
-        let scanner = DIContainer.shared.core.modScanner
+    ) async -> (counts: [GameOverviewItem.Kind: Int], failedKinds: Set<GameOverviewItem.Kind>) {
         var counts: [GameOverviewItem.Kind: Int] = [:]
         var failedKinds: Set<GameOverviewItem.Kind> = []
 
         for resource in resources {
             do {
-                counts[resource.kind] = try scanner.getAllResourceFilesThrowing(resource.directory).count
+                counts[resource.kind] = try await ModScanner.archiveFiles(in: resource.directory)?.count ?? 0
             } catch {
                 AppLog.game.error(
                     "Failed to count archives in \(resource.directory.lastPathComponent): \(error.localizedDescription)",

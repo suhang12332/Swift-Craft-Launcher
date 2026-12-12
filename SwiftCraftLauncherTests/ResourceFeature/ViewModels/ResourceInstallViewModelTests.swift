@@ -105,6 +105,59 @@ final class ResourceInstallViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.isLoadingVersions)
     }
 
+    func testInstallationCheckReusesCandidatesAndMatchesMostRecentHashes() async {
+        let game = makeGame()
+        let item = SidebarItem.game(game.id)
+        var requests = 0
+
+        let loadCandidates: @MainActor () async throws -> Set<String> = {
+            requests += 1
+            return ["compatible"]
+        }
+
+        let button = AddOrDeleteResourceButtonViewModel(
+            project: makeProject(),
+            loadCandidateKeys: loadCandidates,
+            gameInfo: game,
+            query: ResourceType.mod.rawValue,
+            type: true,
+            onToggleDisableState: nil,
+        ) { _ in }
+
+        button.updateButtonState(selectedItem: item, scannedDetailIds: [])
+        XCTAssertNil(button.installationCheck)
+        button.updateButtonState(selectedItem: item, scannedDetailIds: ["other"])
+        button.updateButtonState(selectedItem: item, scannedDetailIds: ["compatible"])
+        await button.installationCheck?.value
+        XCTAssertEqual(button.addButtonState, .installed)
+
+        button.updateButtonState(selectedItem: item, scannedDetailIds: ["other"])
+        XCTAssertEqual(button.addButtonState, .idle)
+        button.updateButtonState(selectedItem: item, scannedDetailIds: [])
+        button.updateButtonState(selectedItem: item, scannedDetailIds: ["compatible"])
+        XCTAssertEqual(button.addButtonState, .installed)
+        XCTAssertNil(button.installationCheck)
+        XCTAssertEqual(requests, 1)
+    }
+
+    func testInstallationCheckIdentityUsesEffectiveGameFilters() {
+        let game = makeGame()
+        func checker(_ versions: [String], _ loaders: [String]) -> ResourceInstallationChecker {
+            ResourceInstallationChecker(
+                project: makeProject(),
+                resourceType: ResourceType.mod.rawValue,
+                selectedVersions: versions,
+                selectedLoaders: loaders,
+                gameInfo: game,
+            )
+        }
+
+        let defaults = checker([], [])
+        XCTAssertEqual(defaults, checker([game.gameVersion], [game.modLoader.uppercased()]))
+        XCTAssertNotEqual(defaults, checker(["1.21"], []))
+        XCTAssertNotEqual(defaults, checker([], ["forge"]))
+    }
+
     private func makeViewModel(
         resourceType: String = ResourceType.mod.rawValue,
         fixedGame: GameVersionInfo?,

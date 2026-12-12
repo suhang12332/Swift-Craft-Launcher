@@ -23,6 +23,16 @@ extension ModPackDependencyInstaller {
             .dependencies,
         )
 
+        // The preceding file batch can finish before FSEvents delivers its last changes.
+        let installedHashes: Set<String> = if dependencies.isEmpty {
+            []
+        } else {
+            await DIContainer.shared.core.modScanner.installedHashes(
+                in: resourceDir.appendingPathComponent(ResourceType.mod.folderName, isDirectory: true),
+                mode: .incremental,
+            )
+        }
+
         let semaphore = AsyncSemaphore(value: downloadSemaphoreValue)
         let completedCount = AtomicCounter()
 
@@ -30,13 +40,12 @@ extension ModPackDependencyInstaller {
             for (index, dep) in dependencies.enumerated() {
                 group.addTask {
                     await semaphore.wait()
-                    defer { Task { await semaphore.signal() } }
-
                     let outcome = await installOrSkipDependency(
                         dep: dep,
                         gameInfo: gameInfo,
-                        resourceDir: resourceDir,
+                        installedHashes: installedHashes,
                     )
+                    await semaphore.signal()
 
                     switch outcome {
                     case .skipped:
@@ -94,7 +103,7 @@ extension ModPackDependencyInstaller {
     private static func installOrSkipDependency(
         dep: ModrinthIndexProjectDependency,
         gameInfo: GameVersionInfo,
-        resourceDir: URL,
+        installedHashes: Set<String>,
     ) async -> DependencyInstallOutcome {
         if dep.projectId == "P7dR8mSH", gameInfo.modLoader.lowercased() == GameLoader.quilt.rawValue {
             return .skipped
@@ -105,137 +114,67 @@ extension ModPackDependencyInstaller {
             return .failed
         }
 
-        if let versionId = dep.versionId {
-            return await installOrSkipVersion(
-                versionId: versionId,
-                projectId: projectId,
-                gameInfo: gameInfo,
-                resourceDir: resourceDir,
-            )
-        }
-        return await installOrSkipLatestVersion(
+        guard let version = await resolveVersion(
+            versionId: dep.versionId,
             projectId: projectId,
             gameInfo: gameInfo,
-            resourceDir: resourceDir,
-        )
-    }
-
-    private static func installOrSkipVersion(
-        versionId: String,
-        projectId: String,
-        gameInfo: GameVersionInfo,
-        resourceDir: URL,
-    ) async -> DependencyInstallOutcome {
-        guard let version = try? await ModrinthService.fetchProjectVersionThrowing(id: versionId) else {
-            AppLog.modPack.error("Failed to get version details: \(versionId)")
-            return .failed
-        }
-
-        guard version.gameVersions.contains(gameInfo.gameVersion),
-              version.loaders.contains(gameInfo.modLoader) else {
-            AppLog.modPack.error("Version incompatible: \(versionId)")
-            return .failed
-        }
-
-        if let primaryFile = ModrinthService.filterPrimaryFiles(from: version.files),
-           await DIContainer.shared.core.modScanner.isModInstalled(
-               hash: primaryFile.hashes.sha1,
-               in: AppPaths.modsDirectory(gameName: gameInfo.gameName),
-           ) {
+        ) else { return .failed }
+        if ModrinthService.isAnyVersionInstalled([version], in: installedHashes) {
             return .skipped
         }
-
-        return await installResolvedVersion(
-            version: version,
-            projectId: projectId,
-            gameInfo: gameInfo,
-            resourceDir: resourceDir,
-        ) ? .installed : .failed
+        do {
+            let detail = try await ModrinthService.fetchProjectDetailsThrowing(id: projectId)
+            let installed = try await ResourceInstaller.install(
+                version: version,
+                projectDetail: detail,
+                gameInfo: gameInfo,
+                resourceType: ResourceType.mod.rawValue,
+            )
+            guard installed != nil else {
+                AppLog.modPack.error("No primary file found: \(version.id)")
+                return .failed
+            }
+            return .installed
+        } catch {
+            AppLog.modPack.error("Failed to install dependency: \(projectId)")
+            return .failed
+        }
     }
 
-    private static func installOrSkipLatestVersion(
+    private static func resolveVersion(
+        versionId: String?,
         projectId: String,
         gameInfo: GameVersionInfo,
-        resourceDir: URL,
-    ) async -> DependencyInstallOutcome {
+    ) async -> ModrinthProjectDetailVersion? {
         do {
+            if let versionId {
+                let version = try await ModrinthService.fetchProjectVersionThrowing(id: versionId)
+                guard version.gameVersions.contains(gameInfo.gameVersion),
+                      version.loaders.contains(gameInfo.modLoader) else {
+                    AppLog.modPack.error("Version incompatible: \(versionId)")
+                    return nil
+                }
+                return version
+            }
+
             let versions = try await ModrinthService.fetchProjectVersionsFilter(
                 id: projectId,
                 selectedVersions: [gameInfo.gameVersion],
                 selectedLoaders: [gameInfo.modLoader],
                 type: ResourceType.mod.rawValue,
             )
-            let sortedVersions = versions.sorted { $0.datePublished > $1.datePublished }
-
-            guard let latestVersion = sortedVersions.first(where: { version in
+            let compatible = versions.lazy.filter { version in
                 version.gameVersions.contains(gameInfo.gameVersion) &&
                     version.loaders.contains(gameInfo.modLoader)
-            }) else {
+            }
+            guard let latest = compatible.max(by: { $0.datePublished < $1.datePublished }) else {
                 AppLog.modPack.error("No compatible version found: \(projectId)")
-                return .failed
+                return nil
             }
-
-            if let primaryFile = ModrinthService.filterPrimaryFiles(from: latestVersion.files),
-               await DIContainer.shared.core.modScanner.isModInstalled(
-                   hash: primaryFile.hashes.sha1,
-                   in: AppPaths.modsDirectory(gameName: gameInfo.gameName),
-               ) {
-                return .skipped
-            }
-
-            return await installResolvedVersion(
-                version: latestVersion,
-                projectId: projectId,
-                gameInfo: gameInfo,
-                resourceDir: resourceDir,
-            ) ? .installed : .failed
+            return latest
         } catch {
-            AppLog.modPack.error("Failed to get project versions: \(projectId)")
-            return .failed
-        }
-    }
-
-    private static func installResolvedVersion(
-        version: ModrinthProjectDetailVersion,
-        projectId: String,
-        gameInfo: GameVersionInfo,
-        resourceDir: URL,
-    ) async -> Bool {
-        do {
-            let projectDetail = try await ModrinthService.fetchProjectDetailsThrowing(id: projectId)
-            return await downloadAndInstallVersion(
-                version: version,
-                projectDetail: projectDetail,
-                gameInfo: gameInfo,
-                resourceDir: resourceDir,
-            )
-        } catch {
-            AppLog.modPack.error("Failed to get project details: \(projectId)")
-            return false
-        }
-    }
-
-    private static func downloadAndInstallVersion(
-        version: ModrinthProjectDetailVersion,
-        projectDetail: ModrinthProjectDetail,
-        gameInfo: GameVersionInfo,
-        resourceDir _: URL,
-    ) async -> Bool {
-        do {
-            let installed = try await ResourceInstaller.install(
-                version: version,
-                projectDetail: projectDetail,
-                gameInfo: gameInfo,
-                resourceType: ResourceType.mod.rawValue,
-            )
-            guard installed != nil else {
-                AppLog.modPack.error("No primary file found: \(version.id)")
-                return false
-            }
-            return true
-        } catch {
-            AppLog.modPack.error("Failed to download dependency")
-            return false
+            AppLog.modPack.error("Failed to resolve dependency version: \(versionId ?? projectId)")
+            return nil
         }
     }
 }

@@ -10,38 +10,44 @@ import Foundation
 /// Extension providing sheet presentation and detail loading for `AddOrDeleteResourceButtonViewModel`.
 extension AddOrDeleteResourceButtonViewModel {
     func updateButtonState(selectedItem: SidebarItem, scannedDetailIds: Set<String>) {
-        if !type {
-            addButtonState = .installed
-            return
-        }
-
-        let queryLowercased = query.lowercased()
-
-        guard queryLowercased != ResourceType.modpack.rawValue,
-              AppConstants.validResourceTypes.contains(queryLowercased)
-        else {
+        installedKeys = scannedDetailIds
+        guard case .game = selectedItem, AppConstants.validResourceTypes.contains(query.lowercased()),
+              !installedKeys.isEmpty else {
+            cancelInstallationCheck()
             addButtonState = .idle
             return
         }
 
-        guard case .game = selectedItem else {
-            addButtonState = .idle
+        if let candidateKeys {
+            applyInstallationState(candidateKeys)
             return
         }
 
+        // While versions are loading, only replace the local keys to match against the result.
+        guard installationCheck == nil else { return }
         addButtonState = .loading
-
-        Task {
-            let installed = await ResourceInstallationChecker.checkInstalledStateForServerMode(
-                project: project,
-                resourceType: queryLowercased,
-                installedHashes: scannedDetailIds,
-                selectedVersions: selectedVersions,
-                selectedLoaders: selectedLoaders,
-                gameInfo: gameInfo,
-            )
-            addButtonState = installed ? .installed : .idle
+        installationCheck = Task {
+            do {
+                let keys = try await loadCandidateKeys()
+                guard !Task.isCancelled else { return }
+                candidateKeys = keys
+                applyInstallationState(keys)
+            } catch {
+                guard !Task.isCancelled else { return }
+                AppLog.resource.error("Failed to check resource installation: \(error.localizedDescription)")
+                addButtonState = .idle
+            }
+            installationCheck = nil
         }
+    }
+
+    private func applyInstallationState(_ keys: Set<String>) {
+        addButtonState = keys.isDisjoint(with: installedKeys) ? .idle : .installed
+    }
+
+    func cancelInstallationCheck() {
+        installationCheck?.cancel()
+        installationCheck = nil
     }
 
     func onGlobalResourceSheetDismiss() {
@@ -73,7 +79,6 @@ extension AddOrDeleteResourceButtonViewModel {
         defer { addButtonState = .idle }
 
         guard let gameRepository else {
-            addButtonState = .idle
             return
         }
 

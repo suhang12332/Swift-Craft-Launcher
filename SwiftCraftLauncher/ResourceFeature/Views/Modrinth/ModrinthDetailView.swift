@@ -17,7 +17,7 @@ struct ModrinthDetailView: View {
     @Binding var selectedItem: SidebarItem
     let gameType: Bool
     let header: AnyView?
-    @Binding var scannedDetailIds: Set<String> // detail IDs from the parent for fast lookup
+    let scannedDetailIds: Set<String>
 
     @State private var viewModel = ModrinthSearchViewModel()
     @Binding var searchText: String
@@ -34,7 +34,7 @@ struct ModrinthDetailView: View {
         selectedItem: Binding<SidebarItem>,
         gameType: Bool,
         header: AnyView? = nil,
-        scannedDetailIds: Binding<Set<String>> = .constant([]),
+        scannedDetailIds: Set<String> = [],
         searchText: Binding<String> = .constant(""),
     ) {
         self.query = query
@@ -43,7 +43,7 @@ struct ModrinthDetailView: View {
         _selectedItem = selectedItem
         self.gameType = gameType
         self.header = header
-        _scannedDetailIds = scannedDetailIds
+        self.scannedDetailIds = scannedDetailIds
         _searchText = searchText
     }
 
@@ -132,7 +132,6 @@ struct ModrinthDetailView: View {
             // SwiftUI keeps every row's closures alive while its project stays in `results`.
             // Closures that read `self` copy this whole view struct into each of them, so the
             // row closures capture only these small values.
-            let scannedIds = $scannedDetailIds
             let selectedProjectIdBinding = $selectedProjectId
             let selectedItemBinding = $selectedItem
             let resourceType = ResourceType(rawValue: query)
@@ -149,9 +148,7 @@ struct ModrinthDetailView: View {
                     type: true,
                     selectedItem: selectedItem,
                     scannedDetailIds: scannedDetailIds,
-                ) { hash in
-                    scannedIds.wrappedValue.insert(hash)
-                }
+                )
                 .padding(.vertical, ModrinthConstants.UIConstants.verticalPadding)
                 .listRowInsets(
                     EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),

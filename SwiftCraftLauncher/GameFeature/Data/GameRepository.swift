@@ -100,16 +100,18 @@ class GameRepository {
                 guard !Task.isCancelled else { return }
 
                 let profilesDirectory = AppPaths.profileRootDirectory
+                let previousDirectory = workspaceResourceWatcher?.profilesDirectory
                 workspaceResourceWatcher = nil
-                await DIContainer.shared.core.directoryHashCache.removeEntries(under: profilesDirectory)
+                let cache = DIContainer.shared.core.directoryHashCache
+                if let previousDirectory {
+                    await cache.removeEntries(under: previousDirectory)
+                }
+                await cache.removeEntries(under: profilesDirectory)
                 try Task.checkCancellation()
                 workspaceResourceWatcher = ModsDirectoryTreeWatcher(profilesDirectory: profilesDirectory)
 
                 workingPathChanged = true
                 try await loadGamesThrowing()
-                if !Task.isCancelled {
-                    await scanAllGamesModsDirectory()
-                }
                 workingPathChanged = false
             } catch {
                 if !(error is CancellationError) {
@@ -136,7 +138,6 @@ class GameRepository {
                 try initializeDatabase()
                 workspaceResourceWatcher = ModsDirectoryTreeWatcher(profilesDirectory: AppPaths.profileRootDirectory)
                 try await loadGamesThrowing()
-                await scanAllGamesModsDirectory()
                 await refreshWorkingPathOptions()
                 hasLoadedInitialData = true
             } catch {
@@ -268,21 +269,6 @@ class GameRepository {
 
         gamesByWorkingPath[workingPath] = games
         corruptedGamesByWorkingPath[workingPath]?.removeAll { $0 == game.gameName }
-    }
-
-    private func scanAllGamesModsDirectory() async {
-        let games = games
-        AppLog.game.info("Starting scan of \(games.count) games mods directories")
-
-        await withTaskGroup(of: Void.self) { group in
-            for game in games {
-                group.addTask {
-                    await DIContainer.shared.core.modScanner.scanGameModsDirectory(game: game)
-                }
-            }
-        }
-
-        AppLog.game.info("Completed scan of all games mods directories")
     }
 
     /// Fetches all working paths with their game counts from the database.

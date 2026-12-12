@@ -9,6 +9,22 @@ import Foundation
 
 /// Resource directory scanning with support for paginated and concurrent detail resolution.
 extension ModScanner {
+    /// Enumerates the directory directly. A missing directory is distinct from an empty one for the watcher.
+    nonisolated static func archiveFiles(in directory: URL) async throws -> [URL]? {
+        do {
+            let contents = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            return contents.filter { archiveExtensions.contains($0.pathExtension.lowercased()) }
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+            return nil
+        } catch {
+            throw GlobalError.fileSystem(
+                i18nKey: "error.filesystem.directory_read_failed",
+                level: .silent,
+                message: "failed to read directory: \(directory.path), error: \(error.localizedDescription)",
+            )
+        }
+    }
+
     /// Calculates the start index, end index, and whether more pages remain for the given pagination parameters.
     func calculatePageRange(
         totalCount: Int,
@@ -36,38 +52,22 @@ extension ModScanner {
         fileURLs: [URL],
         semaphore: AsyncSemaphore,
     ) async -> [ModrinthProjectDetail] {
-        await Task.detached { [modScanner = self] in
-            await withTaskGroup(of: ModrinthProjectDetail?.self) { group in
-                for fileURL in fileURLs {
-                    group.addTask {
-                        await semaphore.wait()
-                        defer { Task { await semaphore.signal() } }
-
-                        return try? await modScanner.getModrinthProjectDetail(
-                            for: fileURL,
-                        )
-                    }
+        await withTaskGroup(of: ModrinthProjectDetail?.self) { group in
+            for fileURL in fileURLs {
+                group.addTask {
+                    await semaphore.wait()
+                    let detail = Task.isCancelled ? nil : try? await self.getModrinthProjectDetail(for: fileURL)
+                    await semaphore.signal()
+                    return detail
                 }
-
-                var results: [ModrinthProjectDetail] = []
-                for await result in group {
-                    if let detail = result {
-                        results.append(detail)
-                    }
-                }
-                return results
             }
-        }.value
-    }
 
-    /// Returns all jar and zip files in the directory without resolving details.
-    ///
-    /// Uses the shared directory-listing cache, so the Game Overview and local
-    /// resource list reuse the same scan. The cache refreshes automatically when
-    /// the directory modification date changes.
-    /// Returns an empty array when the directory does not exist.
-    func getAllResourceFilesThrowing(_ dir: URL) throws -> [URL] {
-        try resourceFileCache.archiveFiles(in: dir)
+            var results: [ModrinthProjectDetail] = []
+            for await case let detail? in group {
+                results.append(detail)
+            }
+            return results
+        }
     }
 
     /// Scans a list of files by page, resolving details only for the requested page.

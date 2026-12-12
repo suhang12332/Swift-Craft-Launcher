@@ -82,10 +82,6 @@ final class GameInstaller {
                 finalizer.configureLanguage(gameName: gameInfo.gameName)
             }
 
-            Task.detached(priority: .utility) { [gameInfo] in
-                await DIContainer.shared.core.modScanner.scanGameModsDirectory(game: gameInfo)
-            }
-
             if !Task.isCancelled {
                 try? await NotificationManager.send(
                     title: "notification.download.complete.title".localized(),
@@ -160,10 +156,6 @@ final class GameInstaller {
             )
 
             try await gameRepository.updateGame(finalizedInfo)
-
-            Task.detached(priority: .utility) { [finalizedInfo] in
-                await DIContainer.shared.core.modScanner.scanGameModsDirectory(game: finalizedInfo)
-            }
 
             let loaderLabel = GameLoader(rawValue: finalizedInfo.modLoader)?.labelName ?? finalizedInfo.modLoader
             let loaderDescription = finalizedInfo.modVersion.isEmpty ? loaderLabel : "\(loaderLabel) \(finalizedInfo.modVersion)"

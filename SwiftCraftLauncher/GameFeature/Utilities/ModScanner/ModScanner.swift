@@ -12,25 +12,7 @@ class ModScanner: @unchecked Sendable {
     /// File extensions recognized as installable resource archives.
     static let archiveExtensions: Set<String> = ["jar", "zip", "disable"]
 
-    /// Shared cache for archive directory listings, used by both the overview and local lists.
-    let resourceFileCache = ResourceFileCache()
-
     init() { }
-
-    /// Schedules an asynchronous rebuild of directory hashes.
-    nonisolated func scheduleDirectoryHashRebuild(
-        standardizedDirectoryURL: URL,
-        gameNameHint: String?,
-    ) {
-        resourceFileCache.invalidate(standardizedDirectoryURL)
-        Task.detached(priority: .utility) { [modScanner = self] in
-            // Rescans race with games being created, renamed, or deleted, so failures are expected here.
-            _ = try? await modScanner.rebuildDirectoryHashes(
-                dir: standardizedDirectoryURL,
-                gameNameHint: gameNameHint,
-            )
-        }
-    }
 
     /// Retrieves a Modrinth project detail for the given file.
     func getModrinthProjectDetail(
@@ -80,9 +62,12 @@ class ModScanner: @unchecked Sendable {
         return fallbackDetail
     }
 
-    /// Computes the SHA1 used for cache and Modrinth lookups.
+    /// A local list refresh can reuse the hashes just computed by the watcher.
     func requiredSHA1Hash(for fileURL: URL) async throws -> String {
-        try await Self.sha1HashThrowing(of: fileURL)
+        if let cached = await DIContainer.shared.core.directoryHashCache.cachedHash(for: fileURL) {
+            return cached
+        }
+        return try await SHA1Calculator.sha1InBackground(ofFileAt: fileURL)
     }
 
     /// Returns a cached mod detail for the given hash, or `nil` if absent.
@@ -124,10 +109,5 @@ class ModScanner: @unchecked Sendable {
             DIContainer.shared.core.errorHandler.handle(globalError)
             return nil
         }
-    }
-
-    /// Computes the SHA-1 hash of the file at the given URL, throwing on I/O errors.
-    static func sha1HashThrowing(of url: URL) async throws -> String {
-        try await SHA1Calculator.sha1InBackground(ofFileAt: url)
     }
 }

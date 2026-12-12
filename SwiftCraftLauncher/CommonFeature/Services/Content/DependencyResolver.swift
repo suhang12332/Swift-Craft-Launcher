@@ -15,7 +15,6 @@ import Foundation
 enum DependencyResolver {
     /// Bundles the parameters shared across the resolution pipeline.
     struct Context {
-        let type: String
         let cachePath: URL
         let version: ModrinthProjectDetailVersion
         let fetchVersions: @Sendable (String) async throws -> [ModrinthProjectDetailVersion]
@@ -42,11 +41,11 @@ enum DependencyResolver {
             context: context,
         )
 
-        let missingVersions = await filterInstalled(
-            dependencies: allDependencyVersions,
-            context: context,
-        )
-
+        guard !allDependencyVersions.isEmpty else { return ModrinthProjectDependency(projects: []) }
+        let hashes = await DIContainer.shared.core.modScanner.installedHashes(in: context.cachePath)
+        let missingVersions = allDependencyVersions.compactMap { dependency in
+            ModrinthService.isAnyVersionInstalled(dependency.candidateVersions, in: hashes) ? nil : dependency.version
+        }
         return ModrinthProjectDependency(projects: missingVersions)
     }
 
@@ -111,29 +110,5 @@ enum DependencyResolver {
         }
 
         return allVersions
-    }
-
-    /// Filters out dependency versions that are already installed.
-    ///
-    /// Uses the candidate versions already fetched during resolution instead of
-    /// requesting each dependency's version list a second time.
-    private static func filterInstalled(
-        dependencies: [ResolvedDependency],
-        context: Context,
-    ) async -> [ModrinthProjectDetailVersion] {
-        var missing: [ModrinthProjectDetailVersion] = []
-
-        for dependency in dependencies {
-            let isInstalled = await ModrinthService.isAnyVersionInstalled(
-                versions: dependency.candidateVersions,
-                type: context.type,
-                modsDir: context.cachePath,
-            )
-            if !isInstalled {
-                missing.append(dependency.version)
-            }
-        }
-
-        return missing
     }
 }

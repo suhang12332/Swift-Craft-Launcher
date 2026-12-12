@@ -133,6 +133,10 @@ final class SaveInfoManagerTests: XCTestCase {
         XCTAssertEqual(item(.datapack, in: manager)?.itemCount, 2)
         XCTAssertEqual(item(.shader, in: manager)?.itemCount, 1)
         XCTAssertEqual(item(.resourcepack, in: manager)?.itemCount, 1)
+
+        try writeFile("second.jar", in: "mods", profileDirectory: profile)
+        await manager.loadData().value
+        XCTAssertEqual(item(.mod, in: manager)?.itemCount, 2)
     }
 
     func testArchiveReadFailureMarksOverviewError() async throws {

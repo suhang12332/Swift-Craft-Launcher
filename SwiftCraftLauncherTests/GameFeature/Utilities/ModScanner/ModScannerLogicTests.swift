@@ -13,22 +13,22 @@ final class ModScannerLogicTests: XCTestCase {
 
     func testExtractGameName_standard() {
         let url = URL(fileURLWithPath: "/Users/user/.minecraft/games/MyGame/mods")
-        XCTAssertEqual(scanner.extractGameName(from: url), "MyGame")
+        XCTAssertEqual(ModScanner.extractGameName(from: url), "MyGame")
     }
 
     func testExtractGameName_simplePath() {
         let url = URL(fileURLWithPath: "/games/TestGame/mods")
-        XCTAssertEqual(scanner.extractGameName(from: url), "TestGame")
+        XCTAssertEqual(ModScanner.extractGameName(from: url), "TestGame")
     }
 
     func testExtractGameName_withSpaces() {
         let url = URL(fileURLWithPath: "/path/to/My Cool Game/mods")
-        XCTAssertEqual(scanner.extractGameName(from: url), "My Cool Game")
+        XCTAssertEqual(ModScanner.extractGameName(from: url), "My Cool Game")
     }
 
     func testExtractGameName_deepNested() {
         let url = URL(fileURLWithPath: "/a/b/c/d/mods")
-        XCTAssertEqual(scanner.extractGameName(from: url), "d")
+        XCTAssertEqual(ModScanner.extractGameName(from: url), "d")
     }
 
     func testCalculatePageRange_singleItem() {
@@ -85,7 +85,7 @@ final class ModScannerLogicTests: XCTestCase {
         XCTAssertEqual(result?.endIndex, 1)
     }
 
-    func testGetAllResourceFilesFiltersArchiveExtensions() throws {
+    func testDirectoryListingFiltersArchiveExtensions() async throws {
         let directory = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
 
@@ -93,59 +93,50 @@ final class ModScannerLogicTests: XCTestCase {
             try Data().write(to: directory.appendingPathComponent(name))
         }
 
-        let files = try scanner.getAllResourceFilesThrowing(directory)
+        let files = try await ModScanner.archiveFiles(in: directory) ?? []
         XCTAssertEqual(
             files.map(\.lastPathComponent).sorted(),
             ["a.jar", "b.zip", "c.disable"],
         )
     }
 
-    func testGetAllResourceFilesReturnsEmptyForMissingDirectory() throws {
+    func testDirectoryListingDistinguishesMissingDirectory() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("missing-\(UUID().uuidString)", isDirectory: true)
 
-        XCTAssertEqual(try scanner.getAllResourceFilesThrowing(directory), [])
+        let files = try await ModScanner.archiveFiles(in: directory)
+        XCTAssertNil(files)
     }
 
-    func testGetAllResourceFilesRefreshesWhenDirectoryChanges() throws {
+    func testDirectListingReflectsDiskBeforeHashRefresh() async throws {
         let directory = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        XCTAssertEqual(try scanner.getAllResourceFilesThrowing(directory), [])
+        let cache = DIContainer.shared.core.directoryHashCache
+        addTeardownBlock { await cache.removeEntries(under: directory) }
+        let first = directory.appendingPathComponent("a.jar")
+        try Data([1]).write(to: first)
+        let initial = try await ModScanner.archiveFiles(in: directory) ?? []
+        let indexed = await cache.directories(under: directory)
+        XCTAssertEqual(initial.map(\.lastPathComponent), ["a.jar"])
+        XCTAssertTrue(indexed.isEmpty)
 
-        try Data().write(to: directory.appendingPathComponent("a.jar"))
-        try setModificationDate(1000, for: directory)
-        XCTAssertEqual(
-            try scanner.getAllResourceFilesThrowing(directory).map(\.lastPathComponent),
-            ["a.jar"],
-        )
-
-        try Data().write(to: directory.appendingPathComponent("b.zip"))
-        try setModificationDate(2000, for: directory)
-        XCTAssertEqual(
-            try scanner.getAllResourceFilesThrowing(directory).map(\.lastPathComponent).sorted(),
-            ["a.jar", "b.zip"],
-        )
-
-        try FileManager.default.removeItem(at: directory.appendingPathComponent("a.jar"))
-        try setModificationDate(3000, for: directory)
-        XCTAssertEqual(
-            try scanner.getAllResourceFilesThrowing(directory).map(\.lastPathComponent),
-            ["b.zip"],
-        )
+        let hashes = try await cache.hashes(in: directory)
+        XCTAssertEqual(hashes, [SHA1Calculator.sha1(of: Data([1]))])
+        try Data([2]).write(to: directory.appendingPathComponent("b.zip"))
+        let beforeEvent = try await ModScanner.archiveFiles(in: directory) ?? []
+        XCTAssertEqual(beforeEvent.map(\.lastPathComponent).sorted(), ["a.jar", "b.zip"])
+        try FileManager.default.removeItem(at: first)
+        let remaining = try await ModScanner.archiveFiles(in: directory) ?? []
+        XCTAssertEqual(remaining.map(\.lastPathComponent), ["b.zip"])
+        let cached = try await cache.hashes(in: directory)
+        XCTAssertEqual(cached, hashes)
     }
 
     private func makeTemporaryDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ModScannerResourceCacheTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("ModScannerSnapshotTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
-    }
-
-    private func setModificationDate(_ timestamp: TimeInterval, for directory: URL) throws {
-        try FileManager.default.setAttributes(
-            [.modificationDate: Date(timeIntervalSince1970: timestamp)],
-            ofItemAtPath: directory.path,
-        )
     }
 }
