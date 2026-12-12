@@ -67,19 +67,16 @@ struct GeneralSettingsInterfaceLayoutRow: View {
 struct GeneralSettingsWorkingDirectoryRow: View {
     @Environment(GeneralSettingsManager.self)
     private var generalSettings
-    @Bindable var viewModel: GeneralSettingsViewModel
-    var gameRepository: GameRepository
+    @Environment(GameRepository.self)
+    private var gameRepository
+    @State private var viewModel = GeneralSettingsViewModel()
 
     var body: some View {
         LabeledContent("settings.launcher_working_directory".localized()) {
             VStack(alignment: .leading, spacing: 8) {
                 if !gameRepository.workingPathOptions.isEmpty {
                     Picker("", selection: Binding(
-                        get: {
-                            generalSettings.launcherWorkingDirectory.isEmpty
-                                ? AppPaths.launcherSupportDirectory.path
-                                : generalSettings.launcherWorkingDirectory
-                        },
+                        get: { generalSettings.currentWorkingPath },
                         set: { generalSettings.launcherWorkingDirectory = $0 },
                     )) {
                         ForEach(gameRepository.workingPathOptions, id: \.path) { item in
@@ -94,7 +91,7 @@ struct GeneralSettingsWorkingDirectoryRow: View {
                     .fixedSize()
                 }
                 DirectorySettingRow(
-                    path: generalSettings.launcherWorkingDirectory.isEmpty ? AppPaths.launcherSupportDirectory.path : generalSettings.launcherWorkingDirectory,
+                    path: generalSettings.currentWorkingPath,
                     description: "settings.working_directory.description".localized(),
                     onChoose: { viewModel.showDirectoryPicker = true },
                     onReset: { viewModel.resetWorkingDirectorySafely() },
@@ -105,11 +102,8 @@ struct GeneralSettingsWorkingDirectoryRow: View {
                 }
             }
         }
-        .onAppear {
-            Task { await gameRepository.refreshWorkingPathOptions() }
-        }
-        .onChange(of: generalSettings.launcherWorkingDirectory) { _, _ in
-            viewModel.onWorkingDirectoryChanged()
+        .task(id: generalSettings.currentWorkingPath) {
+            await gameRepository.refreshWorkingPathOptions()
         }
     }
 }

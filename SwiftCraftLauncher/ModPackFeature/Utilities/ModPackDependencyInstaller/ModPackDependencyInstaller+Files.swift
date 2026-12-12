@@ -183,6 +183,7 @@ extension ModPackDependencyInstaller {
             detailWithFile.type = AppPaths.resourceType(for: fileUrl)
             DIContainer.shared.core.modScanner.saveToCache(hash: hash, detail: detailWithFile)
         }
+
         return true
     }
 }

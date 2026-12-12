@@ -18,7 +18,6 @@ typealias LitematicaLoader = @Sendable (_ gameName: String) async throws -> [Lit
 private struct ArchiveResource: Sendable {
     let kind: GameOverviewItem.Kind
     let directory: URL
-    let isAvailableForVanilla: Bool
 }
 
 /// Loads and manages save information including worlds, screenshots,
@@ -80,36 +79,17 @@ final class SaveInfoManager {
         self.serverAddressLoader = serverAddressLoader
         self.litematicaLoader = litematicaLoader
         isVanilla = GameLoader(rawValue: modLoader.lowercased()) == .vanilla
-        archiveResources = [
-            ArchiveResource(
-                kind: .mod,
-                directory: rootDirectory.appendingPathComponent(ResourceType.mod.folderName, isDirectory: true),
-                isAvailableForVanilla: false,
-            ),
-            ArchiveResource(
-                kind: .datapack,
-                directory: rootDirectory.appendingPathComponent(ResourceType.datapack.folderName, isDirectory: true),
-                isAvailableForVanilla: true,
-            ),
-            ArchiveResource(
-                kind: .resourcepack,
-                directory: rootDirectory.appendingPathComponent(ResourceType.resourcepack.folderName, isDirectory: true),
-                isAvailableForVanilla: true,
-            ),
-            ArchiveResource(
-                kind: .shader,
-                directory: rootDirectory.appendingPathComponent(ResourceType.shader.folderName, isDirectory: true),
-                isAvailableForVanilla: false,
-            ),
-        ]
+        let kinds: [GameOverviewItem.Kind] = isVanilla
+            ? [.datapack, .resourcepack]
+            : [.mod, .datapack, .resourcepack, .shader]
+        archiveResources = kinds.compactMap { kind in
+            guard let folder = kind.resourceType?.folderName else { return nil }
+            return ArchiveResource(kind: kind, directory: rootDirectory.appendingPathComponent(folder, isDirectory: true))
+        }
     }
 
     deinit {
         loadTask?.cancel()
-    }
-
-    private var activeArchiveResources: [ArchiveResource] {
-        isVanilla ? archiveResources.filter(\.isAvailableForVanilla) : archiveResources
     }
 
     private var schematicsDirectory: URL {
@@ -142,6 +122,26 @@ final class SaveInfoManager {
         return task
     }
 
+    /// Queue changes behind any in-flight load so an older result cannot overwrite a newer count.
+    @discardableResult
+    func refreshResourceCount(in folder: String?) -> Task<Void, Never> {
+        let generation = loadGeneration
+        let task = Task { [loadTask] in
+            await loadTask?.value
+            if let folder {
+                guard let resource = archiveResources.first(where: { $0.directory.lastPathComponent == folder }) else { return }
+                await loadArchiveCount(resource, generation: generation)
+            } else {
+                // Only servers.dat changes have no resource folder.
+                await loadServerCount(generation: generation)
+            }
+            guard generation == loadGeneration, !Task.isCancelled else { return }
+            rebuildResourceCounts()
+        }
+        loadTask = task
+        return task
+    }
+
     func clearCache() {
         loadTask?.cancel()
         loadTask = nil
@@ -158,11 +158,8 @@ final class SaveInfoManager {
         defer {
             if generation == loadGeneration {
                 isLoading = false
-                loadTask = nil
             }
         }
-
-        let vanilla = isVanilla
 
         await withTaskGroup(of: Void.self) { group in
             group.addTask {
@@ -177,15 +174,17 @@ final class SaveInfoManager {
                 await self.loadLogs(generation: generation)
             }
 
-            group.addTask {
-                await self.loadArchiveCounts(generation: generation)
+            for resource in archiveResources {
+                group.addTask {
+                    await self.loadArchiveCount(resource, generation: generation)
+                }
             }
 
             group.addTask {
                 await self.loadServerCount(generation: generation)
             }
 
-            if !vanilla {
+            if !isVanilla {
                 group.addTask {
                     await self.loadLitematicaFiles(generation: generation)
                 }
@@ -277,20 +276,18 @@ final class SaveInfoManager {
         setLoadFailure(.log, result.failed)
     }
 
-    private func loadArchiveCounts(generation: Int) async {
+    private func loadArchiveCount(_ resource: ArchiveResource, generation: Int) async {
         guard generation == loadGeneration else { return }
-        let resources = activeArchiveResources
-        let result = await Task.detached(priority: .userInitiated) {
-            Self.countArchives(in: resources)
-        }.value
+        let count: Int?
+        do {
+            count = try await ModScanner.archiveFiles(in: resource.directory)?.count ?? 0
+        } catch {
+            AppLog.game.error("Failed to count archives in \(resource.directory.lastPathComponent): \(error.localizedDescription)")
+            count = nil
+        }
         guard generation == loadGeneration, !Task.isCancelled else { return }
-        archiveCounts = result.counts
-        for resource in resources {
-            setLoadFailure(resource.kind, false)
-        }
-        for kind in result.failedKinds {
-            setLoadFailure(kind, true)
-        }
+        archiveCounts[resource.kind] = count
+        setLoadFailure(resource.kind, count == nil)
     }
 
     private func loadServerCount(generation: Int) async {
@@ -319,7 +316,7 @@ final class SaveInfoManager {
     }
 
     private func rebuildResourceCounts() {
-        var items = activeArchiveResources.map { resource in
+        var items = archiveResources.map { resource in
             GameOverviewItem(
                 kind: resource.kind,
                 itemCount: archiveCounts[resource.kind] ?? 0,
@@ -364,29 +361,6 @@ final class SaveInfoManager {
             "Game overview contains duplicate kinds",
         )
         resourceCounts = items
-    }
-
-    /// Counts archive files using the same cached scan as the local resource list.
-    nonisolated private static func countArchives(
-        in resources: [ArchiveResource],
-    ) -> (counts: [GameOverviewItem.Kind: Int], failedKinds: Set<GameOverviewItem.Kind>) {
-        let scanner = DIContainer.shared.core.modScanner
-        var counts: [GameOverviewItem.Kind: Int] = [:]
-        var failedKinds: Set<GameOverviewItem.Kind> = []
-
-        for resource in resources {
-            do {
-                counts[resource.kind] = try scanner.getAllResourceFilesThrowing(resource.directory).count
-            } catch {
-                AppLog.game.error(
-                    "Failed to count archives in \(resource.directory.lastPathComponent): \(error.localizedDescription)",
-                )
-                counts[resource.kind] = 0
-                failedKinds.insert(resource.kind)
-            }
-        }
-
-        return (counts, failedKinds)
     }
 
     private func resetData() {

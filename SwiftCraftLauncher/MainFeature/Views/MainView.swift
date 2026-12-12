@@ -24,6 +24,11 @@ struct MainView: View {
     @Environment(\.openSettings)
     private var openSettings
 
+    private var selectedProfile: URL? {
+        guard case let .game(id) = detailState.selectedItem, let game = gameRepository.getGame(by: id) else { return nil }
+        return AppPaths.profileDirectory(gameName: game.gameName)
+    }
+
     var body: some View {
         NavigationSplitView {
             SidebarView()
@@ -39,20 +44,21 @@ struct MainView: View {
             navigationHandler?.handleSidebarItemChange(from: oldValue, to: newValue)
         }
         .onChange(of: container.core.selectedGameManager.selectedGameId) { _, newId in
-            let selectedGame = newId.flatMap { gameRepository.getGame(by: $0) }
-            Task {
-                await container.core.modScanner.updateWatchedGame(selectedGame)
-            }
-
             guard let gameId = newId else { return }
             if case .game(gameId) = detailState.selectedItem {
                 return
             }
             detailState.selectedItem = .game(gameId)
         }
-        .onChange(of: gameRepository.workingPathChanged) { _, _ in
+        .onChange(of: gameRepository.activeWorkingPath) { _, _ in
             detailState.selectedItem = .resource(.mod)
             detailState.gameType = true
+        }
+        .task(id: selectedProfile) {
+            await gameRepository.watchResources(in: selectedProfile)
+        }
+        .onDisappear {
+            Task { await gameRepository.watchResources(in: nil) }
         }
         .task {
             navigationHandler = SidebarNavigationHandler(
@@ -82,7 +88,6 @@ struct MainView: View {
 
         if let firstGame = gameRepository.games.first {
             detailState.selectedItem = .game(firstGame.id)
-            await container.core.modScanner.updateWatchedGame(firstGame)
         }
     }
 }

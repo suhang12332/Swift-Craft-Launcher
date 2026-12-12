@@ -14,6 +14,9 @@ import SwiftUI
 @Observable
 final class AddOrDeleteResourceButtonViewModel {
     var addButtonState: ModrinthDetailCardView.AddButtonState = .idle
+    @ObservationIgnored var installationCheck: Task<Void, Never>?
+    @ObservationIgnored var candidateKeys: Set<String>?
+    @ObservationIgnored var installedKeys: Set<String> = []
     var isUpdateButtonLoading = false
     var projectPendingDeletion: ModrinthProject?
 
@@ -30,42 +33,33 @@ final class AddOrDeleteResourceButtonViewModel {
     var oldFileNameForUpdate: String?
 
     let project: ModrinthProject
-    let selectedVersions: [String]
-    let selectedLoaders: [String]
+    let loadCandidateKeys: @MainActor () async throws -> Set<String>
     let gameInfo: GameVersionInfo?
     let query: String
     let type: Bool
 
-    let onToggleDisableState: ((Bool) -> Void)?
-    let onResourceUpdated: ((String, String, String, String?) -> Void)?
+    let onToggleDisableState: ((String, String) -> Void)?
     let setIsResourceDisabled: (Bool) -> Void
-    let addScannedHash: (String) -> Void
 
     var gameRepository: GameRepository?
     var playerListViewModel: PlayerListViewModel?
 
     init(
         project: ModrinthProject,
-        selectedVersions: [String],
-        selectedLoaders: [String],
+        loadCandidateKeys: @escaping @MainActor () async throws -> Set<String>,
         gameInfo: GameVersionInfo?,
         query: String,
         type: Bool,
-        onResourceUpdated: ((String, String, String, String?) -> Void)?,
-        onToggleDisableState: ((Bool) -> Void)?,
+        onToggleDisableState: ((String, String) -> Void)?,
         setIsResourceDisabled: @escaping (Bool) -> Void,
-        addScannedHash: @escaping (String) -> Void,
     ) {
         self.project = project
-        self.selectedVersions = selectedVersions
-        self.selectedLoaders = selectedLoaders
+        self.loadCandidateKeys = loadCandidateKeys
         self.gameInfo = gameInfo
         self.query = query
         self.type = type
-        self.onResourceUpdated = onResourceUpdated
         self.onToggleDisableState = onToggleDisableState
         self.setIsResourceDisabled = setIsResourceDisabled
-        self.addScannedHash = addScannedHash
     }
 
     func setDependencies(

@@ -16,7 +16,7 @@ extension AddOrDeleteResourceButtonViewModel {
     func deleteFile(fileName: String?) {
         let queryLowercased = query.lowercased()
 
-        if queryLowercased == ResourceType.modpack.rawValue || !AppConstants.validResourceTypes.contains(queryLowercased) {
+        if !AppConstants.validResourceTypes.contains(queryLowercased) {
             let globalError = GlobalError.configuration(
                 i18nKey: "error.configuration.delete_file_failed",
                 level: .notification,
@@ -51,36 +51,29 @@ extension AddOrDeleteResourceButtonViewModel {
             return
         }
 
-        let fileURL = resourceDir.appendingPathComponent(fileName)
-        Task {
-            await performDelete(fileURL: fileURL)
+        do {
+            try performDeleteThrowing(fileURL: resourceDir.appendingPathComponent(fileName))
+        } catch {
+            let globalError = GlobalError.from(error)
+            AppLog.game.error("Failed to delete file: \(globalError.localizedDescription)")
+            DIContainer.shared.core.errorHandler.handle(globalError)
         }
     }
 
-    func handleInstallSuccess(newFileName: String?, newHash: String?) {
+    func handleInstallSuccess(newFileName: String?) {
         hasDownloadedInSheet = true
-        if let newHash {
-            addScannedHash(newHash)
-        }
-
-        let wasUpdate = (oldFileNameForUpdate != nil)
-        let oldF = oldFileNameForUpdate
-
-        if let old = oldF {
-            deleteFile(fileName: old)
+        if let old = oldFileNameForUpdate {
+            if old != newFileName {
+                deleteFile(fileName: old)
+            }
             oldFileNameForUpdate = nil
-        }
-
-        if wasUpdate, let new = newFileName, let old = oldF {
-            onResourceUpdated?(project.projectId, old, new, newHash)
-            currentFileName = new
-        } else if !type {
-            currentFileName = nil
+            currentFileName = newFileName
         }
 
         if !type {
             checkForUpdate()
         } else {
+            cancelInstallationCheck()
             addButtonState = .installed
         }
 
@@ -108,11 +101,9 @@ extension AddOrDeleteResourceButtonViewModel {
             )
             currentFileName = newFileName
             syncDisableState(using: newFileName)
-            onToggleDisableState?(isDisabled)
+            onToggleDisableState?(fileName, newFileName)
 
-            if !isDisabled, !type {
-                checkForUpdate()
-            }
+            checkForUpdate()
         } catch {
             AppLog.game.error("Failed to toggle resource enabled state: \(error.localizedDescription)")
         }
@@ -144,17 +135,7 @@ extension AddOrDeleteResourceButtonViewModel {
         }
     }
 
-    func performDelete(fileURL: URL) async {
-        do {
-            try await performDeleteThrowing(fileURL: fileURL)
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.game.error("Failed to delete file: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-        }
-    }
-
-    func performDeleteThrowing(fileURL: URL) async throws {
+    private func performDeleteThrowing(fileURL: URL) throws {
         guard FileManager.default.fileExists(atPath: fileURL.path) else {
             throw GlobalError.resource(
                 i18nKey: "error.filesystem.file_not_found",
@@ -163,18 +144,8 @@ extension AddOrDeleteResourceButtonViewModel {
             )
         }
 
-        var hash: String?
-        var gameName: String?
-        if fileURL.deletingLastPathComponent().lastPathComponent.lowercased() == "mods" {
-            gameName = fileURL.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
-            hash = await DIContainer.shared.core.modScanner.sha1Hash(of: fileURL)
-        }
-
         do {
             try FileManager.default.removeItem(at: fileURL)
-            if let hash, let gameName {
-                DIContainer.shared.core.modScanner.removeModHash(hash, from: gameName)
-            }
         } catch {
             throw GlobalError.fileSystem(
                 i18nKey: "error.filesystem.file_deletion_failed",

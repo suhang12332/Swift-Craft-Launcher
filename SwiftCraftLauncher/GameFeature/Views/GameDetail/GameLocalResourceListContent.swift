@@ -18,7 +18,7 @@ struct GameLocalResourceListContent: View {
 
     var body: some View {
         ForEach(
-            viewModel.displayedResources.map { ModrinthProject.from(detail: $0) },
+            viewModel.scannedResources.map { ModrinthProject.from(detail: $0) },
             id: \.projectId,
         ) { mod in
             ModrinthDetailCardView(
@@ -29,22 +29,7 @@ struct GameLocalResourceListContent: View {
                 query: query,
                 type: false,
                 selectedItem: selectedItem,
-                onLocalDisableStateChanged: { project, isDisabled in
-                    guard let oldFileName = project.fileName else { return }
-                    viewModel.handleLocalDisableStateChanged(
-                        projectId: project.projectId,
-                        oldFileName: oldFileName,
-                        isDisabled: isDisabled,
-                    )
-                },
-                onResourceUpdated: { projectId, oldFileName, newFileName, newHash in
-                    viewModel.handleResourceUpdated(
-                        projectId: projectId,
-                        oldFileName: oldFileName,
-                        newFileName: newFileName,
-                        newHash: newHash,
-                    )
-                },
+                onToggleDisableState: viewModel.didToggleDisableState,
                 scannedDetailIds: [],
             )
             .padding(.vertical, ModrinthConstants.UIConstants.verticalPadding)

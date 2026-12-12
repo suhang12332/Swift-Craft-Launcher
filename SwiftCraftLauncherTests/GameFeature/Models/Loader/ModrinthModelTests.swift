@@ -218,6 +218,24 @@ final class ModrinthModelTests: XCTestCase {
         XCTAssertEqual(decoded.files[0].fileType, "jar")
     }
 
+    func testInstalledVersionMatchesOnlyPrimaryFilesAcrossCandidates() {
+        func candidate(_ id: String, primary: Bool) -> ModrinthProjectDetailVersion {
+            let file = ModrinthVersionFile(
+                hashes: ModrinthVersionFileHashes(sha512: "", sha1: id),
+                url: "https://example.com/\(id).jar",
+                filename: "\(id).jar",
+                primary: primary,
+                size: 42,
+                fileType: nil,
+            )
+            return makeVersion(id: id, projectId: "p", name: id, versionNumber: id, gameVersions: [], loaders: [], files: [file])
+        }
+
+        let versions = [candidate("sources", primary: false), candidate("latest", primary: true), candidate("older", primary: true)]
+        XCTAssertFalse(ModrinthService.isAnyVersionInstalled(versions, in: ["sources"]))
+        XCTAssertTrue(ModrinthService.isAnyVersionInstalled(versions, in: ["older"]))
+    }
+
     func testModrinthProjectDetailVersion_equatable() {
         let a = makeVersion(id: "v1", projectId: "p", name: "V1", versionNumber: "1.0", gameVersions: [], loaders: [])
         let b = makeVersion(id: "v1", projectId: "p", name: "V1", versionNumber: "1.0", gameVersions: [], loaders: [])

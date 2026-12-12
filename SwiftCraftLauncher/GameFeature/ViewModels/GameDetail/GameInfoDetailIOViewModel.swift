@@ -16,10 +16,6 @@ final class GameInfoDetailIOViewModel {
 
     /// Scans the local resource directory and returns a set of detail IDs.
     func scanAllDetailIds(query: String, gameName: String) async -> Set<String> {
-        if query.lowercased() == ResourceType.modpack.rawValue {
-            return []
-        }
-
         if query.lowercased() == ResourceType.minecraftJavaServer.rawValue {
             return await scanServerDetailIds(gameName: gameName)
         }
@@ -28,18 +24,7 @@ final class GameInfoDetailIOViewModel {
             return []
         }
 
-        guard FileManager.default.fileExists(atPath: resourceDir.path) else {
-            return []
-        }
-
-        do {
-            return try await DIContainer.shared.core.modScanner.scanAllDetailIdsThrowing(in: resourceDir)
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.game.error("Failed to scan all resources: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
-            return []
-        }
+        return await DIContainer.shared.core.modScanner.installedHashes(in: resourceDir)
     }
 
     /// Scans server addresses and returns match keys (host + effective port) of added servers.

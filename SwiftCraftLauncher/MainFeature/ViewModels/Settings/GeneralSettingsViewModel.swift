@@ -15,15 +15,6 @@ import SwiftUI
 final class GeneralSettingsViewModel {
     var showDirectoryPicker = false
 
-    private weak var gameRepository: GameRepository?
-
-    init() { }
-
-    /// Configures the view model with a game repository reference.
-    func configure(gameRepository: GameRepository) {
-        self.gameRepository = gameRepository
-    }
-
     /// Returns a display string for a working directory path and game count.
     func workingPathDisplayString(for item: (path: String, count: Int)) -> String {
         let lastComponent = (item.path as NSString).lastPathComponent
@@ -34,18 +25,7 @@ final class GeneralSettingsViewModel {
     /// Resets the working directory to the default application support path.
     func resetWorkingDirectorySafely() {
         do {
-            guard let supportDir = FileManager.default
-                .urls(for: .applicationSupportDirectory, in: .userDomainMask)
-                .first?
-                .appendingPathComponent(Bundle.main.appName)
-            else {
-                throw GlobalError.configuration(
-                    i18nKey: "error.configuration.app_support_directory_not_found",
-                    level: .popup,
-                    message: "Application Support directory not found for bundle: \(Bundle.main.appName)",
-                )
-            }
-
+            let supportDir = AppPaths.launcherSupportDirectory
             try FileManager.default.createDirectory(at: supportDir, withIntermediateDirectories: true)
             DIContainer.shared.ui.generalSettingsManager.launcherWorkingDirectory = supportDir.path
             AppLog.common.info("Working directory reset to: \(supportDir.path)")
@@ -82,13 +62,6 @@ final class GeneralSettingsViewModel {
                     message: "Directory selection failed: \(error.localizedDescription)",
                 ),
             )
-        }
-    }
-
-    /// Refreshes working path options when the directory changes.
-    func onWorkingDirectoryChanged() {
-        Task { [weak self] in
-            await self?.gameRepository?.refreshWorkingPathOptions()
         }
     }
 

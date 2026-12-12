@@ -9,15 +9,14 @@ import Foundation
 
 /// Unified dependency resolution for both Modrinth and CurseForge projects.
 ///
-/// The core algorithm (fetch first version → resolve required deps in batches →
+/// The core algorithm (read the selected version → resolve required deps in batches →
 /// filter already-installed) is shared. Provider-specific fetching is injected
 /// via closures so the resolver stays decoupled from either API.
 enum DependencyResolver {
     /// Bundles the parameters shared across the resolution pipeline.
     struct Context {
-        let type: String
         let cachePath: URL
-        let id: String
+        let version: ModrinthProjectDetailVersion
         let fetchVersions: @Sendable (String) async throws -> [ModrinthProjectDetailVersion]
         /// Fetches an exact version by ID. Providers without version-level lookup
         /// (e.g. CurseForge) leave this nil and fall back to the first compatible version.
@@ -31,14 +30,9 @@ enum DependencyResolver {
         let candidateVersions: [ModrinthProjectDetailVersion]
     }
 
-    /// Resolves missing dependencies for a project.
+    /// Resolves missing dependencies for the selected project version.
     static func resolveThrowing(_ context: Context) async throws -> ModrinthProjectDependency {
-        let versions = try await context.fetchVersions(context.id)
-        guard let firstVersion = versions.first else {
-            return ModrinthProjectDependency(projects: [])
-        }
-
-        let requiredDeps = firstVersion.dependencies.filter {
+        let requiredDeps = context.version.dependencies.filter {
             $0.dependencyType == "required" && $0.projectId != nil
         }
 
@@ -47,11 +41,11 @@ enum DependencyResolver {
             context: context,
         )
 
-        let missingVersions = await filterInstalled(
-            dependencies: allDependencyVersions,
-            context: context,
-        )
-
+        guard !allDependencyVersions.isEmpty else { return ModrinthProjectDependency(projects: []) }
+        let hashes = await DIContainer.shared.core.modScanner.installedHashes(in: context.cachePath)
+        let missingVersions = allDependencyVersions.compactMap { dependency in
+            ModrinthService.isAnyVersionInstalled(dependency.candidateVersions, in: hashes) ? nil : dependency.version
+        }
         return ModrinthProjectDependency(projects: missingVersions)
     }
 
@@ -116,29 +110,5 @@ enum DependencyResolver {
         }
 
         return allVersions
-    }
-
-    /// Filters out dependency versions that are already installed.
-    ///
-    /// Uses the candidate versions already fetched during resolution instead of
-    /// requesting each dependency's version list a second time.
-    private static func filterInstalled(
-        dependencies: [ResolvedDependency],
-        context: Context,
-    ) async -> [ModrinthProjectDetailVersion] {
-        var missing: [ModrinthProjectDetailVersion] = []
-
-        for dependency in dependencies {
-            let isInstalled = await ModrinthService.isAnyVersionInstalled(
-                versions: dependency.candidateVersions,
-                type: context.type,
-                modsDir: context.cachePath,
-            )
-            if !isInstalled {
-                missing.append(dependency.version)
-            }
-        }
-
-        return missing
     }
 }

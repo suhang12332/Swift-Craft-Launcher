@@ -5,170 +5,71 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
+import Darwin
 import Foundation
 
-/// Directory hash scanning and FSEvents watcher management for mod directories.
-extension ModScanner {
-    /// Reads the directory and returns all jar and zip files.
-    ///
-    /// Uses the same shared directory-listing cache as the overview and local lists.
-    func readJarZipFiles(from dir: URL) throws -> [URL] {
-        try resourceFileCache.existingArchiveFiles(in: dir)
-    }
+/// Directory hash scanning for local resources.
+extension ModScanner.DirectoryHashCache {
+    private static let hashConcurrency = 4
+    private static let hashSlots = AsyncSemaphore(value: hashConcurrency)
 
-    /// Rebuilds the hash set for a directory, updating both the general cache and the mod installation cache when applicable.
-    /// - Parameter notify: When `true`, posts `.localResourceChanged` after the rebuild if the hash set changed.
-    ///   Initial cache population passes `false` so opening a game does not trigger a redundant UI refresh.
-    func rebuildDirectoryHashes(
-        dir: URL,
-        gameNameHint: String? = nil,
-        notify: Bool = true,
-    ) async throws -> Set<String> {
-        let standardizedDir = dir.standardizedFileURL
-        let previousHashes = await DIContainer.shared.core.directoryHashCache.get(for: standardizedDir)
-        let jarFiles = try readJarZipFiles(from: standardizedDir)
-
-        let concurrentCount = DIContainer.shared.ui.gameSettingsManager.concurrentDownloads
-        let semaphore = AsyncSemaphore(value: concurrentCount)
-
-        let hashes: Set<String> = await withTaskGroup(of: String?.self) { group in
-            for fileURL in jarFiles {
-                group.addTask {
-                    await semaphore.wait()
-                    defer { Task { await semaphore.signal() } }
-
-                    guard let hash = await self.sha1Hash(of: fileURL) else {
-                        return nil
-                    }
+    /// A missing directory has no cache entry; an empty directory has an empty set.
+    nonisolated func scanHashes(in directory: URL) async throws -> Set<String>? {
+        guard let files = try await ModScanner.archiveFiles(in: directory) else { return nil }
+        return await withTaskGroup(of: String?.self) { group in
+            var hashes = Set<String>(minimumCapacity: files.count)
+            for (index, file) in files.enumerated() {
+                guard !Task.isCancelled else { break }
+                if index >= Self.hashConcurrency, let result = await group.next(), let hash = result {
+                    hashes.insert(hash)
+                }
+                group.addTask(priority: .utility) {
+                    await Self.hashSlots.wait()
+                    let hash = Task.isCancelled ? nil : try? SHA1Calculator.sha1(ofFileAt: file)
+                    await Self.hashSlots.signal()
                     return hash
                 }
             }
-
-            var result: Set<String> = []
-            for await hash in group {
-                if let hash {
-                    result.insert(hash)
-                }
+            for await case let hash? in group {
+                hashes.insert(hash)
             }
-            return result
+            return hashes
         }
-
-        await DIContainer.shared.core.directoryHashCache.set(hashes, for: standardizedDir)
-
-        let resolvedGameName = gameNameHint ?? extractGameName(from: standardizedDir)
-
-        if isModsDirectory(standardizedDir) {
-            await DIContainer.shared.core.modInstallationCache.setAllModsInstalled(
-                for: resolvedGameName,
-                hashes: hashes,
-            )
-        }
-
-        // A pure rename keeps file contents intact, so the hash set is unchanged and the resource set
-        // did not really change. Toggling `.disable` is exactly that; announcing it only re-scans the UI.
-        if notify, previousHashes != hashes {
-            await MainActor.run {
-                NotificationCenter.default.post(
-                    name: .localResourceChanged,
-                    object: nil,
-                    userInfo: ["gameName": resolvedGameName],
-                )
-            }
-        }
-
-        return hashes
     }
 
-    /// Ensures the FSEvents watcher is registered for the given directory.
-    func ensureFSEventsWatcherRegistered(
-        standardizedDirectory: URL,
-        gameNameHint: String?,
-    ) async {
-        let hint: String? = {
-            if let gameNameHint {
-                return gameNameHint
-            }
-            guard isModsDirectory(standardizedDirectory) else { return nil }
-            return extractGameName(from: standardizedDirectory)
-        }()
-        await DIContainer.shared.core.modDirectoryWatcherRegistry.ensureWatching(
-            directoryURL: standardizedDirectory,
-            gameNameHint: hint,
+    @MainActor
+    static func notifyLocalResourceChanged(in directory: URL) {
+        guard !Task.isCancelled else { return }
+        NotificationCenter.default.post(
+            name: .localResourceChanged,
+            object: nil,
+            userInfo: [
+                "gameName": ModScanner.extractGameName(from: directory),
+                "folder": directory.lastPathComponent,
+            ],
         )
     }
+}
 
-    /// Restricts directory watchers to the selected game.
-    /// - Parameter game: The currently selected game, or `nil` when no game is selected.
-    func updateWatchedGame(_ game: GameVersionInfo?) async {
-        let gameDirectory = game.map { AppPaths.profileDirectory(gameName: $0.gameName) }
-        await DIContainer.shared.core.modDirectoryWatcherRegistry.setActiveGameDirectory(gameDirectory)
-
-        guard let game else { return }
-
-        let modsDir = AppPaths.modsDirectory(gameName: game.gameName).standardizedFileURL
-        guard FileManager.default.fileExists(atPath: modsDir.path) else { return }
-
-        await ensureFSEventsWatcherRegistered(
-            standardizedDirectory: modsDir,
-            gameNameHint: game.gameName,
-        )
+extension ModScanner {
+    static func existingDirectoryKey(for directory: URL) -> String? {
+        guard let resolved = realpath(directory.path, nil) else { return nil }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 
-    /// Returns cached detail IDs or performs a full scan if no cache exists.
-    func scanAllDetailIdsAfterWatcherRegisteredThrowing(
-        standardizedDirectory: URL,
-    ) async throws -> Set<String> {
-        if let cached = await DIContainer.shared.core.directoryHashCache.get(for: standardizedDirectory) {
-            return cached
+    /// Resolve the existing parent so deleted paths keep their canonical key (including `/var` aliases).
+    static func directoryKey(for directory: URL) -> String {
+        if let key = existingDirectoryKey(for: directory) {
+            return key
         }
-        return try await rebuildDirectoryHashes(dir: standardizedDirectory, notify: false)
-    }
-
-    /// Scans the directory for all detail IDs, returning a set for O(1) lookups.
-    public func scanAllDetailIdsThrowing(in dir: URL) async throws -> Set<String> {
-        let standardizedDir = dir.standardizedFileURL
-        await ensureFSEventsWatcherRegistered(
-            standardizedDirectory: standardizedDir,
-            gameNameHint: nil,
-        )
-        return try await scanAllDetailIdsAfterWatcherRegisteredThrowing(
-            standardizedDirectory: standardizedDir,
-        )
-    }
-
-    /// Scans the mods directory for the given game in the background.
-    public func scanGameModsDirectory(game: GameVersionInfo) async {
-        let modsDir = AppPaths.modsDirectory(gameName: game.gameName)
-
-        guard FileManager.default.fileExists(atPath: modsDir.path) else {
-            AppLog.game.debug("Game \(game.gameName) mods directory does not exist, skipping scan")
-            return
-        }
-
-        let standardizedModsDir = modsDir.standardizedFileURL
-        await ensureFSEventsWatcherRegistered(
-            standardizedDirectory: standardizedModsDir,
-            gameNameHint: game.gameName,
-        )
-
-        do {
-            let detailIds = try await scanAllDetailIdsAfterWatcherRegisteredThrowing(
-                standardizedDirectory: standardizedModsDir,
-            )
-            AppLog.game.debug("Game \(game.gameName) scan completed, found \(detailIds.count) mods")
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.game.error("Failed to scan game \(game.gameName) mods directory: \(globalError.localizedDescription)")
-        }
-    }
-
-    /// Returns `true` if the directory is a mods directory.
-    func isModsDirectory(_ dir: URL) -> Bool {
-        dir.lastPathComponent.lowercased() == "mods"
+        let parent = directory.deletingLastPathComponent()
+        guard parent.path != directory.path, !directory.lastPathComponent.isEmpty else { return directory.path }
+        return (directoryKey(for: parent) as NSString).appendingPathComponent(directory.lastPathComponent)
     }
 
     /// Extracts the game name from a game resource directory path.
-    func extractGameName(from modsDir: URL) -> String {
+    static func extractGameName(from modsDir: URL) -> String {
         modsDir.deletingLastPathComponent().lastPathComponent
     }
 }

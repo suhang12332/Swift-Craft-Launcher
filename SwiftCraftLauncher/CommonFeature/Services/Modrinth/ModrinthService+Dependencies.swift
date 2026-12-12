@@ -12,26 +12,25 @@ extension ModrinthService {
     static func fetchProjectDependencies(
         type: String,
         cachePath: URL,
-        id: String,
+        version: ModrinthProjectDetailVersion,
         selectedVersions: [String],
         selectedLoaders: [String],
     ) async throws -> ModrinthProjectDependency {
-        let projectId = id.asProjectId
+        let projectId = version.projectId.asProjectId
 
         if projectId.isCurseForge {
             return try await CurseForgeService.fetchProjectDependenciesAsModrinth(
                 type: type,
                 cachePath: cachePath,
-                id: id,
+                version: version,
                 selectedVersions: selectedVersions,
                 selectedLoaders: selectedLoaders,
             )
         }
 
         let context = DependencyResolver.Context(
-            type: type,
             cachePath: cachePath,
-            id: id,
+            version: version,
             fetchVersions: { projectID in
                 try await fetchProjectVersionsFilter(
                     id: projectID,
@@ -55,30 +54,15 @@ extension ModrinthService {
         modsDir: URL,
     ) async -> Bool {
         do {
-            let projectIdentifier = projectId.asProjectId
-            let versions: [ModrinthProjectDetailVersion]
-
-            if projectIdentifier.isCurseForge {
-                versions = try await CurseForgeService.fetchProjectVersionsFilterAsModrinth(
-                    id: projectId,
-                    selectedVersions: selectedVersions,
-                    selectedLoaders: selectedLoaders,
-                    type: type,
-                )
-            } else {
-                versions = try await fetchProjectVersionsFilter(
-                    id: projectId,
-                    selectedVersions: selectedVersions,
-                    selectedLoaders: selectedLoaders,
-                    type: type,
-                )
-            }
-
-            return await isAnyVersionInstalled(
-                versions: versions,
+            let versions = try await fetchProjectVersionsFilter(
+                id: projectId,
+                selectedVersions: selectedVersions,
+                selectedLoaders: selectedLoaders,
                 type: type,
-                modsDir: modsDir,
             )
+            guard !versions.isEmpty else { return false }
+            let hashes = await DIContainer.shared.core.modScanner.installedHashes(in: modsDir)
+            return isAnyVersionInstalled(versions, in: hashes)
         } catch {
             let globalError = GlobalError.from(error)
             AppLog.common.error("Failed to check project installation status (ID: \(projectId)): \(globalError.localizedDescription)")
@@ -88,36 +72,15 @@ extension ModrinthService {
         return false
     }
 
-    /// Checks whether any of the given versions has a primary file installed.
-    ///
-    /// Callers that already hold a version list can use this to avoid fetching it again.
+    /// Match all candidate versions against one directory snapshot.
     static func isAnyVersionInstalled(
-        versions: [ModrinthProjectDetailVersion],
-        type: String,
-        modsDir: URL,
-    ) async -> Bool {
-        for version in versions {
-            guard let primaryFile = filterPrimaryFiles(from: version.files) else {
-                continue
-            }
-            let hash = primaryFile.hashes.sha1
-            let lowercasedType = type.lowercased()
-
-            if lowercasedType == ResourceType.mod.rawValue {
-                if await DIContainer.shared.core.modScanner.isModInstalled(hash: hash, in: modsDir) {
-                    return true
-                }
-            } else {
-                let isInstalled = await DIContainer.shared.core.modScanner.isResourceInstalledByHash(
-                    hash,
-                    in: modsDir,
-                )
-                if isInstalled {
-                    return true
-                }
-            }
+        _ versions: [ModrinthProjectDetailVersion],
+        in hashes: Set<String>,
+    ) -> Bool {
+        guard !hashes.isEmpty else { return false }
+        return versions.contains { version in
+            guard let file = filterPrimaryFiles(from: version.files) else { return false }
+            return hashes.contains(file.hashes.sha1)
         }
-
-        return false
     }
 }

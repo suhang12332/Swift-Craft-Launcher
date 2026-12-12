@@ -13,16 +13,15 @@ extension CurseForgeService {
     static func fetchProjectDependenciesAsModrinth(
         type: String,
         cachePath: URL,
-        id: String,
+        version: ModrinthProjectDetailVersion,
         selectedVersions: [String],
         selectedLoaders: [String],
     ) async throws -> ModrinthProjectDependency {
         let context = DependencyResolver.Context(
-            type: type,
             cachePath: cachePath,
-            id: id,
+            version: version,
             fetchVersions: { projectID in
-                try await fetchProjectVersions(
+                try await ModrinthService.fetchProjectVersionsFilter(
                     id: projectID,
                     selectedVersions: selectedVersions,
                     selectedLoaders: selectedLoaders,
@@ -34,30 +33,5 @@ extension CurseForgeService {
             fetchVersionById: nil,
         )
         return try await DependencyResolver.resolveThrowing(context)
-    }
-
-    /// Fetches versions for a project, handling both CurseForge and Modrinth IDs.
-    private static func fetchProjectVersions(
-        id: String,
-        selectedVersions: [String],
-        selectedLoaders: [String],
-        type: String,
-    ) async throws -> [ModrinthProjectDetailVersion] {
-        let projectIdentifier = id.asProjectId
-        if projectIdentifier.isCurseForge {
-            return try await fetchProjectVersionsFilterAsModrinth(
-                id: id,
-                selectedVersions: selectedVersions,
-                selectedLoaders: selectedLoaders,
-                type: type,
-            )
-        } else {
-            return try await ModrinthService.fetchProjectVersionsFilter(
-                id: id,
-                selectedVersions: selectedVersions,
-                selectedLoaders: selectedLoaders,
-                type: type,
-            )
-        }
     }
 }

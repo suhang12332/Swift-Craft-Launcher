@@ -18,12 +18,9 @@ struct GameInfoDetailView: View {
     let gameType: Bool
     @Environment(GameRepository.self)
     private var gameRepository
-    @Environment(ResourceFilterState.self)
-    private var filterState
     @Binding var selectedItem: SidebarItem
     @Binding var searchText: String
     let localResourceFilter: LocalResourceFilter
-    @State private var localRefreshToken = UUID()
     @State private var ioViewModel = GameInfoDetailIOViewModel()
 
     @State private var scannedResources: Set<String> = []
@@ -31,12 +28,14 @@ struct GameInfoDetailView: View {
     @State private var showIconFilePicker = false
 
     private struct RefreshKey: Equatable {
+        let gameID: String
         let gameName: String
         let gameType: Bool
+        let query: String
     }
 
     private var refreshKey: RefreshKey {
-        RefreshKey(gameName: game.gameName, gameType: gameType)
+        RefreshKey(gameID: game.id, gameName: game.gameName, gameType: gameType, query: query)
     }
 
     init(
@@ -67,7 +66,7 @@ struct GameInfoDetailView: View {
                     selectedItem: $selectedItem,
                     gameType: gameType,
                     header: header,
-                    scannedDetailIds: $scannedResources,
+                    scannedDetailIds: scannedResources,
                     searchText: $searchText,
                 )
             } else {
@@ -77,14 +76,20 @@ struct GameInfoDetailView: View {
                     header: header,
                     selectedItem: $selectedItem,
                     selectedProjectId: $selectedProjectId,
-                    refreshToken: localRefreshToken,
                     searchText: $searchText,
                     localFilter: localResourceFilter,
                 )
             }
         }
-        .onChange(of: refreshKey) { _, _ in
-            performRefresh()
+        .onChange(of: refreshKey, initial: true) { previous, current in
+            if previous != current {
+                scannedResources = []
+            }
+            refreshInstalledResources()
+        }
+        .onChange(of: game.gameName, initial: true) { _, name in
+            container.core.profileStorageManager.calculateGameStorageInfo(name)
+            updateHeaders()
         }
         .onChange(of: game.modLoader) { _, _ in
             updateHeaders()
@@ -92,29 +97,12 @@ struct GameInfoDetailView: View {
         .onChange(of: game.modVersion) { _, _ in
             updateHeaders()
         }
-        .onChange(of: selectedProjectId) { oldValue, newValue in
-            guard gameType, oldValue != nil, newValue == nil else { return }
-            resetScanState()
-            scanAllResources()
-        }
-        .onChange(of: query) { _, _ in
-            guard gameType else { return }
-            resetScanState()
-            scanAllResources()
-        }
-        .onChange(of: searchText) { _, _ in
-            if gameType {
-                scanAllResources()
+        .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
+            if notification.userInfo?["gameName"] as? String == game.gameName, notification.userInfo?["folder"] != nil {
+                container.core.profileStorageManager.calculateGameStorageInfo(game.gameName)
             }
-        }
-        .onChange(of: filterState.dataSource) { _, _ in
-            if gameType {
-                scanAllResources()
-            }
-        }
-        .onAppear {
-            updateHeaders()
-            container.core.profileStorageManager.calculateGameStorageInfo(game.gameName)
+            guard notification.matchesResource(gameName: game.gameName, query: query) else { return }
+            refreshInstalledResources()
         }
         .onChange(of: container.core.profileStorageManager.storageInfo) { _, _ in
             updateHeaders()
@@ -124,7 +112,7 @@ struct GameInfoDetailView: View {
             scanTask = nil
             iconSaveTask?.cancel()
             iconSaveTask = nil
-            clearAllData()
+            container.core.profileStorageManager.storageInfo = ProfileStorageInfo(archiveCount: 0, totalSize: 0)
         }
         .fileImporter(
             isPresented: $showIconFilePicker,
@@ -137,22 +125,6 @@ struct GameInfoDetailView: View {
 
     @State private var scanTask: Task<Void, Never>?
     @State private var iconSaveTask: Task<Void, Never>?
-
-    private func performRefresh() {
-        updateHeaders()
-        container.core.profileStorageManager.calculateGameStorageInfo(game.gameName)
-        if gameType {
-            resetScanState()
-            scanAllResources()
-        } else {
-            triggerLocalRefresh()
-        }
-    }
-
-    private func triggerLocalRefresh() {
-        guard !gameType else { return }
-        localRefreshToken = UUID()
-    }
 
     private func updateHeaders() {
         let currentGame = gameRepository.games.first { $0.id == game.id } ?? game
@@ -167,20 +139,9 @@ struct GameInfoDetailView: View {
         )
     }
 
-    private func clearAllData() {
-        container.core.profileStorageManager.storageInfo = ProfileStorageInfo(archiveCount: 0, totalSize: 0)
-        if !gameType {
-            localRefreshToken = UUID()
-        }
-        scannedResources = []
-    }
-
-    private func resetScanState() {
-        scannedResources = []
-    }
-
-    private func scanAllResources() {
+    private func refreshInstalledResources() {
         scanTask?.cancel()
+        guard gameType else { return }
         scanTask = Task {
             let detailIds = await ioViewModel.scanAllDetailIds(
                 query: query,

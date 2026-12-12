@@ -73,6 +73,10 @@ struct ResourceToolbarItems: View {
                 ) else {
                     return
                 }
+                guard !result.compatibleGames.isEmpty else {
+                    container.ui.gameDialogsPresenter.resourcePreconditionAlert = .noCompatibleGame
+                    return
+                }
                 applyProjectDetail(
                     detail: result.detail,
                     compatibleGames: result.compatibleGames,

@@ -71,8 +71,8 @@ struct AddOrDeleteResourceButtonOverlays: ViewModifier {
                         isPresented: $viewModel.showGameResourceInstallSheet,
                         preloadedDetail: viewModel.preloadedDetail,
                         isUpdateMode: viewModel.oldFileNameForUpdate != nil,
-                    ) { newFileName, newHash in
-                        viewModel.handleInstallSuccess(newFileName: newFileName, newHash: newHash)
+                    ) { newFileName, _ in
+                        viewModel.handleInstallSuccess(newFileName: newFileName)
                     }
                 }
             }

@@ -11,14 +11,8 @@ import SwiftUI
 public struct GeneralSettingsView: View {
     @Environment(DIContainer.self)
     private var container
-    @State private var viewModel: GeneralSettingsViewModel
-    @Environment(GameRepository.self)
-    private var gameRepository
 
-    @MainActor
-    public init() {
-        _viewModel = State(wrappedValue: GeneralSettingsViewModel())
-    }
+    public init() { }
 
     public var body: some View {
         Form {
@@ -28,19 +22,13 @@ public struct GeneralSettingsView: View {
             GeneralSettingsInterfaceLayoutRow()
                 .environment(container.ui.generalSettingsManager)
             spacerView()
-            GeneralSettingsWorkingDirectoryRow(
-                viewModel: viewModel,
-                gameRepository: gameRepository,
-            )
-            .environment(container.ui.generalSettingsManager)
+            GeneralSettingsWorkingDirectoryRow()
+                .environment(container.ui.generalSettingsManager)
             spacerView()
             GeneralSettingsSystemProxyRow()
             GeneralSettingsCommonSheetHeightLimitRow()
                 .environment(container.ui.generalSettingsManager)
         }
         .errorHandler(container.core.errorHandler)
-        .onAppear {
-            viewModel.configure(gameRepository: gameRepository)
-        }
     }
 }

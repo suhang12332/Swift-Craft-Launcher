@@ -11,8 +11,7 @@ import Foundation
 /// its hash in the mod cache.
 ///
 /// Single-resource installation and modpack dependency installation both go
-/// through this path so directory selection, hash caching, and mod tracking
-/// stay consistent.
+/// through this path so directory selection and project metadata stay consistent.
 enum ResourceInstaller {
     struct InstalledFile {
         /// The file name reported by Modrinth.
@@ -60,9 +59,6 @@ enum ResourceInstaller {
 
         if let sha1 {
             DIContainer.shared.core.modScanner.saveToCache(hash: sha1, detail: detail)
-            if resourceType.lowercased() == ResourceType.mod.rawValue {
-                DIContainer.shared.core.modScanner.addModHash(sha1, to: gameInfo.gameName)
-            }
         }
 
         return InstalledFile(fileName: primaryFile.filename, hash: sha1)

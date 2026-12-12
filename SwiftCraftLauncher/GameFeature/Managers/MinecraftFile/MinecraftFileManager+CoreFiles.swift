@@ -9,15 +9,16 @@ import Foundation
 
 /// Core file download extension for MinecraftFileManager.
 extension MinecraftFileManager {
-    func downloadCoreFiles(manifest: MinecraftVersionManifest) async throws {
-        coreTotalFiles = calculateTotalFiles(manifest)
+    func downloadCoreFiles(plan: CoreDownloadPlan) async throws {
+        coreTotalFiles = plan.totalFiles
+        let manifest = plan.manifest
 
         try await withThrowingTaskGroup(of: Void.self) { group in
             group.addTask {
                 try await self.downloadClientJar(manifest: manifest)
             }
             group.addTask {
-                try await self.downloadLibraries(manifest: manifest)
+                try await self.downloadLibraries(plan.libraries, minecraftVersion: manifest.id)
             }
             group.addTask {
                 try await self.downloadLoggingConfig(manifest: manifest)
@@ -49,18 +50,15 @@ extension MinecraftFileManager {
     }
 
     private func downloadLibraries(
-        manifest: MinecraftVersionManifest,
+        _ libraries: [CoreDownloadPlan.LibraryDownload],
+        minecraftVersion: String,
     ) async throws {
-        let osxLibraries = applicableLibraries(manifest: manifest)
-
         let semaphore = AsyncSemaphore(
             value: DIContainer.shared.ui.gameSettingsManager.concurrentDownloads,
         )
 
-        let minecraftVersion = manifest.id
-
         try await withThrowingTaskGroup(of: Void.self) { group in
-            for library in osxLibraries {
+            for library in libraries {
                 group.addTask {
                     await semaphore.wait()
                     defer { Task { await semaphore.signal() } }
@@ -75,33 +73,24 @@ extension MinecraftFileManager {
         }
     }
 
-    /// Returns the libraries that apply to the current platform, keeping a single
-    /// entry per Maven coordinate. launcher-meta repeats some entries per
-    /// architecture (e.g. text2speech on 1.12.2); downloading them concurrently
-    /// would race on the same destination file.
-    func applicableLibraries(manifest: MinecraftVersionManifest) -> [Library] {
-        var libraries: [Library] = []
-        var indexByName: [String: Int] = [:]
-
-        for library in manifest.libraries where shouldDownloadLibrary(library, minecraftVersion: manifest.id) {
-            if let index = indexByName[library.name] {
-                // Prefer the entry that declares native classifiers.
-                if libraries[index].natives == nil, library.natives != nil {
-                    libraries[index] = library
-                }
-                continue
-            }
-            indexByName[library.name] = libraries.count
-            libraries.append(library)
-        }
-
-        return libraries
-    }
-
     private func downloadLibrary(
-        _ library: Library,
+        _ download: CoreDownloadPlan.LibraryDownload,
         minecraftVersion: String,
     ) async throws {
+        let library = download.library
+        try await downloadLibraryArtifact(library)
+        await incrementCompletedFilesCount(fileName: library.name, type: .core)
+
+        if let native = download.native {
+            try await downloadNativeLibrary(
+                library: library,
+                native: native,
+                minecraftVersion: minecraftVersion,
+            )
+        }
+    }
+
+    private func downloadLibraryArtifact(_ library: Library) async throws {
         // Native-only libraries (e.g. LWJGL 2 platforms) have nothing to download
         // here, but still need their native classifiers extracted.
         guard let artifactURL = library.downloads.artifact.url else {
@@ -112,10 +101,6 @@ extension MinecraftFileManager {
                     message: "Library artifact URL is nil for \(library.name)",
                 )
             }
-            try await handleLibraryDownloadComplete(
-                library: library,
-                minecraftVersion: minecraftVersion,
-            )
             return
         }
 
@@ -140,26 +125,14 @@ extension MinecraftFileManager {
             i18nKey: "error.download.library_failed",
             errorMessage: "Failed to download library \(library.name) from \(artifactURL.absoluteString)",
         )
-        try await handleLibraryDownloadComplete(
-            library: library,
-            minecraftVersion: minecraftVersion,
-        )
     }
 
-    func downloadNativeLibrary(
+    private func downloadNativeLibrary(
         library: Library,
-        classifiers: [String: LibraryArtifact],
+        native: CoreDownloadPlan.NativeDownload,
         minecraftVersion: String,
     ) async throws {
-        guard let natives = library.natives else { return }
-
-        let osKey = natives.keys.first { isNativeClassifier($0, minecraftVersion: minecraftVersion) }
-        guard let platformKey = osKey,
-              let classifierKey = natives[platformKey],
-              let nativeArtifact = classifiers[classifierKey] else {
-            return
-        }
-
+        let nativeArtifact = native.artifact
         let nativesDir = AppPaths.nativesDirectory.appendingPathComponent(minecraftVersion)
 
         let destinationURL: URL
@@ -179,7 +152,7 @@ extension MinecraftFileManager {
             throw GlobalError.download(
                 i18nKey: "error.download.missing_native_url",
                 level: .notification,
-                message: "Native artifact URL is nil for \(library.name), classifier=\(classifierKey)",
+                message: "Native artifact URL is nil for \(library.name), classifier=\(native.classifier)",
             )
         }
 
@@ -276,23 +249,5 @@ extension MinecraftFileManager {
             i18nKey: "error.download.logging_config_failed",
             errorMessage: "Failed to download logging config \(loggingFile.id) for manifestId=\(manifest.id)",
         )
-    }
-
-    func handleLibraryDownloadComplete(
-        library: Library,
-        minecraftVersion: String,
-    ) async throws {
-        await incrementCompletedFilesCount(
-            fileName: library.name,
-            type: .core,
-        )
-
-        if let classifiers = library.downloads.classifiers {
-            try await downloadNativeLibrary(
-                library: library,
-                classifiers: classifiers,
-                minecraftVersion: minecraftVersion,
-            )
-        }
     }
 }

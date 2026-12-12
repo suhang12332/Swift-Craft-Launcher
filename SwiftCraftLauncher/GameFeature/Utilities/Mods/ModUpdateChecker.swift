@@ -28,19 +28,11 @@ enum ModUpdateChecker {
         resourceType: String,
         installedFileName: String? = nil,
     ) async -> UpdateCheckResult {
-        guard let resourceDir = AppPaths.resourceDirectory(
-            for: resourceType,
-            gameName: gameInfo.gameName,
-        ) else {
-            return UpdateCheckResult(hasUpdate: false)
-        }
-
-        let currentHash = await getCurrentInstalledHash(
-            resourceDir: resourceDir,
-            installedFileName: installedFileName,
-        )
-
-        guard let currentHash else {
+        guard let installedFileName,
+              let resourceDir = AppPaths.resourceDirectory(for: resourceType, gameName: gameInfo.gameName),
+              let currentHash = try? await SHA1Calculator.sha1InBackground(
+                  ofFileAt: resourceDir.appendingPathComponent(installedFileName),
+              ) else {
             return UpdateCheckResult(hasUpdate: false)
         }
 
@@ -69,23 +61,5 @@ enum ModUpdateChecker {
             AppLog.game.error("Failed to check mod updates: \(error.localizedDescription)")
             return UpdateCheckResult(hasUpdate: false)
         }
-    }
-
-    /// Returns the SHA-1 hash of the currently installed file.
-    /// - Parameters:
-    ///   - resourceDir: The directory containing the installed resource.
-    ///   - installedFileName: The file name of the installed resource.
-    /// - Returns: The SHA-1 hash, or `nil` if the file does not exist.
-    private static func getCurrentInstalledHash(
-        resourceDir: URL,
-        installedFileName: String?,
-    ) async -> String? {
-        if let fileName = installedFileName {
-            let fileURL = resourceDir.appendingPathComponent(fileName)
-            if FileManager.default.fileExists(atPath: fileURL.path) {
-                return await DIContainer.shared.core.modScanner.sha1Hash(of: fileURL)
-            }
-        }
-        return nil
     }
 }

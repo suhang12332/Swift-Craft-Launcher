@@ -45,7 +45,13 @@ final class ModPackInstallViewModel: BaseGameFormViewModel, GameFormContentViewM
     }
 
     private(set) var isDownloadingArchive = false {
-        didSet { updateParentState() }
+        didSet {
+            if isDownloadingArchive {
+                modPackDownloadProgress = 0
+                modPackTotalSize = 0
+            }
+            updateParentState()
+        }
     }
 
     private(set) var isPreparingArchive = false {
@@ -85,9 +91,7 @@ final class ModPackInstallViewModel: BaseGameFormViewModel, GameFormContentViewM
         downloadService.progressHandler = { [weak self] downloaded, total in
             Task { @MainActor in
                 self?.modPackDownloadProgress = downloaded
-                if total > 0 {
-                    self?.modPackTotalSize = total
-                }
+                self?.modPackTotalSize = total
             }
         }
         downloadService.onError = { [weak self] message, i18nKey in

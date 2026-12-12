@@ -46,7 +46,6 @@ class GameActionManager {
         Task { @MainActor in
             do {
                 let sessionStore = DIContainer.shared.core.gameSessionStore
-                let modScanner = DIContainer.shared.core.modScanner
 
                 if sessionStore.isGameActiveForAnyUser(gameId: gameId) {
                     let error = GlobalError.validation(
@@ -60,8 +59,6 @@ class GameActionManager {
                 sessionStore.removeGameState(gameId: gameId)
 
                 try MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
-
-                await modScanner.clearModCache(for: gameName)
 
                 try await gameRepository.deleteGame(id: gameId)
 
@@ -96,11 +93,7 @@ class GameActionManager {
     ) {
         Task {
             do {
-                let modScanner = DIContainer.shared.core.modScanner
-
                 try MinecraftFileManager.cleanupGameDirectories(gameName: name)
-
-                await modScanner.clearModCache(for: name)
 
                 try await gameRepository.deleteGamesByName(name)
 

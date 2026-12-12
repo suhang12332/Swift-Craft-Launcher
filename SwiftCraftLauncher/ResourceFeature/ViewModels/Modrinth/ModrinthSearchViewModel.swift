@@ -17,7 +17,6 @@ final class ModrinthSearchViewModel {
     /// Whether another page of results can be loaded.
     private(set) var hasMoreResults: Bool = false
 
-    var searchTask: Task<Void, Never>?
     let pageSize: Int = SearchPagination.pageSize
 
     /// Keyset cursor for favorites-only pagination: the last favorite ID that
@@ -28,8 +27,7 @@ final class ModrinthSearchViewModel {
 
     /// Searches for projects with the given query and filters.
     ///
-    /// Cancels any previous search before starting a new one. Supports
-    /// both Modrinth and CurseForge data sources via the adapter layer.
+    /// Supports both Modrinth and CurseForge data sources via the adapter layer.
     /// - Parameters:
     ///   - query: The search query string.
     ///   - projectType: The type of project to search for.
@@ -49,115 +47,89 @@ final class ModrinthSearchViewModel {
         append: Bool = false,
         dataSource: DataSource = .modrinth,
         favoritesOnly: Bool = false,
-    ) async {
-        searchTask?.cancel()
-
-        searchTask = Task {
-            do {
-                if append {
-                    isLoadingMore = true
-                } else {
-                    isLoading = true
-                }
-
-                try Task.checkCancellation()
-
-                let offset = (page - 1) * pageSize
-
-                try Task.checkCancellation()
-
-                let result: ModrinthResult
-                var favoriteHasMore = false
-                var favoriteNextCursor: String?
-                if favoritesOnly {
-                    let favoritePage = try await loadFavoritePage(
-                        projectType: projectType,
-                        filterOptions: filterOptions,
-                        query: query,
-                        dataSource: dataSource,
-                        append: append,
-                    )
-                    favoriteHasMore = favoritePage.hasMore
-                    favoriteNextCursor = favoritePage.nextCursor
-                    result = ModrinthResult(
-                        hits: favoritePage.hits,
-                        offset: 0,
-                        limit: pageSize,
-                        totalHits: favoritePage.hits.count,
-                    )
-                } else if dataSource == .modrinth {
-                    let facets = buildFacets(
-                        projectType: projectType,
-                        filterOptions: filterOptions,
-                    )
-                    result = try await ModrinthService.searchProjectsThrowing(
-                        facets: facets,
-                        index: AppConstants.modrinthIndex,
-                        offset: offset,
-                        limit: pageSize,
-                        query: query,
-                    )
-                } else {
-                    let cfParams = ModrinthToCurseForgeSearchAdapter.convertToSearchParams(
-                        projectType: projectType,
-                        versions: filterOptions.versions,
-                        categories: filterOptions.categories,
-                        resolutions: filterOptions.resolutions,
-                        loaders: filterOptions.loaders,
-                        query: query,
-                    )
-                    let cfResult = try await CurseForgeService.searchProjectsThrowing(
-                        gameId: 432, // Minecraft
-                        classId: cfParams.classId,
-                        categoryId: nil,
-                        categoryIds: cfParams.categoryIds,
-                        gameVersion: nil,
-                        gameVersions: cfParams.gameVersions,
-                        searchFilter: cfParams.searchFilter,
-                        modLoaderType: nil,
-                        modLoaderTypes: cfParams.modLoaderTypes,
-                        index: offset,
-                        pageSize: pageSize,
-                    )
-                    result = CFToModrinthAdapter.convertSearchResult(cfResult)
-                }
-
-                try Task.checkCancellation()
-
-                if !Task.isCancelled {
-                    if append {
-                        results.append(contentsOf: result.hits)
-                    } else {
-                        results = result.hits
-                    }
-                    if favoritesOnly {
-                        favoriteCursor = favoriteNextCursor
-                        hasMoreResults = favoriteHasMore
-                    } else {
-                        hasMoreResults = results.count < result.totalHits
-                    }
-                }
-
-                try Task.checkCancellation()
-
-                if !Task.isCancelled {
-                    if append {
-                        isLoadingMore = false
-                    } else {
-                        isLoading = false
-                    }
-                }
-            } catch is CancellationError {
-                return
-            } catch {
-                let globalError = GlobalError.from(error)
-                if !Task.isCancelled {
-                    self.isLoading = false
-                    self.isLoadingMore = false
-                }
-                AppLog.resource.error("Search failed: \(globalError.localizedDescription)")
-                DIContainer.shared.core.errorHandler.handle(globalError)
+    ) async throws {
+        try Task.checkCancellation()
+        if append {
+            isLoadingMore = true
+        } else {
+            clearResults()
+            isLoading = !favoritesOnly
+        }
+        defer {
+            if !Task.isCancelled {
+                isLoading = false
+                isLoadingMore = false
             }
+        }
+
+        let offset = (page - 1) * pageSize
+        let result: ModrinthResult
+        var favoriteHasMore = false
+        var favoriteNextCursor: String?
+        if favoritesOnly {
+            let favoritePage = try await loadFavoritePage(
+                projectType: projectType,
+                filterOptions: filterOptions,
+                query: query,
+                dataSource: dataSource,
+                append: append,
+            )
+            favoriteHasMore = favoritePage.hasMore
+            favoriteNextCursor = favoritePage.nextCursor
+            result = ModrinthResult(
+                hits: favoritePage.hits,
+                offset: 0,
+                limit: pageSize,
+                totalHits: favoritePage.hits.count,
+            )
+        } else if dataSource == .modrinth {
+            let facets = buildFacets(
+                projectType: projectType,
+                filterOptions: filterOptions,
+            )
+            result = try await ModrinthService.searchProjectsThrowing(
+                facets: facets,
+                index: AppConstants.modrinthIndex,
+                offset: offset,
+                limit: pageSize,
+                query: query,
+            )
+        } else {
+            let cfParams = ModrinthToCurseForgeSearchAdapter.convertToSearchParams(
+                projectType: projectType,
+                versions: filterOptions.versions,
+                categories: filterOptions.categories,
+                resolutions: filterOptions.resolutions,
+                loaders: filterOptions.loaders,
+                query: query,
+            )
+            let cfResult = try await CurseForgeService.searchProjectsThrowing(
+                gameId: 432, // Minecraft
+                classId: cfParams.classId,
+                categoryId: nil,
+                categoryIds: cfParams.categoryIds,
+                gameVersion: nil,
+                gameVersions: cfParams.gameVersions,
+                searchFilter: cfParams.searchFilter,
+                modLoaderType: nil,
+                modLoaderTypes: cfParams.modLoaderTypes,
+                index: offset,
+                pageSize: pageSize,
+            )
+            result = CFToModrinthAdapter.convertSearchResult(cfResult)
+        }
+
+        try Task.checkCancellation()
+        if append {
+            results.append(contentsOf: result.hits)
+        } else {
+            results = result.hits
+        }
+        if favoritesOnly {
+            favoriteCursor = favoriteNextCursor
+            hasMoreResults = favoriteHasMore
+        } else {
+            hasMoreResults = results.count < result.totalHits
         }
     }
 
@@ -184,33 +156,30 @@ final class ModrinthSearchViewModel {
             try Task.checkCancellation()
 
             let remaining = pageSize - hits.count
-            let ids = store.favoriteIdsPage(
+            let batch = store.favoriteIdsPage(
                 type: projectType,
                 dataSource: dataSource,
                 after: cursor,
                 limit: remaining,
             )
-            guard !ids.isEmpty else {
-                hasMore = false
-                break
+            hasMore = batch.hasMore
+            guard !batch.ids.isEmpty else { break }
+
+            // Wait for a nonempty local batch before showing placeholders.
+            if !append, !isLoading {
+                isLoading = true
             }
 
             let projects = try await favoriteProjects(
-                favoriteIds: ids,
+                favoriteIds: batch.ids,
                 projectType: projectType,
                 filterOptions: filterOptions,
                 query: query,
                 dataSource: dataSource,
             )
             hits.append(contentsOf: projects)
-            cursor = ids.last
+            cursor = batch.ids.last
 
-            hasMore = !store.favoriteIdsPage(
-                type: projectType,
-                dataSource: dataSource,
-                after: cursor,
-                limit: 1,
-            ).isEmpty
             if !hasMore {
                 break
             }
@@ -219,9 +188,8 @@ final class ModrinthSearchViewModel {
         return (hits, hasMore, cursor)
     }
 
-    /// Cancels any ongoing search and clears all results.
+    /// Clears the current results and pagination state.
     func clearResults() {
-        searchTask?.cancel()
         results.removeAll()
         isLoading = false
         isLoadingMore = false
@@ -233,12 +201,5 @@ final class ModrinthSearchViewModel {
     /// issuing a new search.
     func removeProjects(withIds ids: Set<String>) {
         results.removeAll { ids.contains($0.projectId) }
-    }
-
-    /// Prepares the view model for a new search by resetting state.
-    @MainActor
-    func beginNewSearch() {
-        clearResults()
-        isLoading = true
     }
 }

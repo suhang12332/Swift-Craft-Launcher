@@ -87,12 +87,8 @@ struct ModrinthDetailCardView: View {
     let type: Bool // false = local, true = server
     let selectedItem: SidebarItem
     /// Callback for local resource enable/disable state changes.
-    var onLocalDisableStateChanged: ((ModrinthProject, Bool) -> Void)?
-    /// Update callback: updates the current item's hash and list entry without a full scan. Parameters: (projectId, oldFileName, newFileName, newHash).
-    var onResourceUpdated: ((String, String, String, String?) -> Void)?
+    var onToggleDisableState: ((String, String) -> Void)?
     let scannedDetailIds: Set<String> // detail IDs from the parent for fast lookup
-    /// Recorded after a successful install when the parent owns a scanned-ID set.
-    var onScannedHashAdded: ((String) -> Void)?
     @State private var isResourceDisabled: Bool = false
 
     enum AddButtonState {
@@ -187,7 +183,14 @@ struct ModrinthDetailCardView: View {
     }
 
     private var infoView: some View {
-        VStack(alignment: .trailing, spacing: ModrinthConstants.UIConstants.spacing) {
+        let checker = ResourceInstallationChecker(
+            project: project,
+            resourceType: query,
+            selectedVersions: selectedVersions,
+            selectedLoaders: selectedLoaders,
+            gameInfo: gameInfo,
+        )
+        return VStack(alignment: .trailing, spacing: ModrinthConstants.UIConstants.spacing) {
             if query == ResourceType.minecraftJavaServer.rawValue,
                !type {
                 maxPlayersInfoView
@@ -205,27 +208,18 @@ struct ModrinthDetailCardView: View {
                 }
                 AddOrDeleteResourceButton(
                     project: project,
-                    selectedVersions: selectedVersions,
-                    selectedLoaders: selectedLoaders,
+                    checker: checker,
                     gameInfo: gameInfo,
                     query: query,
                     type: type,
                     selectedItem: selectedItem,
                     scannedDetailIds: scannedDetailIds,
-                    onScannedHashAdded: onScannedHashAdded,
                     isResourceDisabled: $isResourceDisabled,
-                    onResourceUpdated: onResourceUpdated,
-                    onToggleDisableState: disableStateHandler,
+                    onToggleDisableState: onToggleDisableState,
                 )
+                .id(checker)
             }
         }
-    }
-
-    /// Captures only the callback and project, not the whole card, and is `nil` when nobody listens.
-    private var disableStateHandler: ((Bool) -> Void)? {
-        guard let onLocalDisableStateChanged else { return nil }
-        let project = project
-        return { isDisabled in onLocalDisableStateChanged(project, isDisabled) }
     }
 
     private var onlinePlayersInfoView: some View {

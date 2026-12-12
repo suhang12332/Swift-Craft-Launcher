@@ -9,15 +9,45 @@
 import XCTest
 
 final class MinecraftFileManagerTests: XCTestCase {
-    func testCalculateTotalFiles_excludesAssetIndex() throws {
+    func testCoreDownloadPlan_excludesAssetIndex() throws {
         let manifest = try decodeManifest()
-        let fileNameCount = MinecraftFileManager().calculateTotalFiles(manifest)
+        let plan = MinecraftFileManager.CoreDownloadPlan(manifest: manifest)
 
         // client.jar + logging config; the asset index is not part of file progress.
-        XCTAssertEqual(fileNameCount, 2)
+        XCTAssertEqual(plan.totalFiles, 2)
     }
 
-    private func decodeManifest() throws -> MinecraftVersionManifest {
+    func testCoreDownloadPlan_countsOnlySelectedLibrariesAndNativeArtifacts() throws {
+        let manifest = try decodeManifest(libraries: """
+        [
+            {"name": "org.example:platform:1.0", "downloads": {}},
+            {
+                "name": "org.example:unmatched:1.0",
+                "natives": {"osx": "missing", "windows": "natives-windows"},
+                "downloads": {"classifiers": {
+                    "natives-windows": {"sha1": "windows", "size": 1, "url": "https://e.com/windows.jar"}
+                }}
+            },
+            {
+                "name": "org.example:platform:1.0",
+                "natives": {"osx": "natives-osx"},
+                "downloads": {"classifiers": {
+                    "natives-osx": {"sha1": "mac", "size": 1, "url": "https://e.com/mac.jar"}
+                }}
+            },
+            {"name": "org.example:local:1.0", "downloads": {}, "downloadable": false},
+            {"name": "org.example:windows:1.0", "downloads": {}, "rules": [{"action": "allow", "os": {"name": "windows"}}]}
+        ]
+        """)
+        let plan = MinecraftFileManager.CoreDownloadPlan(manifest: manifest)
+
+        XCTAssertEqual(plan.libraries.map(\.library.name), ["org.example:platform:1.0", "org.example:unmatched:1.0"])
+        XCTAssertEqual(plan.libraries.compactMap { $0.native?.classifier }, ["natives-osx"])
+        XCTAssertEqual(plan.libraries.compactMap { $0.native?.artifact.url?.absoluteString }, ["https://e.com/mac.jar"])
+        XCTAssertEqual(plan.totalFiles, 5)
+    }
+
+    private func decodeManifest(libraries: String = "[]") throws -> MinecraftVersionManifest {
         let json = """
         {
             "arguments": {"game": [], "jvm": []},
@@ -26,7 +56,7 @@ final class MinecraftFileManagerTests: XCTestCase {
             "downloads": {"client": {"sha1": "b", "size": 3, "url": "https://e.com/c.jar"}},
             "id": "1.20.1",
             "javaVersion": {"component": "java-runtime", "majorVersion": 17},
-            "libraries": [],
+            "libraries": \(libraries),
             "logging": {"client": {"argument": "", "file": {"id": "l", "sha1": "c", "size": 4, "url": "https://e.com/l.xml"}, "type": "t"}},
             "mainClass": "Main",
             "minimumLauncherVersion": 21,

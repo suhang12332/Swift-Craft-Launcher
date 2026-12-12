@@ -133,6 +133,10 @@ final class SaveInfoManagerTests: XCTestCase {
         XCTAssertEqual(item(.datapack, in: manager)?.itemCount, 2)
         XCTAssertEqual(item(.shader, in: manager)?.itemCount, 1)
         XCTAssertEqual(item(.resourcepack, in: manager)?.itemCount, 1)
+
+        try writeFile("second.jar", in: "mods", profileDirectory: profile)
+        await manager.loadData().value
+        XCTAssertEqual(item(.mod, in: manager)?.itemCount, 2)
     }
 
     func testArchiveReadFailureMarksOverviewError() async throws {
@@ -146,6 +150,35 @@ final class SaveInfoManagerTests: XCTestCase {
 
         XCTAssertEqual(item(.mod, in: manager)?.itemCount, 0)
         XCTAssertEqual(item(.mod, in: manager)?.hasError, true)
+    }
+
+    func testResourceChangesRefreshOnlyTheAffectedCounts() async throws {
+        let profile = try makeProfileDirectory()
+        defer { try? FileManager.default.removeItem(at: profile) }
+        let servers = profile.appendingPathComponent("servers.dat")
+        let manager = makeManagerWithServerLoader(profileDirectory: profile) { _ in
+            guard FileManager.default.fileExists(atPath: servers.path) else { throw TestError.failed }
+            return []
+        }
+        await manager.loadData().value
+
+        try Data().write(to: servers)
+        try writeFile("a.jar", in: "mods", profileDirectory: profile)
+        try writeFile("b.zip", in: "shaderpacks", profileDirectory: profile)
+        try writeFile("latest.log", in: "logs", profileDirectory: profile)
+        await manager.refreshResourceCount(in: "mods").value
+
+        XCTAssertEqual(item(.mod, in: manager)?.itemCount, 1)
+        XCTAssertEqual(item(.shader, in: manager)?.itemCount, 0)
+        XCTAssertEqual(item(.server, in: manager)?.hasError, true)
+        XCTAssertTrue(manager.logs.isEmpty)
+
+        manager.refreshResourceCount(in: "shaderpacks")
+        await manager.refreshResourceCount(in: nil).value
+        XCTAssertEqual(item(.server, in: manager)?.hasError, false)
+        XCTAssertEqual(item(.shader, in: manager)?.itemCount, 1)
+        XCTAssertEqual(item(.mod, in: manager)?.itemCount, 1)
+        XCTAssertTrue(manager.logs.isEmpty)
     }
 
     func testSectionReadFailureMarksOverviewErrors() async throws {

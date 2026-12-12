@@ -81,6 +81,7 @@ class GameVersionDatabase: @unchecked Sendable {
             ("idx_working_path", "working_path"),
             ("idx_last_played", "last_played"),
             ("idx_game_name", "game_name"),
+            ("idx_working_path_last_played", "working_path, last_played DESC"),
         ]
         for (indexName, column) in indexes {
             try? db.execute(

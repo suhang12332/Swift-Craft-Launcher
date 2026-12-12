@@ -18,16 +18,31 @@ struct VersionPickerForSheet: View {
     @Binding var mainVersionId: String
     var onVersionChange: ((ModrinthProjectDetailVersion?) -> Void)?
     @State private var error: GlobalError?
+    @State private var loadedQuery: VersionQuery?
+
+    private struct VersionQuery: Equatable {
+        let projectId: String
+        let resourceType: String
+        let gameVersion: String?
+        let modLoader: String?
+    }
 
     var body: some View {
+        let query = VersionQuery(
+            projectId: project.projectId,
+            resourceType: resourceType,
+            gameVersion: selectedGame?.gameVersion,
+            modLoader: selectedGame?.modLoader,
+        )
+
         VStack {
-            if !isLoading, !availableVersions.isEmpty {
+            if loadedQuery == query, !isLoading, !availableVersions.isEmpty {
                 spacerView()
                 Text(project.title)
                     .font(.headline)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 CommonMenuPicker(
-                    selection: $selectedVersion,
+                    selection: Binding(get: { selectedVersion }, set: { selectVersion($0) }),
                 ) {
                     Text("global_resource.select_version".localized())
                 } content: {
@@ -46,63 +61,57 @@ struct VersionPickerForSheet: View {
                 }
             }
         }
-        .onAppear(perform: loadVersions)
-        .onChange(of: selectedGame) { loadVersions() }
-        .onChange(of: selectedVersion) { _, newValue in
-            if let newValue {
-                mainVersionId = newValue.id
-            } else {
-                mainVersionId = ""
+        .task(id: query) { await loadVersions(for: query) }
+        .onChange(of: selectedGame?.id) { _, _ in
+            // Versions can be reused, but dependency checks are specific to the instance.
+            if loadedQuery == query {
+                onVersionChange?(selectedVersion)
             }
-            onVersionChange?(newValue)
         }
     }
 
-    private func loadVersions() {
+    private func loadVersions(for query: VersionQuery) async {
+        guard !Task.isCancelled else { return }
         isLoading = true
         error = nil
-        Task {
-            do {
-                try await loadVersionsThrowing()
-            } catch {
-                let globalError = GlobalError.from(error)
-                self.error = globalError
+        loadedQuery = nil
+        availableVersions = []
+        selectVersion(nil)
+        defer {
+            if !Task.isCancelled {
                 isLoading = false
             }
         }
+
+        do {
+            guard !query.projectId.isEmpty else {
+                throw GlobalError.validation(
+                    i18nKey: "error.validation.project_id_empty",
+                    level: .notification,
+                    message: "project.projectId is empty when loading versions for project=\(project.title)",
+                )
+            }
+            guard let gameVersion = query.gameVersion, let modLoader = query.modLoader else { return }
+
+            let filtered = try await ModrinthService.fetchProjectVersionsFilter(
+                id: query.projectId,
+                selectedVersions: [gameVersion],
+                selectedLoaders: [modLoader],
+                type: query.resourceType,
+            )
+            try Task.checkCancellation()
+            availableVersions = filtered
+            loadedQuery = query
+            selectVersion(filtered.first)
+        } catch {
+            guard !Task.isCancelled, !(error is CancellationError) else { return }
+            self.error = GlobalError.from(error)
+        }
     }
 
-    private func loadVersionsThrowing() async throws {
-        guard !project.projectId.isEmpty else {
-            throw GlobalError.validation(
-                i18nKey: "error.validation.project_id_empty",
-                level: .notification,
-                message: "project.projectId is empty when loading versions for project=\(project.title)",
-            )
-        }
-
-        guard let game = selectedGame else {
-            availableVersions = []
-            selectedVersion = nil
-            mainVersionId = ""
-            isLoading = false
-            return
-        }
-
-        let filtered = try await ModrinthService.fetchProjectVersionsFilter(
-            id: project.projectId,
-            selectedVersions: [game.gameVersion],
-            selectedLoaders: [game.modLoader],
-            type: resourceType,
-        )
-
-        availableVersions = filtered
-        selectedVersion = filtered.first
-        if let firstVersion = filtered.first {
-            mainVersionId = firstVersion.id
-        } else {
-            mainVersionId = ""
-        }
-        isLoading = false
+    private func selectVersion(_ version: ModrinthProjectDetailVersion?) {
+        selectedVersion = version
+        mainVersionId = version?.id ?? ""
+        onVersionChange?(version)
     }
 }

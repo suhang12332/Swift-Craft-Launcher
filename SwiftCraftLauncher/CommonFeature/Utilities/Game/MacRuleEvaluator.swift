@@ -46,26 +46,8 @@ enum MacRuleEvaluator {
     /// - Parameter minecraftVersion: The Minecraft version string, if available.
     /// - Returns: An array of platform identifier strings.
     static func getSupportedMacOSIdentifiers(minecraftVersion: String? = nil) -> [String] {
-        #if os(macOS)
-            let isLowVersion = minecraftVersion.map { Self.isLowVersion($0) } ?? false
-
-            return Architecture.current.macOSIdentifiers(isLowVersion: isLowVersion)
-        #elseif os(Linux)
-            return ["linux"]
-        #elseif os(Windows)
-            return ["windows"]
-        #else
-            return []
-        #endif
-    }
-
-    /// Checks whether a platform identifier is supported on the current system.
-    /// - Parameters:
-    ///   - identifier: The platform identifier to check.
-    ///   - minecraftVersion: The Minecraft version string, if available.
-    /// - Returns: `true` if the identifier is supported; `false` otherwise.
-    static func isPlatformIdentifierSupported(_ identifier: String, minecraftVersion: String? = nil) -> Bool {
-        getSupportedMacOSIdentifiers(minecraftVersion: minecraftVersion).contains(identifier)
+        let isLowVersion = minecraftVersion.map(Self.isLowVersion) ?? false
+        return Architecture.current.macOSIdentifiers(isLowVersion: isLowVersion)
     }
 
     /// Converts Minecraft library rules into simplified `MacRule` structures.

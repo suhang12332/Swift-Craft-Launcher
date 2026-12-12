@@ -12,7 +12,7 @@ import Foundation
 enum ModrinthDependencyDownloader {
     /// Fetches missing dependencies with their available versions.
     static func getMissingDependenciesWithVersions(
-        for projectId: String,
+        for version: ModrinthProjectDetailVersion,
         gameInfo: GameVersionInfo,
     ) async -> [(
         detail: ModrinthProjectDetail, versions: [ModrinthProjectDetailVersion]
@@ -25,7 +25,7 @@ enum ModrinthDependencyDownloader {
         let dependencies = (try? await ModrinthService.fetchProjectDependencies(
             type: query,
             cachePath: resourceDir,
-            id: projectId,
+            version: version,
             selectedVersions: [gameInfo.gameVersion],
             selectedLoaders: [gameInfo.modLoader],
         )) ?? ModrinthProjectDependency(projects: [])

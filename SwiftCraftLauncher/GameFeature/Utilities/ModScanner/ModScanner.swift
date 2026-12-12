@@ -12,43 +12,13 @@ class ModScanner: @unchecked Sendable {
     /// File extensions recognized as installable resource archives.
     static let archiveExtensions: Set<String> = ["jar", "zip", "disable"]
 
-    /// Shared cache for archive directory listings, used by both the overview and local lists.
-    let resourceFileCache = ResourceFileCache()
-
     init() { }
-
-    /// Schedules an asynchronous rebuild of directory hashes.
-    nonisolated func scheduleDirectoryHashRebuild(
-        standardizedDirectoryURL: URL,
-        gameNameHint: String?,
-    ) {
-        resourceFileCache.invalidate(standardizedDirectoryURL)
-        Task.detached(priority: .utility) { [modScanner = self] in
-            do {
-                _ = try await modScanner.rebuildDirectoryHashes(
-                    dir: standardizedDirectoryURL,
-                    gameNameHint: gameNameHint,
-                )
-            } catch {
-                let globalError = GlobalError.from(error)
-                if let gameNameHint {
-                    AppLog.game.error(
-                        "FSEvents rescan of game \(gameNameHint) mods directory failed: \(globalError.localizedDescription)",
-                    )
-                } else {
-                    AppLog.game.error(
-                        "FSEvents rescan of directory \(standardizedDirectoryURL.lastPathComponent) failed: \(globalError.localizedDescription)",
-                    )
-                }
-            }
-        }
-    }
 
     /// Retrieves a Modrinth project detail for the given file.
     func getModrinthProjectDetail(
         for fileURL: URL,
     ) async throws -> ModrinthProjectDetail? {
-        let hash = try await requiredSHA1Hash(for: fileURL)
+        let hash = try await SHA1Calculator.sha1InBackground(ofFileAt: fileURL)
         return try await getModrinthProjectDetail(for: fileURL, hash: hash)
     }
 
@@ -92,11 +62,6 @@ class ModScanner: @unchecked Sendable {
         return fallbackDetail
     }
 
-    /// Computes the SHA1 used for cache and Modrinth lookups.
-    func requiredSHA1Hash(for fileURL: URL) async throws -> String {
-        try await Self.sha1HashThrowing(of: fileURL)
-    }
-
     /// Returns a cached mod detail for the given hash, or `nil` if absent.
     func getModCacheFromDatabase(hash: String) -> ModrinthProjectDetail? {
         guard let jsonData = DIContainer.shared.core.modCacheManager.get(hash: hash) else {
@@ -136,10 +101,5 @@ class ModScanner: @unchecked Sendable {
             DIContainer.shared.core.errorHandler.handle(globalError)
             return nil
         }
-    }
-
-    /// Computes the SHA-1 hash of the file at the given URL, throwing on I/O errors.
-    static func sha1HashThrowing(of url: URL) async throws -> String {
-        try await SHA1Calculator.sha1InBackground(ofFileAt: url)
     }
 }

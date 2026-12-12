@@ -16,11 +16,21 @@ struct GameLocalResourceView: View {
     let header: AnyView?
     @Binding var selectedItem: SidebarItem
     @Binding var selectedProjectId: String?
-    let refreshToken: UUID
     @Binding var searchText: String
     let localFilter: LocalResourceFilter
 
     @State private var viewModel = GameLocalResourceViewModel()
+
+    private struct Context: Equatable {
+        let gameID: String
+        let gameName: String
+        let query: String
+        let filter: LocalResourceFilter
+    }
+
+    private var context: Context {
+        Context(gameID: game.id, gameName: game.gameName, query: query, filter: localFilter)
+    }
 
     var body: some View {
         List {
@@ -41,7 +51,7 @@ struct GameLocalResourceView: View {
             }
         }
         .overlay {
-            if viewModel.isLoadingResources, viewModel.displayedResources.isEmpty {
+            if viewModel.isLoadingResources, viewModel.scannedResources.isEmpty {
                 ProgressView()
                     .controlSize(.small)
             }
@@ -52,7 +62,10 @@ struct GameLocalResourceView: View {
             placement: .toolbar,
             prompt: "search.resources".localized(),
         )
-        .task(id: refreshToken) {
+        .onChange(of: context, initial: true) { previous, current in
+            if previous.query != current.query {
+                searchText = ""
+            }
             viewModel.updateContext(
                 game: game,
                 query: query,
@@ -64,27 +77,11 @@ struct GameLocalResourceView: View {
             viewModel.onDisappear()
         }
         .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
-            guard notification.userInfo?["gameName"] as? String == game.gameName else { return }
+            guard notification.matchesResource(gameName: game.gameName, query: query) else { return }
             viewModel.refreshResources()
-        }
-        .onChange(of: query) { _, newValue in
-            searchText = ""
-            viewModel.updateContextOnQueryChanged(
-                game: game,
-                query: newValue,
-                localFilter: localFilter,
-            )
         }
         .onChange(of: searchText) { _, newValue in
             viewModel.onSearchTextChanged(newValue)
-        }
-        .onChange(of: localFilter) { _, _ in
-            viewModel.updateContext(
-                game: game,
-                query: query,
-                localFilter: localFilter,
-                searchText: searchText,
-            )
         }
         .errorHandler(container.core.errorHandler)
     }

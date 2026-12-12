@@ -19,11 +19,6 @@ extension AddOrDeleteResourceButtonViewModel {
         }
     }
 
-    func onScannedDetailIdsChanged(selectedItem: SidebarItem, scannedDetailIds: Set<String>) {
-        guard type else { return }
-        updateButtonState(selectedItem: selectedItem, scannedDetailIds: scannedDetailIds)
-    }
-
     func handleUpdateTap() {
         guard !type else { return }
         oldFileNameForUpdate = effectiveFileName

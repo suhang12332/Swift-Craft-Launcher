@@ -60,11 +60,12 @@ enum AppPaths {
     }
 
     static var profileRootDirectory: URL {
-        let customPath = DIContainer.shared.ui.generalSettingsManager.launcherWorkingDirectory
-        let workingDirectory = customPath.isEmpty ? launcherSupportDirectory.path : customPath
+        profileRootDirectory(for: DIContainer.shared.ui.generalSettingsManager.currentWorkingPath)
+    }
 
-        let baseURL = URL(fileURLWithPath: workingDirectory, isDirectory: true)
-        return baseURL.appendingPathComponent(AppConstants.DirectoryNames.profiles, isDirectory: true)
+    static func profileRootDirectory(for workingPath: String) -> URL {
+        URL(fileURLWithPath: workingPath, isDirectory: true)
+            .appendingPathComponent(AppConstants.DirectoryNames.profiles, isDirectory: true)
     }
 
     static func profileDirectory(gameName: String) -> URL {

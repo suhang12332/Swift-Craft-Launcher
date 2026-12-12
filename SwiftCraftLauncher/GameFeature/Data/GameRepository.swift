@@ -27,36 +27,35 @@ class GameRepository {
     /// All working paths and their associated game counts from the database.
     private(set) var workingPathOptions: [(path: String, count: Int)] = []
 
+    /// The workspace applied after debouncing settings changes.
+    private(set) var activeWorkingPath: String
+
     var games: [GameVersionInfo] {
-        gamesByWorkingPath[currentWorkingPath] ?? []
+        gamesByWorkingPath[settings.currentWorkingPath] ?? []
     }
 
     /// The corrupted game names for the current working path.
     var corruptedGames: [String] {
-        corruptedGamesByWorkingPath[currentWorkingPath] ?? []
+        corruptedGamesByWorkingPath[settings.currentWorkingPath] ?? []
     }
 
-    private var currentWorkingPath: String {
-        DIContainer.shared.ui.generalSettingsManager.currentWorkingPath
-    }
+    private let settings = DIContainer.shared.ui.generalSettingsManager
 
     /// The backing store.
     ///
     /// `nonisolated` so database work can be performed off the main actor via
     /// `Task.detached`; `GameVersionDatabase` is safe to use from any thread.
     nonisolated let database: GameVersionDatabase
-    private var lastWorkingPath: String = ""
+    private var resourceWatcher: ModsDirectoryTreeWatcher?
     private var initialLoadTask: Task<Void, Never>?
     private var workspaceSwitchTask: Task<Void, Never>?
     private var hasLoadedInitialData = false
-
-    var workingPathChanged: Bool = false
 
     /// Creates a game repository.
     init() {
         database = GameVersionDatabase(dbPath: AppPaths.gameVersionDatabase.path)
 
-        lastWorkingPath = currentWorkingPath
+        activeWorkingPath = settings.currentWorkingPath
 
         observeWorkingPath()
     }
@@ -68,16 +67,9 @@ class GameRepository {
         try database.initialize()
     }
 
-    /// Reloads games whenever the configured working path changes.
-    ///
-    /// Uses Swift Observation (instead of a Combine subscription) to react to
-    /// `GeneralSettingsManager.launcherWorkingDirectory`. The reload is debounced so
-    /// that rapid edits coalesce into a single load; the path is re-read when the
-    /// debounced work runs, so a change is never lost.
     private func observeWorkingPath() {
-        let settingsManager = DIContainer.shared.ui.generalSettingsManager
         withObservationTracking {
-            _ = settingsManager.launcherWorkingDirectory
+            _ = settings.currentWorkingPath
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.observeWorkingPath()
@@ -87,28 +79,18 @@ class GameRepository {
     }
 
     private func scheduleWorkspaceSwitch() {
-        let newPath = currentWorkingPath
-        guard newPath != lastWorkingPath else { return }
-
-        lastWorkingPath = newPath
         workspaceSwitchTask?.cancel()
         workspaceSwitchTask = Task { @MainActor [weak self] in
-            guard let self else { return }
             do {
                 try await Task.sleep(for: .milliseconds(100))
-                guard !Task.isCancelled else { return }
-
-                workingPathChanged = true
-                try await loadGamesThrowing()
-                if !Task.isCancelled {
-                    await scanAllGamesModsDirectory()
-                }
-                workingPathChanged = false
+                guard let self, !Task.isCancelled else { return }
+                let workingPath = settings.currentWorkingPath
+                guard workingPath != activeWorkingPath else { return }
+                try await loadWorkspace(at: workingPath)
+            } catch is CancellationError {
+                return
             } catch {
-                if !(error is CancellationError) {
-                    DIContainer.shared.core.errorHandler.handle(error)
-                }
-                workingPathChanged = false
+                DIContainer.shared.core.errorHandler.handle(error)
             }
         }
     }
@@ -127,8 +109,7 @@ class GameRepository {
             guard let self else { return }
             do {
                 try initializeDatabase()
-                try await loadGamesThrowing()
-                await scanAllGamesModsDirectory()
+                try await loadWorkspace(at: settings.currentWorkingPath)
                 await refreshWorkingPathOptions()
                 hasLoadedInitialData = true
             } catch {
@@ -142,18 +123,12 @@ class GameRepository {
         initialLoadTask = nil
     }
 
-    /// Reloads all working paths and their game counts.
-    func refreshWorkingPathOptions() async {
-        let options = await fetchAllWorkingPathsWithCounts()
-        workingPathOptions = options
-    }
-
     func addGame(_ game: GameVersionInfo) async throws {
         try await persistGame(game, refreshWorkingPathOptions: true, action: "added")
     }
 
     func deleteGame(id: String) async throws {
-        let workingPath = currentWorkingPath
+        let workingPath = settings.currentWorkingPath
         guard let game = getGame(by: id) else {
             throw GlobalError.validation(
                 i18nKey: "error.validation.game_not_found_delete",
@@ -175,7 +150,7 @@ class GameRepository {
     ///
     /// - Parameter gameName: The name of the games to delete.
     func deleteGamesByName(_ gameName: String) async throws {
-        let workingPath = currentWorkingPath
+        let workingPath = settings.currentWorkingPath
         try await Task.detached(priority: .userInitiated) {
             try self.database.deleteGames(workingPath: workingPath, gameName: gameName)
         }.value
@@ -217,12 +192,16 @@ class GameRepository {
 
         game.gameName = newName
         try await updateGame(game)
-        await refreshWorkingPathOptions()
         AppLog.game.info("Successfully renamed game from '\(oldName)' to '\(newName)'")
     }
 
     func getGame(by id: String) -> GameVersionInfo? {
         games.first { $0.id == id }
+    }
+
+    func watchResources(in profile: URL?) async {
+        resourceWatcher = profile.flatMap(ModsDirectoryTreeWatcher.init(profileDirectory:))
+        await DIContainer.shared.core.directoryHashCache.setWatchedProfileKey(resourceWatcher?.profileKey)
     }
 
     func updateGame(_ game: GameVersionInfo) async throws {
@@ -235,7 +214,7 @@ class GameRepository {
         refreshWorkingPathOptions shouldRefreshWorkingPathOptions: Bool,
         action: String,
     ) async throws {
-        let workingPath = currentWorkingPath
+        let workingPath = settings.currentWorkingPath
 
         try await Task.detached(priority: .userInitiated) {
             try self.database.saveGame(game, workingPath: workingPath)
@@ -263,48 +242,26 @@ class GameRepository {
         corruptedGamesByWorkingPath[workingPath]?.removeAll { $0 == game.gameName }
     }
 
-    private func scanAllGamesModsDirectory() async {
-        let games = games
-        AppLog.game.info("Starting scan of \(games.count) games mods directories")
-
-        await withTaskGroup(of: Void.self) { group in
-            for game in games {
-                group.addTask {
-                    await DIContainer.shared.core.modScanner.scanGameModsDirectory(game: game)
-                }
-            }
+    /// Reloads all working paths and their game counts.
+    func refreshWorkingPathOptions() async {
+        var options = (try? await Task.detached(priority: .userInitiated) {
+            try self.database.loadWorkingPathsWithCounts()
+        }.value) ?? []
+        guard !Task.isCancelled else { return }
+        let currentPath = settings.currentWorkingPath
+        if !options.contains(where: { $0.path == currentPath }) {
+            options.append((currentPath, 0))
         }
-
-        AppLog.game.info("Completed scan of all games mods directories")
+        workingPathOptions = options.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
     }
 
-    /// Fetches all working paths with their game counts from the database.
-    func fetchAllWorkingPathsWithCounts() async -> [(path: String, count: Int)] {
-        let currentPath = currentWorkingPath
-        let rows: [(path: String, count: Int)]
-        do {
-            rows = try await Task.detached(priority: .userInitiated) {
-                try self.database.loadWorkingPathsWithCounts()
-            }.value
-        } catch {
-            return [(currentPath, 0)]
-        }
-        var result = rows
-        if !result.contains(where: { $0.path == currentPath }) {
-            result.append((currentPath, 0))
-        }
-        result.sort { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
-        return result
-    }
+    private func loadWorkspace(at workingPath: String) async throws {
+        let profileRootDir = AppPaths.profileRootDirectory(for: workingPath)
+        activeWorkingPath = workingPath
 
-    func loadGamesThrowing() async throws {
-        let workingPath = currentWorkingPath
-
-        let (validGames, corruptedNames, pathForLog): ([GameVersionInfo], [String], String) = try await Task.detached(priority: .userInitiated) {
+        let (validGames, corruptedNames) = try await Task.detached(priority: .userInitiated) {
             let games = try self.database.loadGames(workingPath: workingPath)
             let fm = FileManager.default
-            let baseURL = URL(fileURLWithPath: workingPath, isDirectory: true)
-            let profileRootDir = baseURL.appendingPathComponent(AppConstants.DirectoryNames.profiles, isDirectory: true)
             let localGameNames: Set<String>
             do {
                 if fm.fileExists(atPath: profileRootDir.path) {
@@ -320,15 +277,13 @@ class GameRepository {
             }
             let valid = games.filter { localGameNames.contains($0.gameName) }
             let dbGameNames = Set(games.map(\.gameName))
-            let missingFolders = dbGameNames.subtracting(localGameNames)
-            let missingDatabase = localGameNames.subtracting(dbGameNames)
-            let corrupted = Array(missingFolders.union(missingDatabase)).sorted()
-            return (valid, corrupted, workingPath)
+            return (valid, dbGameNames.symmetricDifference(localGameNames).sorted())
         }.value
 
+        guard workingPath == activeWorkingPath else { return }
         gamesByWorkingPath[workingPath] = validGames
         corruptedGamesByWorkingPath[workingPath] = corruptedNames
 
-        AppLog.game.info("Successfully loaded \(validGames.count) games (working path: \(pathForLog))")
+        AppLog.game.info("Successfully loaded \(validGames.count) games (working path: \(workingPath))")
     }
 }

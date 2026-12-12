@@ -82,10 +82,6 @@ final class GameInstaller {
                 finalizer.configureLanguage(gameName: gameInfo.gameName)
             }
 
-            Task.detached(priority: .utility) { [gameInfo] in
-                await DIContainer.shared.core.modScanner.scanGameModsDirectory(game: gameInfo)
-            }
-
             if !Task.isCancelled {
                 try? await NotificationManager.send(
                     title: "notification.download.complete.title".localized(),
@@ -161,10 +157,6 @@ final class GameInstaller {
 
             try await gameRepository.updateGame(finalizedInfo)
 
-            Task.detached(priority: .utility) { [finalizedInfo] in
-                await DIContainer.shared.core.modScanner.scanGameModsDirectory(game: finalizedInfo)
-            }
-
             let loaderLabel = GameLoader(rawValue: finalizedInfo.modLoader)?.labelName ?? finalizedInfo.modLoader
             let loaderDescription = finalizedInfo.modVersion.isEmpty ? loaderLabel : "\(loaderLabel) \(finalizedInfo.modVersion)"
             try? await NotificationManager.send(
@@ -238,9 +230,10 @@ final class GameInstaller {
         gameName: String,
     ) async throws {
         let assetIndex = try await downloadAssetIndex(manifest: manifest)
+        let corePlan = MinecraftFileManager.CoreDownloadPlan(manifest: manifest)
 
         progress.start(
-            coreTotalFiles: fileManager.calculateTotalFiles(manifest),
+            coreTotalFiles: corePlan.totalFiles,
             resourcesTotalFiles: assetIndex.objects.count,
         )
 
@@ -251,7 +244,7 @@ final class GameInstaller {
         }
 
         try await fileManager.downloadVersionFilesThrowing(
-            manifest: manifest,
+            corePlan: corePlan,
             gameName: gameName,
             assetIndex: assetIndex,
         )

@@ -88,15 +88,15 @@ class MinecraftFileManager: @unchecked Sendable {
     }
 
     func downloadVersionFilesThrowing(
-        manifest: MinecraftVersionManifest,
+        corePlan: CoreDownloadPlan,
         gameName: String,
         assetIndex: DownloadedAssetIndex,
     ) async throws {
-        try createDirectories(manifestId: manifest.id, gameName: gameName)
+        try createDirectories(manifestId: corePlan.manifest.id, gameName: gameName)
 
         try await withThrowingTaskGroup(of: Void.self) { group in
             group.addTask {
-                try await self.downloadCoreFiles(manifest: manifest)
+                try await self.downloadCoreFiles(plan: corePlan)
             }
             group.addTask {
                 try await self.downloadAssets(assetIndex: assetIndex)
@@ -104,28 +104,6 @@ class MinecraftFileManager: @unchecked Sendable {
 
             try await group.waitForAll()
         }
-    }
-
-    func calculateTotalFiles(_ manifest: MinecraftVersionManifest) -> Int {
-        let applicableLibraries = applicableLibraries(manifest: manifest)
-
-        let nativeLibraries = applicableLibraries.compactMap { (library: Library) -> Library? in
-            guard let classifiers = library.downloads.classifiers,
-                  let natives = library.natives else { return nil }
-
-            let osKey = natives.keys.first { isNativeClassifier($0, minecraftVersion: manifest.id) }
-            guard let platformKey = osKey,
-                  let classifierKey = natives[platformKey],
-                  classifiers[classifierKey] != nil else { return nil }
-
-            return library
-        }.count
-
-        return 2 + applicableLibraries.count + nativeLibraries
-    }
-
-    func isNativeClassifier(_ key: String, minecraftVersion: String? = nil) -> Bool {
-        MacRuleEvaluator.isPlatformIdentifierSupported(key, minecraftVersion: minecraftVersion)
     }
 
     func createDirectories(
@@ -218,9 +196,5 @@ class MinecraftFileManager: @unchecked Sendable {
                 message: "\(errorMessage ?? "Failed to download file from \(url.absoluteString) to \(destinationURL.path)"): \(error.localizedDescription)",
             )
         }
-    }
-
-    func shouldDownloadLibrary(_ library: Library, minecraftVersion: String? = nil) -> Bool {
-        LibraryFilter.shouldDownloadLibrary(library, minecraftVersion: minecraftVersion)
     }
 }

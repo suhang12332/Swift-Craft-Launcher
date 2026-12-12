@@ -27,17 +27,14 @@ struct AddOrDeleteResourceButton: View {
 
     init(
         project: ModrinthProject,
-        selectedVersions: [String],
-        selectedLoaders: [String],
+        checker: ResourceInstallationChecker,
         gameInfo: GameVersionInfo?,
         query: String,
         type: Bool,
         selectedItem: SidebarItem,
         scannedDetailIds: Set<String> = [],
-        onScannedHashAdded: ((String) -> Void)? = nil,
         isResourceDisabled: Binding<Bool> = .constant(false),
-        onResourceUpdated: ((String, String, String, String?) -> Void)? = nil,
-        onToggleDisableState: ((Bool) -> Void)? = nil,
+        onToggleDisableState: ((String, String) -> Void)? = nil,
     ) {
         self.project = project
         self.gameInfo = gameInfo
@@ -50,16 +47,12 @@ struct AddOrDeleteResourceButton: View {
         _viewModel = State(
             wrappedValue: AddOrDeleteResourceButtonViewModel(
                 project: project,
-                selectedVersions: selectedVersions,
-                selectedLoaders: selectedLoaders,
+                loadCandidateKeys: checker.candidateKeys,
                 gameInfo: gameInfo,
                 query: query,
                 type: type,
-                onResourceUpdated: onResourceUpdated,
                 onToggleDisableState: onToggleDisableState,
-                setIsResourceDisabled: { isResourceDisabled.wrappedValue = $0 },
-                addScannedHash: { hash in onScannedHashAdded?(hash) },
-            ),
+            ) { isResourceDisabled.wrappedValue = $0 },
         )
     }
 
@@ -114,11 +107,12 @@ struct AddOrDeleteResourceButton: View {
                 )
                 viewModel.onAppear(selectedItem: selectedItem, scannedDetailIds: scannedDetailIds)
             }
-            .onChange(of: scannedDetailIds) { _, _ in
-                viewModel.onScannedDetailIdsChanged(
-                    selectedItem: selectedItem,
-                    scannedDetailIds: scannedDetailIds,
-                )
+            .onChange(of: scannedDetailIds) { _, hashes in
+                guard type else { return }
+                viewModel.updateButtonState(selectedItem: selectedItem, scannedDetailIds: hashes)
+            }
+            .onDisappear {
+                viewModel.cancelInstallationCheck()
             }
         }
         .modifier(

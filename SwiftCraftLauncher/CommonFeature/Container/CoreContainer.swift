@@ -27,8 +27,6 @@ final class CoreContainer: @unchecked Sendable {
 
     @Lazy var modScanner: ModScanner = .init()
     @Lazy var modCacheManager: ModCacheManager = .init()
-    @Lazy var modDirectoryWatcherRegistry: ModDirectoryWatcherRegistry = .init()
-    @Lazy var modInstallationCache: ModScanner.ModInstallationCache = .init()
     @Lazy var directoryHashCache: ModScanner.DirectoryHashCache = .init()
 
     // Game
