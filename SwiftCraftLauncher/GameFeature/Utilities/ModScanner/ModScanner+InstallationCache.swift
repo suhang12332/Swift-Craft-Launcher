@@ -19,7 +19,6 @@ extension ModScanner {
         private struct Scan {
             let task: Task<Set<String>, Error>
             var pendingMode: ScanMode?
-            var modifiedFiles: Set<String>
         }
 
         private var snapshots: [String: DirectorySnapshot] = [:]
@@ -31,7 +30,7 @@ extension ModScanner {
                 return nil
             }
             guard let snapshot = snapshots[key], let stamp = FileStamp(file) else { return nil }
-            return snapshot.cachedHash(for: file.lastPathComponent, stamp: stamp)
+            return snapshot.digests[stamp]
         }
 
         private func directoryKeys(under root: String) -> Set<String> {
@@ -51,20 +50,30 @@ extension ModScanner {
             }
         }
 
-        func hashes(
-            in directory: URL,
-            mode: ScanMode = .cached,
-            modifiedFiles: Set<String> = [],
-        ) async throws -> Set<String> {
+        /// File events maintain existing snapshots. Only an explicit lookup starts the first scan.
+        func directoryDidChange(_ directory: URL, mode: ScanMode) async {
+            guard !Task.isCancelled else { return }
+            let key = ModScanner.directoryKey(for: directory)
+            guard snapshots[key] != nil || scans[key] != nil else {
+                await Self.notifyLocalResourceChanged(in: directory)
+                return
+            }
+            _ = try? await hashes(in: directory, key: key, mode: mode)
+        }
+
+        func hashes(in directory: URL, mode: ScanMode = .cached) async throws -> Set<String> {
             try Task.checkCancellation()
             // Reads must not return stale hashes after deletion. Events still need the missing path's key.
             guard let key = mode == .cached ? ModScanner.existingDirectoryKey(for: directory)
                 : ModScanner.directoryKey(for: directory) else { return [] }
+            return try await hashes(in: directory, key: key, mode: mode)
+        }
+
+        private func hashes(in directory: URL, key: String, mode: ScanMode) async throws -> Set<String> {
             if let scan = scans[key] {
                 // A read only joins. An incremental refresh must never downgrade a full recovery.
                 if mode != .cached, scan.pendingMode != .full {
                     scans[key]?.pendingMode = mode
-                    scans[key]?.modifiedFiles.formUnion(modifiedFiles)
                 }
                 return try await scan.task.value
             }
@@ -75,7 +84,7 @@ extension ModScanner {
             let task = Task(priority: .utility) {
                 try await rebuild(directory, key: key)
             }
-            scans[key] = Scan(task: task, pendingMode: mode, modifiedFiles: modifiedFiles)
+            scans[key] = Scan(task: task, pendingMode: mode)
             return try await task.value
         }
 
@@ -85,11 +94,10 @@ extension ModScanner {
             var next = previous
             var notify = false
             do {
-                while let scan = scans[key], let mode = scan.pendingMode {
+                while let mode = scans[key]?.pendingMode {
                     scans[key]?.pendingMode = nil
-                    scans[key]?.modifiedFiles = []
                     if let files = try await ModScanner.archiveFiles(in: directory) {
-                        next = await indexFiles(files, reusing: mode == .full ? nil : next, modifiedFiles: scan.modifiedFiles)
+                        next = await indexFiles(files, reusing: mode == .full ? nil : next)
                     } else {
                         next = nil
                     }

@@ -76,7 +76,7 @@ final class DirectoryHashCacheTests: XCTestCase {
         XCTAssertTrue(files.isEmpty)
     }
 
-    func testModifiedFlagFollowsFileRenamedInSameBatch() async throws {
+    func testEditWithRestoredTimestampThenRenameInvalidatesCachedHash() async throws {
         let original = mods.appendingPathComponent("a.jar")
         let renamed = mods.appendingPathComponent("b.jar")
         let date = Date(timeIntervalSince1970: 1_700_000_000)
@@ -88,7 +88,9 @@ final class DirectoryHashCacheTests: XCTestCase {
         try file.close()
         try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: original.path)
         try FileManager.default.moveItem(at: original, to: renamed)
-        let updated = try await cache.hashes(in: mods, mode: .incremental, modifiedFiles: ["a.jar"])
+        let cached = await cache.cachedHash(for: renamed)
+        XCTAssertNil(cached)
+        let updated = try await cache.hashes(in: mods, mode: .incremental)
         XCTAssertEqual(updated, [SHA1Calculator.sha1(of: Data([2]))])
     }
 
@@ -104,13 +106,29 @@ final class DirectoryHashCacheTests: XCTestCase {
         XCTAssertEqual(recovered, [try SHA1Calculator.sha1(ofFileAt: file)])
     }
 
-    func testRenameReusesHashButEditingFileInvalidatesIt() async throws {
+    func testFullRecoveryEventOnlyRebuildsAnExistingIndex() async throws {
+        let file = mods.appendingPathComponent("a.jar")
+        try Data([1]).write(to: file)
+        await cache.directoryDidChange(mods, mode: .full)
+        let beforeLookup = await cache.directories(under: root)
+        XCTAssertTrue(beforeLookup.isEmpty)
+
+        _ = try await cache.hashes(in: mods)
+        try Data([2]).write(to: file)
+        await cache.directoryDidChange(mods, mode: .full)
+        let refreshed = await cache.cachedHash(for: file)
+        XCTAssertEqual(refreshed, SHA1Calculator.sha1(of: Data([2])))
+    }
+
+    func testRenamedArchiveHasSameHashAfterRefreshButEditingInvalidatesIt() async throws {
         let original = mods.appendingPathComponent("a.jar")
         let disabled = mods.appendingPathComponent("a.jar.disable")
         try Data([1]).write(to: original)
         let hash = try SHA1Calculator.sha1(ofFileAt: original)
         _ = try await cache.hashes(in: mods)
         try FileManager.default.moveItem(at: original, to: disabled)
+        let refreshed = try await cache.hashes(in: mods, mode: .incremental)
+        XCTAssertEqual(refreshed, [hash])
         let renamed = await cache.cachedHash(for: disabled)
         XCTAssertEqual(renamed, hash)
         try Data([1, 2]).write(to: disabled)

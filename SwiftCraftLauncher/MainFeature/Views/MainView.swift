@@ -45,7 +45,7 @@ struct MainView: View {
             }
             detailState.selectedItem = .game(gameId)
         }
-        .onChange(of: gameRepository.workingPathChanged) { _, _ in
+        .onChange(of: gameRepository.activeWorkingPath) { _, _ in
             detailState.selectedItem = .resource(.mod)
             detailState.gameType = true
         }

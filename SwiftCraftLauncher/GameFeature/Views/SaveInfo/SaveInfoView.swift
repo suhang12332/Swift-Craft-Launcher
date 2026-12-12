@@ -75,14 +75,12 @@ struct SaveInfoView: View {
         }
         .onChange(of: gameState.isRunning) { oldValue, newValue in
             if oldValue, !newValue {
-                Task {
-                    await manager.loadData().value
-                }
+                manager.loadData()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
             guard notification.userInfo?["gameName"] as? String == gameName else { return }
-            manager.loadData()
+            manager.refreshResourceCount(in: notification.userInfo?["folder"] as? String)
         }
         .onDisappear {
             manager.clearCache()
