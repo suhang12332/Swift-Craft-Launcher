@@ -30,6 +30,11 @@ enum DataSource: String, CaseIterable, Codable {
 /// Manages global application settings for the launcher.
 @Observable
 final class GameSettingsManager {
+    /// An empty path lets the launcher manage Java for each game version.
+    var globalJavaPath: String = Defaults.loadString(forKey: AppConstants.UserDefaultsKeys.globalJavaPath) {
+        didSet { Defaults.save(globalJavaPath, forKey: AppConstants.UserDefaultsKeys.globalJavaPath) }
+    }
+
     var globalXms: Int = Defaults.loadInt(forKey: AppConstants.UserDefaultsKeys.globalXms, defaultValue: AppConstants.MemoryDefaults.xms) {
         didSet { Defaults.save(globalXms, forKey: AppConstants.UserDefaultsKeys.globalXms) }
     }

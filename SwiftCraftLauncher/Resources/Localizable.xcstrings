@@ -28146,6 +28146,143 @@
         }
       }
     },
+    "error.validation.java_unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تشغيل Java المحددة. اختر ملفًا تنفيذيًا آخر في إعدادات اللعبة أو أعد ضبط مسار Java."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den valgte Java kan ikke starte. Vælg en anden Java-fil i spilindstillingerne, eller nulstil Java-stien."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Java konnte nicht gestartet werden. Wähle in den Spieleinstellungen eine andere ausführbare Datei oder setze den Java-Pfad zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected Java executable couldn’t run. Choose another executable or reset the Java path in Game Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo ejecutar el Java seleccionado. Elige otro ejecutable o restablece la ruta de Java en los ajustes del juego."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valittua Javaa ei voitu käynnistää. Valitse toinen suoritettava tiedosto tai palauta Javan oletuspolku pelin asetuksissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer Java. Choisissez un autre exécutable ou réinitialisez le chemin de Java dans les paramètres du jeu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुनी गई Java फ़ाइल नहीं चल सकी। गेम सेटिंग में दूसरी निष्पादन योग्य फ़ाइल चुनें या Java पथ रीसेट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile avviare Java. Scegli un altro eseguibile o ripristina il percorso di Java nelle impostazioni di gioco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した Java を実行できませんでした。ゲーム設定で別の実行ファイルを選ぶか、Java のパスをリセットしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 Java를 실행할 수 없습니다. 게임 설정에서 다른 실행 파일을 선택하거나 Java 경로를 초기화하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke starte valgt Java. Velg en annen kjørbar fil eller tilbakestill Java-stien i spillinnstillingene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de gekozen Java-versie niet starten. Kies een ander uitvoerbaar bestand of herstel het Java-pad in de spelinstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można uruchomić wybranej Javy. Wybierz inny plik wykonywalny lub zresetuj ścieżkę Javy w ustawieniach gry."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível executar o Java selecionado. Escolha outro executável ou redefina o caminho do Java nas configurações do jogo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить выбранную версию Java. Выберите другой исполняемый файл или сбросьте путь к Java в настройках игры."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att starta vald Java-version. Välj en annan körbar fil eller återställ Java-sökvägen i spelinställningarna."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่สามารถเรียกใช้ Java ที่เลือกได้ เลือกไฟล์ปฏิบัติการอื่นหรือรีเซ็ตเส้นทาง Java ในการตั้งค่าเกม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçilen Java çalıştırılamadı. Oyun ayarlarından başka bir yürütülebilir dosya seçin veya Java yolunu sıfırlayın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể chạy Java đã chọn. Hãy chọn tệp thực thi khác hoặc đặt lại đường dẫn Java trong phần cài đặt trò chơi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法运行所选的 Java。请在游戏设置中选择其他可执行文件或重置 Java 路径。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法執行所選的 Java。請在遊戲設定中選擇其他執行檔或重設 Java 路徑。"
+          }
+        }
+      }
+    },
     "error.validation.json_encode_failed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -64938,6 +65075,143 @@
         }
       }
     },
+    "settings.game.java.path.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automaattinen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वचालित"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatiskt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อัตโนมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        }
+      }
+    },
     "settings.game.java.path.description" : {
       "comment" : "Game Advanced Settings - Java Path Description",
       "extractionState" : "manual",
@@ -65072,6 +65346,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Java 可執行檔案的路徑。點擊選擇或重置為預設路徑。"
+          }
+        }
+      }
+    },
+    "settings.game.java.path.install_description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر إصدار Java محليًا متوافقًا لإيقاف تنزيل Java تلقائيًا عند التثبيت والاستيراد. أعد الضبط لاستئناف التنزيل التلقائي."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg en kompatibel lokal Java-version for at slå automatisk download af Java fra ved installation og import. Nulstil for at slå det til igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine kompatible lokale Java-Version, um automatische Java-Downloads bei Installationen und Importen zu deaktivieren. Zurücksetzen aktiviert sie wieder."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a compatible local Java version to disable automatic Java downloads for installs and imports. Reset to enable them again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una versión local de Java compatible para desactivar las descargas automáticas de Java al instalar e importar. Restablece la ruta para reactivarlas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitse yhteensopiva paikallinen Java-versio, jos haluat estää Javan automaattisen lataamisen asennusten ja tuontien aikana. Palauta oletus, jos haluat sallia lataukset taas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez une version locale de Java compatible pour désactiver le téléchargement automatique de Java lors des installations et des imports. Réinitialisez le chemin pour le réactiver."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंस्टॉल और इंपोर्ट करते समय Java का स्वचालित डाउनलोड बंद करने के लिए Java का संगत स्थानीय संस्करण चुनें। इसे फिर से चालू करने के लिए रीसेट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una versione locale compatibile di Java per disattivare i download automatici di Java durante le installazioni e le importazioni. Ripristina il percorso per riattivarli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "互換性のあるローカルの Java を選ぶと、インストールやインポート時の Java の自動ダウンロードが無効になります。リセットすると再び有効になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호환되는 로컬 Java 버전을 선택하면 설치 및 가져오기 시 Java 자동 다운로드가 꺼집니다. 초기화하면 다시 켜집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg en kompatibel lokal Java-versjon for å slå av automatisk nedlasting av Java ved installasjon og import. Tilbakestill for å slå det på igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een compatibele lokale Java-versie om automatische Java-downloads bij installatie en import uit te schakelen. Stel het pad opnieuw in om ze weer in te schakelen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz zgodną lokalną wersję Javy, aby wyłączyć automatyczne pobieranie Javy podczas instalacji i importu. Zresetuj ścieżkę, aby ponownie je włączyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma versão local compatível do Java para desativar os downloads automáticos do Java em instalações e importações. Redefina o caminho para reativá-los."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите совместимую локальную версию Java, чтобы отключить автоматическую загрузку Java при установке и импорте. Сбросьте путь, чтобы снова включить загрузку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en kompatibel lokal Java-version för att stänga av automatisk hämtning av Java vid installation och import. Återställ för att slå på den igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือก Java เวอร์ชันที่เข้ากันได้ในเครื่องเพื่อปิดการดาวน์โหลด Java อัตโนมัติเมื่อติดตั้งและนำเข้า รีเซ็ตเพื่อเปิดอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulum ve içe aktarma sırasında otomatik Java indirmelerini kapatmak için uyumlu bir yerel Java sürümü seçin. Tekrar açmak için yolu sıfırlayın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn phiên bản Java tương thích trên máy để tắt tính năng tự động tải Java khi cài đặt và nhập. Đặt lại để bật tính năng này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择兼容的本地 Java 版本后，安装和导入时将不再自动下载 Java。重置后可恢复自动下载。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇相容的本機 Java 版本後，安裝和匯入時將不再自動下載 Java。重設後可恢復自動下載。"
           }
         }
       }
