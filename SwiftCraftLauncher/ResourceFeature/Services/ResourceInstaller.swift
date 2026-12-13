@@ -57,6 +57,9 @@ enum ResourceInstaller {
             expectedSha1
         }
 
+        // The target game may not be the selected one; drop its snapshot so the next lookup is current.
+        await DIContainer.shared.core.directoryHashCache.invalidate(fileURL.deletingLastPathComponent())
+
         if let sha1 {
             DIContainer.shared.core.modScanner.saveToCache(hash: sha1, detail: detail)
         }

@@ -8,16 +8,24 @@
 import CoreServices
 import Foundation
 
-/// One FSEvents stream covers the selected game's resource folders, including newly created ones.
+/// One FSEvents stream covers the workspace's profile resource folders, including newly created ones.
 final class ModsDirectoryTreeWatcher {
     private let eventQueue = DispatchQueue(label: "SwiftCraftLauncher.resourceEvents", qos: .utility)
     private var stream: FSEventStreamRef?
     private let handler: ResourceEventHandler
-    var profileKey: String { handler.profile.path }
+    var profilesDirectory: URL { handler.profilesDirectory }
+    var profilesDirectoryKey: String { handler.watchedPath }
 
-    init?(profileDirectory: URL) {
-        guard let watchedPath = ModScanner.existingDirectoryKey(for: profileDirectory) else { return nil }
-        handler = ResourceEventHandler(profile: URL(fileURLWithPath: watchedPath, isDirectory: true))
+    init?(profilesDirectory: URL) {
+        do {
+            try FileManager.default.createDirectory(at: profilesDirectory, withIntermediateDirectories: true)
+        } catch {
+            AppLog.game.error("Could not watch workspace profiles at \(profilesDirectory.path): \(error.localizedDescription)")
+            return nil
+        }
+
+        let watchedPath = ModScanner.directoryKey(for: profilesDirectory)
+        handler = ResourceEventHandler(watchedPath: watchedPath)
         // The stream owns its callback context, independently of the watcher's lifetime.
         var context = FSEventStreamContext(
             version: 0,
@@ -61,7 +69,7 @@ final class ModsDirectoryTreeWatcher {
                 return
             }
         }
-        AppLog.game.error("Could not start FSEvents for game profile at \(watchedPath)")
+        AppLog.game.error("Could not start FSEvents for workspace profiles at \(watchedPath)")
         return nil
     }
 
@@ -81,13 +89,16 @@ final class ResourceEventHandler: Sendable {
         kFSEventStreamEventFlagMustScanSubDirs | kFSEventStreamEventFlagUserDropped
             | kFSEventStreamEventFlagKernelDropped | kFSEventStreamEventFlagRootChanged,
     )
+    private static let itemIsFile = FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsFile)
 
-    let profile: URL
+    let profilesDirectory: URL
+    let watchedPath: String
     private let watchedPathPrefix: String
 
-    init(profile: URL) {
-        self.profile = profile
-        watchedPathPrefix = profile.path + "/"
+    init(watchedPath: String) {
+        self.watchedPath = watchedPath
+        profilesDirectory = URL(fileURLWithPath: watchedPath, isDirectory: true)
+        watchedPathPrefix = watchedPath + "/"
     }
 
     fileprivate func handleEvents(
@@ -96,33 +107,80 @@ final class ResourceEventHandler: Sendable {
         flags: UnsafePointer<FSEventStreamEventFlags>,
     ) {
         var changes = Changes()
+        var recoverWorkspace = false
         for index in 0 ..< count {
             if flags[index] & Self.mustRescan != 0 {
-                changes = Set(Self.resourceFolders.map { profile.appendingPathComponent($0, isDirectory: true) })
+                // Full recovery supersedes any file changes collected earlier in this batch.
+                changes.removeAll()
+                recoverWorkspace = true
                 break
             }
             if let path = paths[index] {
-                collectChange(for: String(cString: path), into: &changes)
+                collectChange(for: String(cString: path), flags: flags[index], into: &changes)
             }
         }
-        guard !changes.isEmpty else { return }
-        Task(priority: .utility) { [changes] in
-            let cache = DIContainer.shared.core.directoryHashCache
-            await withTaskGroup(of: Void.self) { group in
-                for directory in changes {
-                    group.addTask { await cache.directoryDidChange(directory) }
+        guard recoverWorkspace || !changes.isEmpty else { return }
+        Task(priority: .utility) { [changes, recoverWorkspace] in
+            await self.processChanges(changes, recoverWorkspace: recoverWorkspace)
+        }
+    }
+
+    private func processChanges(_ batch: Changes, recoverWorkspace: Bool) async {
+        let cache = DIContainer.shared.core.directoryHashCache
+        var changes = batch
+        if recoverWorkspace {
+            // Include deleted profiles as well as those still present on disk.
+            changes.formUnion(await cache.directories(under: profilesDirectory))
+            let profiles = try? FileManager.default.contentsOfDirectory(
+                at: profilesDirectory,
+                includingPropertiesForKeys: nil,
+            )
+            for profile in profiles ?? [] {
+                var isDirectory: ObjCBool = false
+                guard FileManager.default.fileExists(atPath: profile.path, isDirectory: &isDirectory),
+                      isDirectory.boolValue else { continue }
+                Self.includeProfile(profile, in: &changes)
+            }
+        }
+        await withTaskGroup(of: Void.self) { group in
+            for directory in changes {
+                group.addTask {
+                    await cache.directoryDidChange(directory)
                 }
             }
         }
     }
 
-    func collectChange(for path: String, into changes: inout Changes) {
+    func collectChange(
+        for path: String,
+        flags: FSEventStreamEventFlags,
+        into changes: inout Changes,
+    ) {
         guard path.hasPrefix(watchedPathPrefix) else { return }
-        let components = path.dropFirst(watchedPathPrefix.count).split(separator: "/", maxSplits: 2)
-        guard let folder = components.first?.lowercased(), Self.resourceFolders.contains(folder), components.count <= 2 else { return }
-        if components.count == 2, !ModScanner.archiveExtensions.contains((path as NSString).pathExtension.lowercased()) {
+        let components = path.dropFirst(watchedPathPrefix.count).split(separator: "/", maxSplits: 3)
+        guard let game = components.first, components.count <= 3 else { return }
+        if components.count == 1 {
+            guard flags & Self.itemIsFile == 0 else { return }
+            Self.includeProfile(
+                profilesDirectory.appendingPathComponent(String(game), isDirectory: true),
+                in: &changes,
+            )
             return
         }
-        changes.insert(profile.appendingPathComponent(folder, isDirectory: true))
+        let folder = components[1].lowercased()
+        guard Self.resourceFolders.contains(folder) else { return }
+        if components.count == 3, !ModScanner.archiveExtensions.contains((path as NSString).pathExtension.lowercased()) {
+            return
+        }
+        let directory = profilesDirectory.appendingPathComponent(String(game), isDirectory: true)
+            .appendingPathComponent(folder, isDirectory: true)
+        changes.insert(directory)
+    }
+
+    /// Moving a whole profile need not produce individual file events.
+    private static func includeProfile(_ profile: URL, in changes: inout Changes) {
+        for folder in resourceFolders {
+            changes.insert(profile.appendingPathComponent(folder, isDirectory: true))
+        }
     }
 }

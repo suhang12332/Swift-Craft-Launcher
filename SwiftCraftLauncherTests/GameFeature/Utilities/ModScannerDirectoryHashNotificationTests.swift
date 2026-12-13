@@ -24,11 +24,12 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         )
         let repository = await GameRepository()
         self.repository = repository
-        await repository.watchResources(in: profileURL)
+        await repository.watchProfiles(at: profilesDirectory)
+        await repository.setNotificationProfile(profileURL)
     }
 
     override func tearDown() async throws {
-        await repository?.watchResources(in: nil)
+        await repository?.watchProfiles(at: nil)
         repository = nil
         if let temporaryDirectory {
             try? FileManager.default.removeItem(at: temporaryDirectory)
@@ -179,7 +180,10 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         try await rebuild()
         await fulfillment(of: [initial], timeout: 2)
 
-        let notExpected = expectation(forNotification: .localResourceChanged, object: nil)
+        let gameName = profileURL.lastPathComponent
+        let notExpected = expectation(forNotification: .localResourceChanged, object: nil) {
+            $0.matchesResource(gameName: gameName, query: "mod")
+        }
         notExpected.isInverted = true
 
         try FileManager.default.moveItem(
@@ -201,7 +205,10 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         try await rebuild()
         await fulfillment(of: [initial], timeout: 2)
 
-        let notExpected = expectation(forNotification: .localResourceChanged, object: nil)
+        let gameName = profileURL.lastPathComponent
+        let notExpected = expectation(forNotification: .localResourceChanged, object: nil) {
+            $0.matchesResource(gameName: gameName, query: "mod")
+        }
         notExpected.isInverted = true
 
         try FileManager.default.moveItem(
@@ -213,18 +220,44 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
     }
 
     func testProfileEventsIgnoreRootFilesAndDeduplicateResourceDirectories() {
-        let handler = ResourceEventHandler(profile: profileURL)
+        let rootKey = ModScanner.directoryKey(for: profilesDirectory)
+        let root = URL(fileURLWithPath: rootKey, isDirectory: true)
+        let canonicalMods = root.appendingPathComponent(profileURL.lastPathComponent).appendingPathComponent("mods")
+        let handler = ResourceEventHandler(watchedPath: rootKey)
         var changes = ResourceEventHandler.Changes()
-        handler.collectChange(for: profileURL.appendingPathComponent("servers.dat").path, into: &changes)
-        handler.collectChange(for: modsDirectory.appendingPathComponent("nested/d.jar").path, into: &changes)
-        handler.collectChange(for: modsDirectory.appendingPathComponent("notes.txt").path, into: &changes)
-        handler.collectChange(for: profileURL.path + "-other/mods/a.jar", into: &changes)
+        handler.collectChange(
+            for: root.appendingPathComponent("notes.txt").path,
+            flags: FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsFile),
+            into: &changes,
+        )
+        handler.collectChange(
+            for: ModScanner.directoryKey(for: modsDirectory.appendingPathComponent("nested/d.jar")),
+            flags: 0,
+            into: &changes,
+        )
+        handler.collectChange(
+            for: ModScanner.directoryKey(for: modsDirectory.appendingPathComponent("notes.txt")),
+            flags: 0,
+            into: &changes,
+        )
+        handler.collectChange(for: ModScanner.directoryKey(for: profileURL) + "-other/saves/a.zip", flags: 0, into: &changes)
         XCTAssertTrue(changes.isEmpty)
 
-        handler.collectChange(for: modsDirectory.appendingPathComponent("a.jar").path, into: &changes)
-        handler.collectChange(for: modsDirectory.appendingPathComponent("b.jar").path, into: &changes)
-        handler.collectChange(for: modsDirectory.path, into: &changes)
-        XCTAssertEqual(changes, [modsDirectory])
+        handler.collectChange(for: ModScanner.directoryKey(for: modsDirectory.appendingPathComponent("a.jar")), flags: 0, into: &changes)
+        handler.collectChange(for: ModScanner.directoryKey(for: modsDirectory.appendingPathComponent("b.jar")), flags: 0, into: &changes)
+        handler.collectChange(for: ModScanner.directoryKey(for: modsDirectory), flags: 0, into: &changes)
+        XCTAssertEqual(changes, [canonicalMods])
+
+        changes.removeAll()
+        handler.collectChange(
+            for: ModScanner.directoryKey(for: profilesDirectory.appendingPathComponent("Other/mods/c.jar")),
+            flags: 0,
+            into: &changes,
+        )
+        XCTAssertEqual(
+            changes,
+            [root.appendingPathComponent("Other/mods", isDirectory: true)],
+        )
     }
 
     func testWatcherOnlyNotifiesSelectedProfile() async throws {
@@ -277,7 +310,7 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         XCTAssertEqual(hashes, [])
     }
 
-    func testWatcherSwitchesProfilesAndIgnoresUnrelatedPaths() async throws {
+    func testWatcherCoversWorkspaceButOnlyNotifiesSelectedProfile() async throws {
         let oldGameName = profileURL.lastPathComponent
         let newGameName = oldGameName + "-Other"
         let newProfile = profilesDirectory.appendingPathComponent(newGameName, isDirectory: true)
@@ -286,17 +319,17 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         try FileManager.default.createDirectory(at: newMods, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: saves, withIntermediateDirectories: true)
 
-        await repository?.watchResources(in: newProfile)
+        await repository?.setNotificationProfile(newProfile)
 
         let added = expectation(forNotification: .localResourceChanged, object: nil) {
-            $0.userInfo?["gameName"] as? String == newGameName
+            $0.matchesResource(gameName: newGameName, query: "mod")
         }
         try Data([1]).write(to: newMods.appendingPathComponent("a.jar"))
         await fulfillment(of: [added], timeout: 10)
 
         let ignored = expectation(forNotification: .localResourceChanged, object: nil) {
-            let gameName = $0.userInfo?["gameName"] as? String
-            return gameName == oldGameName || gameName == newGameName
+            $0.matchesResource(gameName: oldGameName, query: "mod")
+                || $0.matchesResource(gameName: newGameName, query: "mod")
         }
         ignored.isInverted = true
         try writeJar("old.jar", contents: "old")
@@ -304,10 +337,10 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         await fulfillment(of: [ignored], timeout: 2)
     }
 
-    func testLeavingGameStopsNotificationsAndReleasesItsSnapshot() async throws {
+    func testLeavingGameStopsNotificationsButKeepsSnapshot() async throws {
         let cache = DIContainer.shared.core.directoryHashCache
         _ = try await cache.hashes(in: modsDirectory)
-        await repository?.watchResources(in: nil)
+        await repository?.setNotificationProfile(nil)
 
         let gameName = profileURL.lastPathComponent
         let ignored = expectation(forNotification: .localResourceChanged, object: nil) {
@@ -315,7 +348,6 @@ final class ModScannerDirectoryHashNotificationTests: XCTestCase {
         }
         ignored.isInverted = true
         let file = try writeJar("new.jar", contents: "new")
-        // A callback queued by the previous stream can arrive after leaving the game.
         await cache.directoryDidChange(modsDirectory)
         let installed = try await cache.hashes(in: modsDirectory)
         XCTAssertEqual(installed, [try SHA1Calculator.sha1(ofFileAt: file)])
