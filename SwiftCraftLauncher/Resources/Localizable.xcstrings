@@ -67399,13 +67399,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示状态栏图标"
+            "value" : "显示菜单栏图标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示狀態列圖示"
+            "value" : "顯示選單列圖示"
           }
         }
       }
@@ -67536,13 +67536,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "状态栏图标："
+            "value" : "菜单栏图标："
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "狀態列圖示："
+            "value" : "選單列圖示："
           }
         }
       }
