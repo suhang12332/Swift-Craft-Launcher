@@ -192,6 +192,11 @@ final class ResourceInstallViewModel {
             resourceType: resourceType,
         )
         let projectId = project.projectId
+        // Bound here rather than passed inline: the last argument being a closure literal would
+        // collide with `multiple_closures_with_trailing_closure` and `trailing_closure`.
+        let dependencyProgress: @Sendable (String) -> @Sendable (Int64, Int64) -> Void = { depId in
+            self.progressHandler(dependencyId: depId)
+        }
 
         startInstall(dismiss: dismiss) {
             let success = await ModrinthDependencyDownloader.downloadManualDependenciesAndMain(
@@ -199,9 +204,7 @@ final class ResourceInstallViewModel {
                 onDependencyDownloadStart: { @Sendable _ in },
                 onDependencyDownloadFinish: { @Sendable _, _ in },
                 onMainDownloadProgress: self.progressHandler(),
-                onDependencyProgress: { depId in
-                    self.progressHandler(dependencyId: depId)
-                },
+                onDependencyProgress: dependencyProgress,
             )
             guard success else {
                 throw GlobalError.download(

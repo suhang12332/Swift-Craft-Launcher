@@ -54,7 +54,7 @@ extension ModScanner.DirectoryHashCache {
     }
 
     /// Reuses a stored hash while the file's metadata is unchanged, so one file change costs one read.
-    private nonisolated static func entry(
+    nonisolated private static func entry(
         for file: URL,
         reusing previous: [String: FileEntry],
     ) -> (String, FileEntry)? {
