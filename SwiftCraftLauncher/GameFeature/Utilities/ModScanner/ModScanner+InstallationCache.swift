@@ -23,6 +23,7 @@ extension ModScanner {
         private var watchedRoot: String?
         private var notificationProfile: String?
         private var snapshots: [String: Set<String>] = [:]
+        private var fileEntries: [String: [String: FileEntry]] = [:]
         private var scans: [String: Scan] = [:]
 
         /// Switches the workspace being maintained. Snapshots are scoped to one workspace root.
@@ -31,6 +32,7 @@ extension ModScanner {
             watchedRoot = root
             notificationProfile = nil
             snapshots.removeAll()
+            fileEntries.removeAll()
             for key in Array(scans.keys) {
                 let isUnderNewRoot = Self.isKey(key, under: root)
                 let wasUnderPreviousRoot = Self.isKey(key, under: previous)
@@ -75,6 +77,7 @@ extension ModScanner {
             for key in directoryKeys(under: rootKey) {
                 scans.removeValue(forKey: key)?.task.cancel()
                 snapshots[key] = nil
+                fileEntries[key] = nil
             }
         }
 
@@ -131,13 +134,19 @@ extension ModScanner {
         private func rebuild(_ directory: URL, key: String) async throws -> Set<String> {
             try Task.checkCancellation()
             let previous = snapshots[key]
+            // Unchanged files keep their hash, so a pending second pass only reads what moved.
+            var base = fileEntries[key]
             var next: Set<String>?
+            var nextEntries: [String: FileEntry]?
             var notify = false
             do {
                 while let mode = scans[key]?.pendingMode {
                     scans[key]?.pendingMode = nil
-                    next = try await scanHashes(in: directory)
+                    let scan = try await scanHashes(in: directory, previous: base ?? [:])
                     try Task.checkCancellation()
+                    next = scan?.hashes
+                    nextEntries = scan?.entries
+                    base = scan?.entries
                     notify = mode != .cached
                 }
             } catch {
@@ -151,6 +160,7 @@ extension ModScanner {
             scans[key] = nil
             if isWatched(key) {
                 snapshots[key] = next
+                fileEntries[key] = nextEntries
                 if notify, previous != next, isNotificationProfile(key) {
                     await Self.notifyLocalResourceChanged(in: directory)
                 }

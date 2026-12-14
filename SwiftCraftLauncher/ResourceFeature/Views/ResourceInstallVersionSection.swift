@@ -24,6 +24,7 @@ struct ResourceInstallVersionSection: View {
             availableVersions: $viewModel.availableVersions,
             isLoading: $viewModel.isLoadingVersions,
             mainVersionId: $viewModel.mainVersionId,
+            downloadProgress: viewModel.downloadProgress,
         ) { version in
             viewModel.onVersionChanged(version)
         }

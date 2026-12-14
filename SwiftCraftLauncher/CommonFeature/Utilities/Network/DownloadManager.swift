@@ -14,9 +14,16 @@ enum DownloadManager {
     ///   - urlString: The download URL string.
     ///   - resourceType: The resource type (e.g., "mod", "datapack", "shader", "resourcepack").
     ///   - expectedSha1: An optional expected SHA-1 hash for verification.
+    ///   - progressHandler: An optional closure invoked with (bytesWritten, totalBytes) on progress updates.
     /// - Returns: The local URL of the downloaded file.
     /// - Throws: A ``GlobalError`` if the operation fails.
-    static func downloadResource(for game: GameVersionInfo, urlString: String, resourceType: String, expectedSha1: String? = nil) async throws -> URL {
+    static func downloadResource(
+        for game: GameVersionInfo,
+        urlString: String,
+        resourceType: String,
+        expectedSha1: String? = nil,
+        progressHandler: (@Sendable (Int64, Int64) -> Void)? = nil,
+    ) async throws -> URL {
         guard let url = URL(string: urlString) else {
             throw GlobalError.validation(
                 i18nKey: "error.validation.invalid_download_url",
@@ -69,6 +76,7 @@ enum DownloadManager {
             urlString: url.absoluteString,
             destinationURL: destURL,
             expectedSha1: expectedSha1,
+            progressHandler: progressHandler,
         )
     }
 
@@ -77,6 +85,7 @@ enum DownloadManager {
     ///   - urlString: The download URL string.
     ///   - destinationURL: The local file destination.
     ///   - expectedSha1: An optional expected SHA-1 hash for verification.
+    ///   - progressHandler: An optional closure invoked with (bytesWritten, totalBytes) on progress updates.
     /// - Returns: The local URL of the downloaded file.
     /// - Throws: A ``GlobalError`` if the operation fails.
     static func downloadFile(
@@ -84,12 +93,14 @@ enum DownloadManager {
         destinationURL: URL,
         expectedSha1: String? = nil,
         headers: [String: String]? = nil,
+        progressHandler: (@Sendable (Int64, Int64) -> Void)? = nil,
     ) async throws -> URL {
         try await ProgressDownloadManager.downloadFile(
             urlString: urlString,
             destinationURL: destinationURL,
             expectedSha1: expectedSha1,
             headers: headers,
+            progressHandler: progressHandler,
         )
     }
 }
