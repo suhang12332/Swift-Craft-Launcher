@@ -63,6 +63,22 @@ struct GeneralSettingsInterfaceLayoutRow: View {
     }
 }
 
+/// A row to toggle the macOS menu bar icon.
+struct GeneralSettingsMenuBarIconRow: View {
+    @Environment(GeneralSettingsManager.self)
+    private var generalSettings
+
+    var body: some View {
+        @Bindable var generalSettings = generalSettings
+        LabeledContent("settings.menu_bar_icon.label".localized()) {
+            Toggle(
+                "settings.menu_bar_icon.enable".localized(),
+                isOn: $generalSettings.showMenuBarIcon,
+            )
+        }
+    }
+}
+
 /// A row for configuring the launcher working directory.
 struct GeneralSettingsWorkingDirectoryRow: View {
     @Environment(GeneralSettingsManager.self)
@@ -77,7 +93,10 @@ struct GeneralSettingsWorkingDirectoryRow: View {
                 if !gameRepository.workingPathOptions.isEmpty {
                     Picker("", selection: Binding(
                         get: { generalSettings.currentWorkingPath },
-                        set: { generalSettings.launcherWorkingDirectory = $0 },
+                        set: {
+                            guard $0 != generalSettings.launcherWorkingDirectory else { return }
+                            generalSettings.launcherWorkingDirectory = $0
+                        },
                     )) {
                         ForEach(gameRepository.workingPathOptions, id: \.path) { item in
                             Text(viewModel.workingPathDisplayString(for: item))

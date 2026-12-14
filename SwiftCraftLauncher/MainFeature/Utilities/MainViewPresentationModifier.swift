@@ -95,7 +95,7 @@ struct MainViewPresentationModifier: ViewModifier {
                 isPresented: Binding(
                     get: { pendingCrashDirectory != nil },
                     set: { isPresented in
-                        if !isPresented {
+                        if !isPresented, gameSessionStore.pendingCrashDirectory != nil {
                             gameSessionStore.pendingCrashDirectory = nil
                         }
                     },
