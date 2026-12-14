@@ -74,7 +74,7 @@ extension ModScanner.DirectoryHashCache {
         // Follow symlinks: the hash reads through them, so their target's metadata is what matters.
         var info = stat()
         guard stat(url.path, &info) == 0 else { return nil }
-        var fingerprint: UInt64 = 0xcbf2_9ce4_8422_2325
+        var fingerprint: UInt64 = 0xCBF2_9CE4_8422_2325
         for value in [
             UInt64(bitPattern: Int64(info.st_size)),
             UInt64(bitPattern: Int64(info.st_mtimespec.tv_sec)),
@@ -83,7 +83,7 @@ extension ModScanner.DirectoryHashCache {
             UInt64(bitPattern: Int64(info.st_ctimespec.tv_nsec)),
             UInt64(info.st_ino),
         ] {
-            fingerprint = (fingerprint ^ value) &* 0x0000_0100_0000_01b3
+            fingerprint = (fingerprint ^ value) &* 0x0000_0100_0000_01B3
         }
         return fingerprint
     }
