@@ -5,7 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-@preconcurrency import CoreImage
+import CoreGraphics
 import Foundation
 import SwiftUI
 
@@ -20,18 +20,6 @@ extension MinecraftSkinUtils {
         cache.totalCostLimit = MinecraftSkinConstants.maxCacheMemory
         cache.name = "MinecraftSkinCache"
         return cache
-    }()
-
-    /// The shared Core Image context used for skin rendering.
-    ///
-    /// `CIContext` is thread-safe and reused across background renders.
-    nonisolated(unsafe) static let ciContext: CIContext = {
-        let options: [CIContextOption: Any] = [
-            .useSoftwareRenderer: true,
-            .cacheIntermediates: false,
-            .name: "MinecraftSkinProcessor",
-        ]
-        return CIContext(options: options)
     }()
 
     /// Returns a cached rendered image for the given key, or `nil` if none exists.
@@ -77,32 +65,32 @@ extension MinecraftSkinUtils {
         return false
     }
 
-    /// Renders a `CIImage` into cached head and layer images, or returns the existing cache entry.
-    nonisolated static func renderAndCacheImage(_ ciImage: CIImage, for key: String, context: CIContext) -> RenderedImageCache? {
+    /// Renders a `CGImage` into cached head and layer images, or returns the existing cache entry.
+    nonisolated static func renderAndCacheImage(_ source: CGImage, for key: String) -> RenderedImageCache? {
         let nsKey = key as NSString
 
         if let cached = imageCache.object(forKey: nsKey) {
             return cached
         }
 
+        // `CGImage.cropping(to:)` is top-left based, unlike `CIImage`, so the
+        // constants map 1:1 without a vertical flip.
         let headRect = CGRect(
             x: MinecraftSkinConstants.headStartX,
-            y: ciImage.extent.height - MinecraftSkinConstants.headStartY - MinecraftSkinConstants.headHeight,
+            y: MinecraftSkinConstants.headStartY,
             width: MinecraftSkinConstants.headWidth,
             height: MinecraftSkinConstants.headHeight,
         )
-        let headCropped = ciImage.cropped(to: headRect)
 
         let layerRect = CGRect(
             x: MinecraftSkinConstants.layerStartX,
-            y: ciImage.extent.height - MinecraftSkinConstants.layerStartY - MinecraftSkinConstants.layerHeight,
+            y: MinecraftSkinConstants.layerStartY,
             width: MinecraftSkinConstants.layerWidth,
             height: MinecraftSkinConstants.layerHeight,
         )
-        let layerCropped = ciImage.cropped(to: layerRect)
 
-        guard let headCGImage = context.createCGImage(headCropped, from: headCropped.extent),
-              let layerCGImage = context.createCGImage(layerCropped, from: layerCropped.extent) else {
+        guard let headCGImage = source.cropping(to: headRect),
+              let layerCGImage = source.cropping(to: layerRect) else {
             return nil
         }
 
