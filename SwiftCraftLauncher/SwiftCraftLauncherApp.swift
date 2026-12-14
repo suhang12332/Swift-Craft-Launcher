@@ -93,6 +93,7 @@ struct SwiftCraftLauncherApp: App {
             .windowResizability(.contentSize)
 
         MenuBarExtra(
+            isInserted: .constant(container.ui.generalSettingsManager.showMenuBarIcon),
             content: {
                 MenuBarExtraContentView {
                     openSettings()

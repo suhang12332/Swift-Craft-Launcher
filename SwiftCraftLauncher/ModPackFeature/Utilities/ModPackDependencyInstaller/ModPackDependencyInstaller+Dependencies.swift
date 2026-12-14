@@ -146,11 +146,12 @@ extension ModPackDependencyInstaller {
         projectId: String,
         gameInfo: GameVersionInfo,
     ) async -> ModrinthProjectDetailVersion? {
+        let isCurseForge = projectId.asProjectId.isCurseForge
         do {
             if let versionId {
                 let version = try await ModrinthService.fetchProjectVersionThrowing(id: versionId)
                 guard version.gameVersions.contains(gameInfo.gameVersion),
-                      version.loaders.contains(gameInfo.modLoader) else {
+                      isCurseForge || version.loaders.contains(gameInfo.modLoader) else {
                     AppLog.modPack.error("Version incompatible: \(versionId)")
                     return nil
                 }
@@ -164,8 +165,9 @@ extension ModPackDependencyInstaller {
                 type: ResourceType.mod.rawValue,
             )
             let compatible = versions.lazy.filter { version in
+                // CurseForge versions are filtered by the API and expose no loaders.
                 version.gameVersions.contains(gameInfo.gameVersion) &&
-                    version.loaders.contains(gameInfo.modLoader)
+                    (isCurseForge || version.loaders.contains(gameInfo.modLoader))
             }
             guard let latest = compatible.max(by: { $0.datePublished < $1.datePublished }) else {
                 AppLog.modPack.error("No compatible version found: \(projectId)")

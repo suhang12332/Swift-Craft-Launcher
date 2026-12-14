@@ -36,7 +36,7 @@ struct DeleteConfirmationModifier<T>: ViewModifier {
         Binding(
             get: { pendingDeletion != nil },
             set: {
-                if !$0 {
+                if !$0, pendingDeletion != nil {
                     pendingDeletion = nil
                 }
             },

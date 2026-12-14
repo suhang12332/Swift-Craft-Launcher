@@ -26,6 +26,11 @@ final class GeneralSettingsManager {
         didSet { Defaults.save(limitCommonSheetHeight, forKey: AppConstants.UserDefaultsKeys.limitCommonSheetHeight) }
     }
 
+    /// Whether the macOS menu bar icon is visible.
+    var showMenuBarIcon: Bool = Defaults.loadBool(forKey: AppConstants.UserDefaultsKeys.showMenuBarIcon, defaultValue: false) {
+        didSet { Defaults.save(showMenuBarIcon, forKey: AppConstants.UserDefaultsKeys.showMenuBarIcon) }
+    }
+
     var launcherWorkingDirectory: String = Defaults.loadString(forKey: AppConstants.UserDefaultsKeys.launcherWorkingDirectory, defaultValue: AppPaths.launcherSupportDirectory.path) {
         didSet {
             Defaults.save(launcherWorkingDirectory, forKey: AppConstants.UserDefaultsKeys.launcherWorkingDirectory)

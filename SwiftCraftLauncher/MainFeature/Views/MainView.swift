@@ -55,10 +55,7 @@ struct MainView: View {
             detailState.gameType = true
         }
         .task(id: selectedProfile) {
-            await gameRepository.watchResources(in: selectedProfile)
-        }
-        .onDisappear {
-            Task { await gameRepository.watchResources(in: nil) }
+            await gameRepository.setNotificationProfile(selectedProfile)
         }
         .task {
             navigationHandler = SidebarNavigationHandler(

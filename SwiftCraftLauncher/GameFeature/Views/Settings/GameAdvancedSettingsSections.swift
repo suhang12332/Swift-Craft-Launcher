@@ -45,6 +45,7 @@ struct GameAdvancedSettingsGarbageCollectorSection: View {
             Picker("", selection: Binding(
                 get: { viewModel.selectedGarbageCollector },
                 set: { newValue in
+                    guard newValue != viewModel.selectedGarbageCollector else { return }
                     viewModel.selectedGarbageCollector = newValue
                     viewModel.didSelectGarbageCollector()
                 },
@@ -69,6 +70,7 @@ struct GameAdvancedSettingsPerformanceOptimizationSection: View {
             Picker("", selection: Binding(
                 get: { viewModel.optimizationPreset },
                 set: { newValue in
+                    guard newValue != viewModel.optimizationPreset else { return }
                     viewModel.optimizationPreset = newValue
                     viewModel.didSelectOptimizationPreset()
                 },

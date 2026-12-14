@@ -113,7 +113,7 @@ final class ModScannerLogicTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
 
         let cache = ModScanner.DirectoryHashCache()
-        await cache.setWatchedProfileKey(ModScanner.directoryKey(for: directory.deletingLastPathComponent()))
+        await cache.setWatchedRootKey(ModScanner.directoryKey(for: directory.deletingLastPathComponent()))
         let first = directory.appendingPathComponent("a.jar")
         try Data([1]).write(to: first)
         let initial = try await ModScanner.archiveFiles(in: directory) ?? []

@@ -37,6 +37,7 @@ enum AppConstants {
         static let syncLanguageForNewGames = "syncLanguageForNewGames"
 
         static let limitCommonSheetHeight = "limitCommonSheetHeight"
+        static let showMenuBarIcon = "showMenuBarIcon"
         static let concurrentDownloads = "concurrentDownloads"
         static let launcherWorkingDirectory = "launcherWorkingDirectory"
         static let interfaceLayoutStyle = "interfaceLayoutStyle"

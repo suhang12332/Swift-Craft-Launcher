@@ -21,6 +21,8 @@ public struct GeneralSettingsView: View {
                 .environment(container.ui.themeManager)
             GeneralSettingsInterfaceLayoutRow()
                 .environment(container.ui.generalSettingsManager)
+            GeneralSettingsMenuBarIconRow()
+                .environment(container.ui.generalSettingsManager)
             spacerView()
             GeneralSettingsWorkingDirectoryRow()
                 .environment(container.ui.generalSettingsManager)

@@ -46,7 +46,7 @@ class GameRepository {
     /// `nonisolated` so database work can be performed off the main actor via
     /// `Task.detached`; `GameVersionDatabase` is safe to use from any thread.
     nonisolated let database: GameVersionDatabase
-    private var resourceWatcher: ModsDirectoryTreeWatcher?
+    private var workspaceResourceWatcher: ModsDirectoryTreeWatcher?
     private var initialLoadTask: Task<Void, Never>?
     private var workspaceSwitchTask: Task<Void, Never>?
     private var hasLoadedInitialData = false
@@ -85,7 +85,16 @@ class GameRepository {
                 try await Task.sleep(for: .milliseconds(100))
                 guard let self, !Task.isCancelled else { return }
                 let workingPath = settings.currentWorkingPath
-                guard workingPath != activeWorkingPath else { return }
+                guard workingPath != activeWorkingPath || workspaceResourceWatcher == nil else { return }
+
+                let previousDirectory = workspaceResourceWatcher?.profilesDirectory
+                workspaceResourceWatcher = nil
+                let cache = DIContainer.shared.core.directoryHashCache
+                if let previousDirectory {
+                    await cache.removeEntries(under: previousDirectory)
+                }
+                await cache.removeEntries(under: AppPaths.profileRootDirectory(for: workingPath))
+                try Task.checkCancellation()
                 try await loadWorkspace(at: workingPath)
             } catch is CancellationError {
                 return
@@ -199,9 +208,18 @@ class GameRepository {
         games.first { $0.id == id }
     }
 
-    func watchResources(in profile: URL?) async {
-        resourceWatcher = profile.flatMap(ModsDirectoryTreeWatcher.init(profileDirectory:))
-        await DIContainer.shared.core.directoryHashCache.setWatchedProfileKey(resourceWatcher?.profileKey)
+    /// Watches every profile in the supplied workspace so global installation can reuse hash snapshots.
+    func watchProfiles(at profilesDirectory: URL?) async {
+        workspaceResourceWatcher = profilesDirectory.flatMap(ModsDirectoryTreeWatcher.init(profilesDirectory:))
+        await DIContainer.shared.core.directoryHashCache.setWatchedRootKey(
+            workspaceResourceWatcher?.profilesDirectoryKey,
+        )
+    }
+
+    /// Scopes notification delivery to the game currently shown in the sidebar.
+    func setNotificationProfile(_ profile: URL?) async {
+        let key = profile.map(ModScanner.directoryKey(for:))
+        await DIContainer.shared.core.directoryHashCache.setNotificationProfileKey(key)
     }
 
     func updateGame(_ game: GameVersionInfo) async throws {
@@ -257,6 +275,7 @@ class GameRepository {
 
     private func loadWorkspace(at workingPath: String) async throws {
         let profileRootDir = AppPaths.profileRootDirectory(for: workingPath)
+        await watchProfiles(at: profileRootDir)
         activeWorkingPath = workingPath
 
         let (validGames, corruptedNames) = try await Task.detached(priority: .userInitiated) {
