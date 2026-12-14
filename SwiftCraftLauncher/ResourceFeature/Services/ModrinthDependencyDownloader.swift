@@ -86,10 +86,14 @@ enum ModrinthDependencyDownloader {
     }
 
     /// Downloads dependencies and the main mod manually, without recursion.
+    /// - Parameter onMainDownloadProgress: Reports (bytesWritten, totalBytes) while the main file downloads.
+    /// - Parameter onDependencyProgress: Returns the progress handler used for one dependency, keyed by project id.
     static func downloadManualDependenciesAndMain(
         input: ManualDownloadInput,
         onDependencyDownloadStart: @escaping @Sendable (String) -> Void,
         onDependencyDownloadFinish: @escaping @Sendable (String, Bool) -> Void,
+        onMainDownloadProgress: (@Sendable (Int64, Int64) -> Void)? = nil,
+        onDependencyProgress: (@Sendable (String) -> @Sendable (Int64, Int64) -> Void)? = nil,
     ) async -> Bool {
         var resourcesToAdd: [ModrinthProjectDetail] = []
         var allSuccess = true
@@ -124,6 +128,7 @@ enum ModrinthDependencyDownloader {
                             projectDetail: dep,
                             gameInfo: input.gameInfo,
                             resourceType: input.resourceType,
+                            progressHandler: onDependencyProgress?(depId),
                         ) {
                             depCopy.fileName = installed.fileName
                             depCopy.type = input.resourceType
@@ -194,6 +199,7 @@ enum ModrinthDependencyDownloader {
                 projectDetail: mainProjectDetail,
                 gameInfo: input.gameInfo,
                 resourceType: input.resourceType,
+                progressHandler: onMainDownloadProgress,
             )
             guard installed != nil else {
                 AppLog.resource.error("Unable to find main file")
@@ -210,12 +216,14 @@ enum ModrinthDependencyDownloader {
     }
 
     /// Downloads only the selected resource without its dependencies.
+    /// - Parameter onProgress: Reports (bytesWritten, totalBytes) while the file downloads.
     /// - Returns: A tuple of (success, fileName, hash). fileName and hash are non-nil on success.
     static func downloadMainResourceOnly(
         mainProjectId: String,
         version: ModrinthProjectDetailVersion,
         gameInfo: GameVersionInfo,
         query: String,
+        onProgress: (@Sendable (Int64, Int64) -> Void)? = nil,
     ) async -> (Bool, fileName: String?, hash: String?) {
         do {
             guard
@@ -230,6 +238,7 @@ enum ModrinthDependencyDownloader {
                 projectDetail: mainProjectDetail,
                 gameInfo: gameInfo,
                 resourceType: query,
+                progressHandler: onProgress,
             ) else {
                 return (false, nil, nil)
             }

@@ -26,6 +26,7 @@ enum ResourceInstaller {
     ///   - projectDetail: The project the version belongs to.
     ///   - gameInfo: The target game instance.
     ///   - resourceType: The resource type used to select the destination directory.
+    ///   - progressHandler: An optional closure invoked with (bytesWritten, totalBytes) on progress updates.
     /// - Returns: The installed file, or `nil` when the version has no primary file.
     /// - Throws: A download error when the file cannot be fetched.
     static func install(
@@ -33,6 +34,7 @@ enum ResourceInstaller {
         projectDetail: ModrinthProjectDetail,
         gameInfo: GameVersionInfo,
         resourceType: String,
+        progressHandler: (@Sendable (Int64, Int64) -> Void)? = nil,
     ) async throws -> InstalledFile? {
         guard let primaryFile = ModrinthService.filterPrimaryFiles(from: version.files) else {
             return nil
@@ -44,6 +46,7 @@ enum ResourceInstaller {
             urlString: primaryFile.url,
             resourceType: resourceType,
             expectedSha1: expectedSha1,
+            progressHandler: progressHandler,
         )
 
         var detail = projectDetail

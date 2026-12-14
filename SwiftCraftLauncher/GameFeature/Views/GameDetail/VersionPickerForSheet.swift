@@ -16,6 +16,8 @@ struct VersionPickerForSheet: View {
     @Binding var availableVersions: [ModrinthProjectDetailVersion]
     @Binding var isLoading: Bool
     @Binding var mainVersionId: String
+    /// Fractional download progress (0...1) shown beside the title; `nil` hides the percentage.
+    var downloadProgress: Double?
     var onVersionChange: ((ModrinthProjectDetailVersion?) -> Void)?
     @State private var error: GlobalError?
     @State private var loadedQuery: VersionQuery?
@@ -40,7 +42,8 @@ struct VersionPickerForSheet: View {
                 spacerView()
                 Text(project.title)
                     .font(.headline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .lineLimit(1)
+                    .trailingDownloadPercent(downloadProgress)
                 CommonMenuPicker(
                     selection: Binding(get: { selectedVersion }, set: { selectVersion($0) }),
                 ) {

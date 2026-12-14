@@ -19,7 +19,8 @@ struct DependencySectionView: View {
                     VStack {
                         Text(dep.title)
                             .font(.headline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .lineLimit(1)
+                            .trailingDownloadPercent(state.downloadProgress[dep.id])
                         if let versions = state.versions[dep.id],
                            !versions.isEmpty {
                             CommonMenuPicker(

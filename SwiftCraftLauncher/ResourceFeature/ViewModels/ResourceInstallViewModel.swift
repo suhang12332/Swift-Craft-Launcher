@@ -50,6 +50,8 @@ final class ResourceInstallViewModel {
     var availableVersions: [ModrinthProjectDetailVersion] = []
     var dependencyState = DependencyState()
     var isDownloadingAll = false
+    /// Fractional progress (0...1) of the resource file currently downloading, or `nil` while unknown.
+    var downloadProgress: Double?
     var isLoadingVersions = false
     var mainVersionId = ""
 
@@ -196,6 +198,10 @@ final class ResourceInstallViewModel {
                 input: input,
                 onDependencyDownloadStart: { @Sendable _ in },
                 onDependencyDownloadFinish: { @Sendable _, _ in },
+                onMainDownloadProgress: self.progressHandler(),
+                onDependencyProgress: { depId in
+                    self.progressHandler(dependencyId: depId)
+                },
             )
             guard success else {
                 throw GlobalError.download(
@@ -221,6 +227,7 @@ final class ResourceInstallViewModel {
                 version: version,
                 gameInfo: game,
                 query: resourceType,
+                onProgress: self.progressHandler(),
             )
             guard success else {
                 throw GlobalError.download(
@@ -273,10 +280,12 @@ final class ResourceInstallViewModel {
         operation: @escaping @MainActor () async throws -> (fileName: String?, hash: String?),
     ) {
         isDownloadingAll = true
+        downloadProgress = nil
 
         installTasks.start(
             onFinish: { [weak self] in
                 self?.isDownloadingAll = false
+                self?.downloadProgress = nil
             },
             operation: { [weak self] in
                 guard let self else { return }
@@ -295,6 +304,22 @@ final class ResourceInstallViewModel {
                 }
             },
         )
+    }
+
+    /// 0...1 download fraction handler; a `dependencyId` writes to that dependency's row,
+    /// `nil` writes to the main title. Unknown totals (`NSURLSessionTransferSizeUnknown`) are skipped.
+    nonisolated private func progressHandler(dependencyId: String? = nil) -> @Sendable (Int64, Int64) -> Void {
+        { [weak self] bytesWritten, totalBytes in
+            guard totalBytes > 0 else { return }
+            let fraction = min(max(Double(bytesWritten) / Double(totalBytes), 0), 1)
+            Task { @MainActor in
+                if let dependencyId {
+                    self?.dependencyState.downloadProgress[dependencyId] = fraction
+                } else {
+                    self?.downloadProgress = fraction
+                }
+            }
+        }
     }
 
     private func handleError(_ error: Error, context: String) {
