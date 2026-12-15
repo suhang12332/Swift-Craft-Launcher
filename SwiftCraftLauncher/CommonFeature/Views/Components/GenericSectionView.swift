@@ -53,7 +53,7 @@ struct GenericSectionView<Item: Identifiable, ChipContent: View, OverflowContent
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             headerView
             if isLoading {
                 loadingPlaceholder
@@ -83,7 +83,6 @@ struct GenericSectionView<Item: Identifiable, ChipContent: View, OverflowContent
                     clearButton(action: clearAction)
                 }
             }
-            .padding(.bottom, SectionViewConstants.defaultHeaderBottomPadding)
         }
     }
 

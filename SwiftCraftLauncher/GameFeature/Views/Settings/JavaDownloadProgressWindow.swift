@@ -61,7 +61,7 @@ private struct DownloadItemView: View {
     let downloadState: JavaDownloadState?
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 16) {
             ZStack {
                 Image(systemName: icon)
                     .resizable()
@@ -88,7 +88,6 @@ private struct DownloadItemView: View {
                     }
                 }
             }
-            .padding(.leading, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

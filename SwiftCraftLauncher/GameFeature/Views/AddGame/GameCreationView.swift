@@ -80,9 +80,8 @@ struct GameCreationView: View {
 
     private var gameIconAndVersionSection: some View {
         FormSection {
-            HStack(alignment: .top, spacing: Constants.formSpacing) {
+            HStack(alignment: .top, spacing: Constants.formSpacing + 6) {
                 gameIconView
-                    .padding(.trailing, 6)
                 gameVersionAndLoaderView
             }
         }

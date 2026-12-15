@@ -26,7 +26,7 @@ struct StartupInfoSheetView: View {
             },
             body: {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 24) {
                         HStack {
                             Spacer()
                             if let appIcon = NSApplication.shared.applicationIconImage {
@@ -37,7 +37,6 @@ struct StartupInfoSheetView: View {
                             }
                             Spacer()
                         }
-                        .padding(.bottom, 8)
 
                         if let announcementData {
                             let placeholderPattern = /%(\d+\$)?@/

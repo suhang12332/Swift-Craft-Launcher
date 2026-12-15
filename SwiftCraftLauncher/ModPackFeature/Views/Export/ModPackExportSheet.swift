@@ -58,7 +58,7 @@ struct ModPackExportSheet: View {
     }
 
     private var bodyView: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 24) {
             if viewModel.exportState == .idle, let error = viewModel.exportError {
                 errorView(error: error)
             } else {
@@ -68,7 +68,6 @@ struct ModPackExportSheet: View {
             if viewModel.exportState == .exporting || viewModel.exportState == .completed,
                viewModel.exportProgress.scanProgress != nil || viewModel.exportProgress.copyProgress != nil {
                 progressItemsView
-                    .padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

@@ -18,9 +18,8 @@ struct OfflineAuthView: View {
     @State private var showErrorPopover: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 18) {
             playerInfoSection
-                .padding(.bottom, 10)
             playerNameInputSection
         }
     }
