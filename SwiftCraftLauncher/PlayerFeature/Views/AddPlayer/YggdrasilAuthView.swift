@@ -44,15 +44,15 @@ struct YggdrasilAuthView: View {
     }
 
     private var serverPickerSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("yggdrasil.server.select".localized())
-                .font(.headline)
-                .padding(.bottom, 4)
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("yggdrasil.server.select".localized())
+                    .font(.headline)
 
-            Text("yggdrasil.server.select.description".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .padding(.bottom, 10)
+                Text("yggdrasil.server.select.description".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
 
             Picker("yggdrasil.server.picker".localized(), selection: $viewModel.selectedOption) {
                 Text("yggdrasil.server.please_select".localized())

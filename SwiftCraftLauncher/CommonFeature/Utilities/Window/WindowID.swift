@@ -21,38 +21,35 @@ enum AuxiliaryWindowID: String, Identifiable, Hashable, Codable, CaseIterable {
     case skinPreview
     case failedResources
 
+    /// Per-window display and sizing configuration.
+    struct Configuration {
+        let titleKey: String
+        let size: CGSize
+        var sizesHeightToContent = false
+    }
+
     var id: String { rawValue }
 
-    var localizedTitle: String {
+    var configuration: Configuration {
         switch self {
         case .contributors:
-            "about.contributors".localized()
+            .init(titleKey: "about.contributors", size: CGSize(width: 280, height: 600))
         case .acknowledgements:
-            "about.acknowledgements".localized()
+            .init(titleKey: "about.acknowledgements", size: CGSize(width: 280, height: 600))
         case .javaDownload:
-            "global_resource.download".localized()
+            .init(
+                titleKey: "global_resource.download",
+                size: CGSize(width: 400, height: 110),
+                sizesHeightToContent: true,
+            )
         case .skinPreview:
-            "skin.preview".localized()
+            .init(titleKey: "skin.preview", size: CGSize(width: 1200, height: 800))
         case .failedResources:
-            "modpack.failed_resources.title".localized()
+            .init(
+                titleKey: "modpack.failed_resources.title",
+                size: CGSize(width: 460, height: 200),
+                sizesHeightToContent: true,
+            )
         }
-    }
-
-    var defaultSize: CGSize {
-        switch self {
-        case .contributors, .acknowledgements:
-            CGSize(width: 280, height: 600)
-        case .javaDownload:
-            CGSize(width: 400, height: 100)
-        case .skinPreview:
-            CGSize(width: 1200, height: 800)
-        case .failedResources:
-            CGSize(width: 460, height: 200)
-        }
-    }
-
-    /// Whether this window supports resizing, minimizing, and maximizing.
-    var allowsMaximizeAndMinimize: Bool {
-        false
     }
 }

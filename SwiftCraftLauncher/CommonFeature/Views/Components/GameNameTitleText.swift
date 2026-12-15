@@ -15,7 +15,7 @@ struct GameNameTitleText: View {
     var body: some View {
         let parts = formatKey.localized().components(separatedBy: "%@")
         Text(parts[0])
-            + Text(gameName).foregroundColor(.secondary)
+            + Text(gameName).foregroundStyle(.secondary)
             + Text(parts[1])
     }
 }

@@ -58,7 +58,7 @@ struct ModPackExportSheet: View {
     }
 
     private var bodyView: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 24) {
             if viewModel.exportState == .idle, let error = viewModel.exportError {
                 errorView(error: error)
             } else {
@@ -68,7 +68,6 @@ struct ModPackExportSheet: View {
             if viewModel.exportState == .exporting || viewModel.exportState == .completed,
                viewModel.exportProgress.scanProgress != nil || viewModel.exportProgress.copyProgress != nil {
                 progressItemsView
-                    .padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -78,8 +77,7 @@ struct ModPackExportSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("modpack.version".localized())
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.headline)
                 TextField("modpack.export.version.placeholder".localized(), text: $viewModel.modPackVersion)
                     .textFieldStyle(.roundedBorder)
                     .focusable(false)
@@ -87,8 +85,7 @@ struct ModPackExportSheet: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("modpack.export.summary".localized())
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.headline)
                 TextField("modpack.export.summary.placeholder".localized(), text: $viewModel.summary)
                     .textFieldStyle(.roundedBorder)
                     .focused($isSummaryFocused)
@@ -96,8 +93,7 @@ struct ModPackExportSheet: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("version.directory.tree".localized())
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.headline)
                 FileTreeView(
                     rootURL: AppPaths.profileDirectory(gameName: gameInfo.gameName),
                 ) { urls in
@@ -172,16 +168,18 @@ struct ModPackExportSheet: View {
 
     private func errorView(error: String) -> some View {
         VStack(spacing: 16) {
-            Image(systemName: "xmark.circle.fill")
-                .foregroundColor(.red)
+            Image(systemName: "square.and.arrow.up.trianglebadge.exclamationmark")
                 .font(.system(size: 48))
+                .symbolRenderingMode(.multicolor)
+                .foregroundStyle(.secondary)
+                .symbolVariant(.none)
 
             Text("modpack.export.failed".localized())
                 .font(.headline)
 
             Text(error)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding()

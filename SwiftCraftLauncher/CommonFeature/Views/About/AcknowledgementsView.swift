@@ -16,15 +16,17 @@ public struct AcknowledgementsView: View {
     public init() { }
 
     public var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 16) {
-                if viewModel.isLoading {
-                    LoadingPlaceholderView()
-                } else {
-                    librariesContent
+        Group {
+            if viewModel.isLoading {
+                LoadingPlaceholderView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 16) {
+                        librariesContent
+                    }
                 }
             }
-            .padding(.vertical, 8)
         }
         .onAppear {
             viewModel.load()
@@ -35,10 +37,9 @@ public struct AcknowledgementsView: View {
     }
 
     @ViewBuilder private var librariesContent: some View {
-        if viewModel.loadFailed {
-            errorView
-        } else if !viewModel.libraries.isEmpty {
+        if !viewModel.libraries.isEmpty {
             librariesList
+                .padding(.horizontal)
         }
     }
 
@@ -49,7 +50,6 @@ public struct AcknowledgementsView: View {
 
                 if library.id != viewModel.libraries.last?.id {
                     Divider()
-                        .padding(.horizontal, 16)
                 }
             }
         }
@@ -74,11 +74,11 @@ public struct AcknowledgementsView: View {
                 Text(library.name)
                     .font(.body)
                     .fontWeight(.medium)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
 
                 Text(library.description)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -89,17 +89,16 @@ public struct AcknowledgementsView: View {
 
             Image(systemName: "globe")
                 .font(.title3)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .contentShape(Rectangle())
+        .contentShape(.rect)
     }
 
     private func descriptionPopover(description: String) -> some View {
         VStack(alignment: .leading) {
             Text(description)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .lineLimit(nil)
                 .multilineTextAlignment(.leading)
@@ -114,13 +113,13 @@ public struct AcknowledgementsView: View {
                 avatarImage(for: phase)
             }
             .frame(width: avatarSize, height: avatarSize)
-            .cornerRadius(avatarCornerRadius)
+            .clipShape(.rect(cornerRadius: avatarCornerRadius))
             .clipped()
             .removeURLCacheOnDisappear(for: url)
         } else {
             AvatarPlaceholderView()
                 .frame(width: avatarSize, height: avatarSize)
-                .cornerRadius(avatarCornerRadius)
+                .clipShape(.rect(cornerRadius: avatarCornerRadius))
         }
     }
 
@@ -138,18 +137,5 @@ public struct AcknowledgementsView: View {
         @unknown default:
             AvatarPlaceholderView()
         }
-    }
-
-    private var errorView: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle")
-                .foregroundColor(.orange)
-                .font(.title2)
-            Text("error.download.network_request_failed".localized())
-                .foregroundColor(.secondary)
-                .font(.caption)
-        }
-        .frame(maxWidth: .infinity, minHeight: 100)
-        .padding()
     }
 }

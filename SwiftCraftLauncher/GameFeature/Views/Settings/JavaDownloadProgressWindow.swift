@@ -16,31 +16,36 @@ struct JavaDownloadProgressWindow: View {
     private var dismiss
 
     var body: some View {
-        VStack {
+        VStack(spacing: 16) {
             if downloadState.hasError {
                 DownloadItemView(
-                    icon: "exclamationmark.triangle.fill",
+                    icon: "xmark.circle",
                     title: downloadState.version,
                     status: .error,
-                    onCancel: {
-                        container.system.javaDownloadManager.retryDownload()
-                    },
                     downloadState: downloadState,
                 )
             } else if downloadState.isDownloading {
                 DownloadItemView(
-                    icon: "cup.and.saucer.fill",
+                    icon: "arrowshape.down.circle",
                     title: downloadState.version,
                     status: .downloading(progress: downloadState.progress),
-                    onCancel: {
-                        container.system.javaDownloadManager.cancelDownload()
-                    },
                     downloadState: downloadState,
                 )
             }
+
+            DownloadFooterView(
+                downloadState: downloadState,
+                onCancel: {
+                    container.system.javaDownloadManager.cancelDownload()
+                },
+                onRetry: {
+                    container.system.javaDownloadManager.retryDownload()
+                },
+            )
         }
         .padding()
-        .frame(width: AuxiliaryWindowID.javaDownload.defaultSize.width, height: AuxiliaryWindowID.javaDownload.defaultSize.height)
+        .padding(.horizontal)
+        .frame(width: AuxiliaryWindowID.javaDownload.configuration.size.width)
         .onAppear {
             container.system.javaDownloadManager.setDismissCallback {
                 dismiss()
@@ -49,31 +54,31 @@ struct JavaDownloadProgressWindow: View {
     }
 }
 
-/// A single download item row with icon, progress, and action button.
+/// A single download item row with icon and progress.
 private struct DownloadItemView: View {
     let icon: String
     let title: String
     let status: DownloadStatus
-    let onCancel: () -> Void
     let downloadState: JavaDownloadState?
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 16) {
             ZStack {
                 Image(systemName: icon)
-                    .font(.title)
-                    .foregroundColor(iconColor)
+                    .resizable()
+                    .foregroundStyle(Color.accentColor)
+                    .scaledToFit()
+                    .frame(width: 42, height: 42)
             }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(title)
                         .font(.headline)
-                        .foregroundColor(.primary)
                     Spacer()
                     Text("\(Int((downloadState?.progress ?? 0) * 100))%")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
 
                 if case let .downloading(progress) = status {
@@ -84,40 +89,39 @@ private struct DownloadItemView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
 
-            Button(action: onCancel) {
-                Image(systemName: buttonIcon)
-                    .foregroundColor(buttonColor)
+/// The bottom action bar with cancel and download/retry buttons.
+private struct DownloadFooterView: View {
+    let downloadState: JavaDownloadState
+    let onCancel: () -> Void
+    let onRetry: () -> Void
+
+    var body: some View {
+        HStack {
+            Button("common.cancel".localized()) {
+                onCancel()
             }
-            .buttonStyle(.plain)
-        }
-        .padding(.vertical, 8)
-    }
+            .keyboardShortcut(.cancelAction)
 
-    private var iconColor: Color {
-        switch status {
-        case .error:
-            return .red
-        default:
-            return .accentColor
-        }
-    }
+            Spacer()
 
-    private var buttonIcon: String {
-        switch status {
-        case .downloading, .completed, .cancelled:
-            return "xmark.circle.fill"
-        case .error:
-            return "arrow.clockwise.circle.fill"
-        }
-    }
-
-    private var buttonColor: Color {
-        switch status {
-        case .downloading, .completed, .cancelled:
-            return .secondary
-        case .error:
-            return .blue
+            Button {
+                onRetry()
+            } label: {
+                HStack {
+                    if downloadState.isDownloading {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Text(downloadState.hasError ? "addplayer.auth.retry".localized() : "global_resource.download".localized())
+                    }
+                }
+            }
+            .keyboardShortcut(.defaultAction)
+            .disabled(downloadState.isDownloading || downloadState.version.isEmpty)
         }
     }
 }
@@ -125,7 +129,5 @@ private struct DownloadItemView: View {
 /// Represents the current state of a download operation.
 enum DownloadStatus {
     case downloading(progress: Double)
-    case completed
     case error
-    case cancelled
 }

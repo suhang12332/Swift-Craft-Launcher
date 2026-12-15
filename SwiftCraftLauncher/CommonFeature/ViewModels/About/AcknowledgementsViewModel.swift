@@ -13,7 +13,6 @@ import Foundation
 final class AcknowledgementsViewModel {
     var libraries: [OpenSourceLibrary] = []
     var isLoading: Bool = true
-    var loadFailed: Bool = false
 
     private var loadTask: Task<Void, Never>?
 
@@ -24,7 +23,6 @@ final class AcknowledgementsViewModel {
         loadTask?.cancel()
 
         isLoading = true
-        loadFailed = false
 
         loadTask = Task { [weak self] in
             guard let self else { return }
@@ -36,12 +34,11 @@ final class AcknowledgementsViewModel {
 
                 libraries = decodedLibraries
                 isLoading = false
-                loadFailed = false
                 AppLog.common.info("Successfully loaded \(decodedLibraries.count) libraries from GitHubService")
             } catch {
                 guard !Task.isCancelled else { return }
                 AppLog.common.error("Failed to load libraries from GitHubService: \(error.localizedDescription)")
-                loadFailed = true
+                DIContainer.shared.core.errorHandler.handle(error)
                 isLoading = false
             }
         }
@@ -54,7 +51,6 @@ final class AcknowledgementsViewModel {
 
         libraries = []
         isLoading = true
-        loadFailed = false
     }
 }
 

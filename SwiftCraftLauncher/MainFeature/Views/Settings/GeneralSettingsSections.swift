@@ -17,9 +17,7 @@ struct GeneralSettingsLanguageRow: View {
                 SystemSettings.open(AppConstants.SystemSettingsDeepLinks.localizationApps)
             } label: {
                 Text(languageManager.selectedLanguageDisplayName)
-                    .foregroundColor(.primary)
                     .lineLimit(1)
-                    .foregroundColor(.primary)
             }
             .help("settings.language.picker".localized())
         }

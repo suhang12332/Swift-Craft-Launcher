@@ -53,7 +53,7 @@ struct GenericSectionView<Item: Identifiable, ChipContent: View, OverflowContent
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             headerView
             if isLoading {
                 loadingPlaceholder
@@ -83,7 +83,6 @@ struct GenericSectionView<Item: Identifiable, ChipContent: View, OverflowContent
                     clearButton(action: clearAction)
                 }
             }
-            .padding(.bottom, SectionViewConstants.defaultHeaderBottomPadding)
         }
     }
 
@@ -111,7 +110,7 @@ struct GenericSectionView<Item: Identifiable, ChipContent: View, OverflowContent
     private func clearButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: "xmark.circle.fill")
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
         .buttonStyle(.plain)
         .help("filter.clear".localized())

@@ -37,7 +37,7 @@ struct ContributorCardView: View {
                                     ? .semibold : .regular,
                             ),
                         )
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                 }
 
                 HStack(spacing: 4) {
@@ -45,17 +45,16 @@ struct ContributorCardView: View {
 
                     Text(contributionsText)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
 
             Spacer()
             Image(systemName: "globe")
                 .font(.title3)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
+        .padding(.vertical, 12)
+        .contentShape(.rect)
     }
 }

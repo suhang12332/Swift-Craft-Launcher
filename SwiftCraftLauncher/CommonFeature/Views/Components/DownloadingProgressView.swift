@@ -24,18 +24,17 @@ struct DownloadingProgressView: View {
 
             Text(title)
                 .font(.headline)
-                .foregroundColor(.primary)
 
             Text(subtitle)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             let downloadedSize = ByteCountFormatter.string(fromByteCount: progress, countStyle: .file)
             let totalSuffix = totalSize > 0 ? " / " + ByteCountFormatter.string(fromByteCount: totalSize, countStyle: .file) : ""
             Text(downloadedSize + totalSuffix)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
         .padding()
     }

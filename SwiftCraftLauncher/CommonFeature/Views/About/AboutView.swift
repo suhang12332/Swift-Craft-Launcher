@@ -26,7 +26,7 @@ public struct AboutView: View {
             contentSection
             footerSection
         }
-        .padding(.vertical, 16)
+        .padding(.vertical)
         .frame(width: 300, height: 600)
     }
 
@@ -40,7 +40,7 @@ public struct AboutView: View {
     private var footerSection: some View {
         VStack(spacing: 4) {
             Text(copyright)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .font(.caption2)
         }
     }
@@ -58,7 +58,6 @@ public struct AboutView: View {
                 .multilineTextAlignment(.center)
 
             Text(String(format: "about.version.format".localized(), appVersion, buildNumber))
-                .foregroundColor(.primary)
                 .font(.caption2)
         }
     }

@@ -75,11 +75,10 @@ struct CustomVersionPicker: View {
                         ? "game.form.version.placeholder".localized()
                         : selected,
                 )
-                .foregroundColor(.primary)
                 .padding(.horizontal, 6)
                 Spacer()
             }
-            .contentShape(Rectangle())
+            .contentShape(.rect)
         }
         .onTapGesture {
             if !availableVersions.isEmpty {

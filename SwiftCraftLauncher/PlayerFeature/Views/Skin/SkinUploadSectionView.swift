@@ -70,10 +70,10 @@ struct SkinUploadSectionView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("skin.upload.drop_hint".localized())
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Text("skin.upload.format_hint".localized())
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 4)
                 Spacer()

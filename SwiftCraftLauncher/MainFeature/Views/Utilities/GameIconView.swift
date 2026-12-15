@@ -32,7 +32,7 @@ struct GameIconView: View {
                             .interpolation(.none)
                             .scaledToFit()
                             .frame(width: 16, height: 16)
-                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                            .clipShape(.rect(cornerRadius: 4))
                     case .failure:
                         iconPlaceholder
                     @unknown default:
@@ -48,14 +48,14 @@ struct GameIconView: View {
     }
 
     private var iconPlaceholder: some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        RoundedRectangle.rect(cornerRadius: 4, style: .continuous)
             .fill(Color.secondary.opacity(0.12))
             .overlay {
                 Image(systemName: "photo.badge.plus")
                     .symbolRenderingMode(.multicolor)
                     .symbolVariant(.none)
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .frame(width: 16, height: 16)
     }

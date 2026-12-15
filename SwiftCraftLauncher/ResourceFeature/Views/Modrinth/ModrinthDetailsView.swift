@@ -21,10 +21,9 @@ struct ModrinthDetailsSection: View, Equatable {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("project.info.details".localized())
                 .font(.headline)
-                .padding(.bottom, 4)
 
             if isLoading {
                 CategorySectionSkeletonView(count: 3)

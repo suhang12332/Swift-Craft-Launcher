@@ -86,12 +86,12 @@ struct FilterChipLabel: View, Equatable {
             .padding(.horizontal, 8)
             .padding(.vertical, verticalPadding)
             .background(
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle.rect(cornerRadius: 4)
                     .fill(backgroundColor),
             )
             .foregroundStyle(isSelected ? .white : .primary)
             .overlay(
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle.rect(cornerRadius: 4)
                     .stroke(borderColor, lineWidth: 1),
             )
     }
@@ -101,7 +101,7 @@ struct FilterChipLabel: View, Equatable {
             HStack(spacing: 4) {
                 Image(systemName: iconName)
                     .font(.caption)
-                    .foregroundColor(iconColor ?? (isSelected ? .white : .primary))
+                    .foregroundStyle(iconColor ?? (isSelected ? Color.white : Color.primary))
                 text
             }
         } else {

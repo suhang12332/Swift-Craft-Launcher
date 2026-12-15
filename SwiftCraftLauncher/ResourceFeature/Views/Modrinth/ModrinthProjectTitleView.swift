@@ -51,7 +51,7 @@ struct ModrinthProjectTitleView: View {
                 if !description.isEmpty {
                     Text(description)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(ModrinthConstants.UIConstants.descriptionLineLimit)
                 }
             },
@@ -87,7 +87,7 @@ struct ModrinthProjectTitleView: View {
                 }
                 .removeURLCacheOnDisappear(for: url)
                 .frame(width: iconSize, height: iconSize)
-                .cornerRadius(ModrinthConstants.UIConstants.cornerRadius)
+                .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
                 .clipped()
             } else {
                 ModrinthDetailCardPlaceholderIcon(

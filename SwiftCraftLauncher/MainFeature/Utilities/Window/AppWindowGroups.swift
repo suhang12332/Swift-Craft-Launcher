@@ -48,17 +48,17 @@ private struct AuxiliaryWindowScene: View {
                     .environment(gameRepository)
             }
         }
-        .navigationTitle(windowID.localizedTitle)
+        .navigationTitle(windowID.configuration.titleKey.localized())
         .preferredColorScheme(container.ui.themeManager.preferredColorScheme)
         .frame(
-            minWidth: windowID.defaultSize.width,
-            idealWidth: windowID.defaultSize.width,
-            minHeight: windowID.defaultSize.height,
-            idealHeight: windowID.defaultSize.height,
+            minWidth: windowID.configuration.size.width,
+            idealWidth: windowID.configuration.size.width,
+            minHeight: windowID.configuration.sizesHeightToContent ? nil : windowID.configuration.size.height,
+            idealHeight: windowID.configuration.sizesHeightToContent ? nil : windowID.configuration.size.height,
         )
         .background(
             WindowAccessor { window in
-                WindowStyleHelper.configureAuxiliaryWindow(window, for: windowID)
+                WindowStyleHelper.configureAuxiliaryWindow(window)
             },
         )
         .onAppear {

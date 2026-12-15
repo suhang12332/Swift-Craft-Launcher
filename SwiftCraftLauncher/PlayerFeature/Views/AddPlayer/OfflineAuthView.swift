@@ -18,31 +18,31 @@ struct OfflineAuthView: View {
     @State private var showErrorPopover: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 18) {
             playerInfoSection
-                .padding(.bottom, 10)
             playerNameInputSection
         }
     }
 
     private var playerInfoSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("addplayer.info.title".localized())
                 .font(.headline)
-                .padding(.bottom, 4)
 
-            Text("addplayer.info.line1".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Text("addplayer.info.line2".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Text("addplayer.info.line3".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Text("addplayer.info.line4".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("addplayer.info.line1".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text("addplayer.info.line2".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text("addplayer.info.line3".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text("addplayer.info.line4".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

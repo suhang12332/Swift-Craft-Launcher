@@ -73,7 +73,7 @@ struct ModrinthDetailCardPlaceholderIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .cornerRadius(ModrinthConstants.UIConstants.cornerRadius)
+        .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
     }
 }
 
@@ -137,7 +137,7 @@ struct ModrinthDetailCardView: View {
                 width: ModrinthConstants.UIConstants.iconSize,
                 height: ModrinthConstants.UIConstants.iconSize,
             )
-            .cornerRadius(ModrinthConstants.UIConstants.cornerRadius)
+            .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
             .clipped()
         } else {
             ModrinthDetailCardPlaceholderIcon()
@@ -152,14 +152,14 @@ struct ModrinthDetailCardView: View {
             if type {
                 Text("by \(project.author)")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             if !type, let fileName = project.fileName {
                 Text(displayFileName(fileName))
                     .font(.subheadline)
                     .bold()
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
         }
@@ -175,7 +175,7 @@ struct ModrinthDetailCardView: View {
         Text(project.description)
             .font(.subheadline)
             .lineLimit(ModrinthConstants.UIConstants.descriptionLineLimit)
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
     }
 
     private var tagsView: some View {
@@ -263,7 +263,7 @@ struct ModrinthDetailCardTagView: View {
             .padding(.horizontal, ModrinthConstants.UIConstants.tagHorizontalPadding)
             .padding(.vertical, ModrinthConstants.UIConstants.tagVerticalPadding)
             .background(Color.gray.opacity(0.15))
-            .cornerRadius(ModrinthConstants.UIConstants.tagCornerRadius)
+            .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.tagCornerRadius))
     }
 }
 
@@ -285,10 +285,10 @@ struct ModrinthDetailCardInfoRowView: View {
         HStack(spacing: 2) {
             Image(systemName: icon)
                 .imageScale(.small)
-                .foregroundColor(iconColor)
+                .foregroundStyle(iconColor ?? Color.primary)
             Text(text)
         }
         .font(font)
-        .foregroundColor(.secondary)
+        .foregroundStyle(.secondary)
     }
 }

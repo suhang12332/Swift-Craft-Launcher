@@ -11,7 +11,6 @@ import SwiftUI
 enum SectionViewConstants {
     static let defaultMaxHeight: CGFloat = 235
     static let defaultVerticalPadding: CGFloat = 4
-    static let defaultHeaderBottomPadding: CGFloat = 4
 
     static let defaultPlaceholderCount: Int = 5
 

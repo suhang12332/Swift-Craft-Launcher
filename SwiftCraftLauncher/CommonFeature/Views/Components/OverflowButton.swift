@@ -32,7 +32,7 @@ struct OverflowButton<Content: View>: View {
                 .padding(.horizontal, 4)
                 .padding(.vertical, 2)
                 .background(Color.gray.opacity(0.15))
-                .cornerRadius(4)
+                .clipShape(.rect(cornerRadius: 4))
         }
         .buttonStyle(.plain)
         .popover(isPresented: $isPresented, arrowEdge: .leading) {

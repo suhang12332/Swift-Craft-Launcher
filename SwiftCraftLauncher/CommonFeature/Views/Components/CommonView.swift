@@ -18,12 +18,12 @@ func errorView(_ error: GlobalError) -> some View {
 
 @MainActor
 func emptyDropBackground() -> some View {
-    RoundedRectangle(cornerRadius: 12)
+    RoundedRectangle.rect(cornerRadius: 12)
         .fill(Color.gray.opacity(0.05))
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle.rect(cornerRadius: 12)
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: [5, 5]))
-                .foregroundColor(.secondary.opacity(0.5)),
+                .foregroundStyle(.secondary.opacity(0.5)),
         )
 }
 
@@ -85,7 +85,7 @@ struct DirectorySettingRow<Accessory: View>: View {
             }
             Text(description)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
     }
 }
@@ -143,7 +143,7 @@ struct PathBreadcrumbView: View {
                 Image(nsImage: icon)
                     .resizable()
                     .frame(width: 16, height: 16)
-                    .cornerRadius(3)
+                    .clipShape(.rect(cornerRadius: 3))
                 Text(components[idx])
                     .font(.body)
             }
@@ -155,7 +155,6 @@ struct PathBreadcrumbView: View {
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .bold()
-                        .foregroundColor(.primary)
                         .padding(.horizontal, 6)
                 }
                 segmentView(idx: idx)
@@ -165,19 +164,16 @@ struct PathBreadcrumbView: View {
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .bold()
-                        .foregroundColor(.primary)
                         .padding(.horizontal, 6)
                 }
                 Text("…")
                     .font(.body)
-                    .foregroundColor(.primary)
             }
             ForEach(startTail ..< count, id: \.self) { idx in
                 if idx > headCount || (showEllipsis && idx == startTail) {
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .bold()
-                        .foregroundColor(.primary)
                         .padding(.horizontal, 6)
                 }
                 segmentView(idx: idx)

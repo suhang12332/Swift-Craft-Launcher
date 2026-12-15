@@ -78,42 +78,44 @@ struct GameLoaderUpdateView: View {
     }
 
     private var repairInfoSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("game.repair.rules.header".localized())
                 .font(.headline)
-                .padding(.bottom, 4)
 
-            Text("game.repair.rules.rule.1".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("game.repair.rules.rule.1".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
-            Text("game.repair.rules.rule.2".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                Text("game.repair.rules.rule.2".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
-            Text("game.repair.rules.rule.3".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                Text("game.repair.rules.rule.3".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
     private var currentInfoSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("game.loader.update.rules.header".localized())
                 .font(.headline)
-                .padding(.bottom, 4)
 
-            Text("game.loader.update.rules.rule.1".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("game.loader.update.rules.rule.1".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
-            Text("game.loader.update.rules.rule.2".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                Text("game.loader.update.rules.rule.2".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
-            Text("game.loader.update.rules.rule.3".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                Text("game.loader.update.rules.rule.3".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

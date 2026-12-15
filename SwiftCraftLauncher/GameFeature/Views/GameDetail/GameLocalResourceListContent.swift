@@ -35,7 +35,7 @@ struct GameLocalResourceListContent: View {
             .padding(.vertical, ModrinthConstants.UIConstants.verticalPadding)
             .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
             .listRowSeparator(.hidden)
-            .contentShape(Rectangle())
+            .contentShape(.rect)
             .onTapGesture {
                 if query != ResourceType.minecraftJavaServer.rawValue,
                    !mod.projectId.hasPrefix("local_"),

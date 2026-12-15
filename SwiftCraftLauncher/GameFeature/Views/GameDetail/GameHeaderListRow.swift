@@ -45,7 +45,7 @@ struct GameHeaderListRow: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 400, alignment: .leading)
-                    .contentShape(Rectangle())
+                    .contentShape(.rect)
                     .onTapGesture {
                         viewModel.newName = game.gameName
                         showRenamePopover = true
@@ -58,7 +58,7 @@ struct GameHeaderListRow: View {
                 HStack(spacing: 8) {
                     Label(game.gameVersion, systemImage: "gamecontroller.fill")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Divider().frame(height: 14)
                     Label(
                         game.modVersion.isEmpty
@@ -67,7 +67,7 @@ struct GameHeaderListRow: View {
                         systemImage: "puzzlepiece.extension.fill",
                     )
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     Divider().frame(height: 14)
                     Label(
                         game.lastPlayed.formatted(
@@ -76,7 +76,7 @@ struct GameHeaderListRow: View {
                         systemImage: "clock.fill",
                     )
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -124,7 +124,7 @@ struct GameHeaderListRow: View {
                 defaultIcon
             }
         }
-        .contentShape(Rectangle())
+        .contentShape(.rect)
         .onTapGesture {
             onIconTap?()
         }
@@ -164,19 +164,19 @@ struct GameHeaderListRow: View {
         let innerCornerRadius = innerSize * Self.iconCornerRadiusRatio
         let outerCornerRadius = Self.iconSize * Self.iconCornerRadiusRatio
 
-        return RoundedRectangle(cornerRadius: innerCornerRadius, style: .continuous)
+        return RoundedRectangle.rect(cornerRadius: innerCornerRadius, style: .continuous)
             .fill(Color.secondary.opacity(0.12))
             .overlay {
                 Image(systemName: "photo.badge.plus")
                     .symbolRenderingMode(.multicolor)
                     .symbolVariant(.none)
                     .font(.title3)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .frame(width: innerSize, height: innerSize)
             .padding(padding)
             .frame(width: Self.iconSize, height: Self.iconSize)
-            .clipShape(RoundedRectangle(cornerRadius: outerCornerRadius, style: .continuous))
+            .clipShape(.rect(cornerRadius: outerCornerRadius, style: .continuous))
     }
 
     @ViewBuilder
@@ -191,9 +191,9 @@ struct GameHeaderListRow: View {
             .interpolation(.none)
             .scaledToFill()
             .frame(width: innerSize, height: innerSize)
-            .clipShape(RoundedRectangle(cornerRadius: innerCornerRadius, style: .continuous))
+            .clipShape(.rect(cornerRadius: innerCornerRadius, style: .continuous))
             .padding(padding)
             .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: outerCornerRadius, style: .continuous))
+            .clipShape(.rect(cornerRadius: outerCornerRadius, style: .continuous))
     }
 }

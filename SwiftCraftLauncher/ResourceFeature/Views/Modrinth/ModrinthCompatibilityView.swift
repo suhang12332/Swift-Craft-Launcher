@@ -174,10 +174,9 @@ private struct PlatformSupportSection: View {
     let serverSide: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("platform.support".localized())
                 .font(.headline)
-                .padding(.bottom, SectionViewConstants.defaultHeaderBottomPadding)
 
             ContentWithOverflow(
                 items: [

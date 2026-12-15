@@ -71,11 +71,10 @@ struct ModPackInstallView: View {
 
             Text("modpack.processing.title".localized())
                 .font(.headline)
-                .foregroundColor(.primary)
 
             Text(viewModel.processingSubtitleKey.localized())
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding()
@@ -107,25 +106,25 @@ struct ModPackInstallView: View {
     }
 
     private var urlInfoSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("modpack.url_download.title".localized())
                 .font(.headline)
-                .padding(.bottom, 4)
 
             Text("modpack.url_download.info".localized())
                 .font(.subheadline)
-                .foregroundColor(.secondary)
-                .padding(.bottom, 4)
+                .foregroundStyle(.secondary)
 
-            Text("modpack.url_download.example.modrinth".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Text("modpack.url_download.example.curseforge".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Text("modpack.url_download.example.other".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("modpack.url_download.example.modrinth".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text("modpack.url_download.example.curseforge".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text("modpack.url_download.example.other".localized())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -171,21 +170,21 @@ struct ModPackInstallView: View {
         HStack(spacing: 8) {
             Label(viewModel.modPackVersion, systemImage: "text.document.fill")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
 
             Divider()
                 .frame(height: 14)
 
             Label(viewModel.gameVersion, systemImage: "gamecontroller.fill")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
 
             Divider()
                 .frame(height: 14)
 
             Label(viewModel.loaderInfo, systemImage: "puzzlepiece.extension.fill")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -244,7 +243,7 @@ struct ModPackInstallView: View {
 
             Text(message)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding()

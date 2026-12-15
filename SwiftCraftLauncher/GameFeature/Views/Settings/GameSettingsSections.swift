@@ -126,7 +126,7 @@ struct GameSettingsConcurrentDownloadsRow: View {
 
                 Text("\(Int(draft.rounded()))")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize()
             }
             .frame(width: 200)

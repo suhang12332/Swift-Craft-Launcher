@@ -10,6 +10,8 @@
 import SwiftUI
 
 struct SwiftCraftLauncherAppCommands: Commands {
+    let gameRepository: GameRepository
+
     @CommandsBuilder var body: some Commands {
         if DIContainer.shared.system.sparkleUpdateService.updateAvailable {
             CommandMenu(String(format: "menu.update.released.title".localized(), DIContainer.shared.system.sparkleUpdateService.versionString)) {
@@ -37,6 +39,15 @@ struct SwiftCraftLauncherAppCommands: Commands {
             Button("settings.game.clear_app_cache.label".localized()) {
                 Task.detached(priority: .utility) {
                     DIContainer.shared.core.appCacheManager.clearAll()
+                }
+            }
+
+            Button("settings.game.clear_corrupted_games.label".localized()) {
+                for name in gameRepository.corruptedGames {
+                    DIContainer.shared.core.gameActionManager.deleteCorruptedGame(
+                        name: name,
+                        gameRepository: gameRepository,
+                    )
                 }
             }
         }

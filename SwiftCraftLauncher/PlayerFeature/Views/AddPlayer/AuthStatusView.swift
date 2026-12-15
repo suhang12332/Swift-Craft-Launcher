@@ -20,13 +20,13 @@ struct AuthStatusView: View {
                 .font(.system(size: 46))
                 .symbolRenderingMode(.multicolor)
                 .symbolVariant(.none)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             Text(titleKey.localized())
                 .font(.headline)
                 .multilineTextAlignment(.center)
             Text(subtitleKey.localized())
                 .font(subtitleFont)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
     }
@@ -44,21 +44,21 @@ struct AuthErrorView: View {
                 .font(.system(size: 46))
                 .symbolRenderingMode(.multicolor)
                 .symbolVariant(.none)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
 
             Text("minecraft.auth.failed".localized())
                 .font(.headline)
-                .foregroundColor(.red)
+                .foregroundStyle(.red)
 
             Text(message)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             if let hint {
                 Text(hint)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
         }
@@ -74,12 +74,12 @@ struct AuthProcessingView: View {
 
             Text("minecraft.auth.processing.title".localized())
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             Text("minecraft.auth.processing.subtitle".localized())
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
     }
