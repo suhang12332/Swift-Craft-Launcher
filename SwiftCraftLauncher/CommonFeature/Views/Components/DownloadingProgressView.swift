@@ -24,7 +24,6 @@ struct DownloadingProgressView: View {
 
             Text(title)
                 .font(.headline)
-                .foregroundColor(.primary)
 
             Text(subtitle)
                 .font(.subheadline)

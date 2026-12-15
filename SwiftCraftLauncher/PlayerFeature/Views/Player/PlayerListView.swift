@@ -49,7 +49,6 @@ private struct PlayerSelectorLabel: View {
             HStack(spacing: 8) {
                 PlayerAvatarView(player: selectedPlayer, size: 32)
                 Text(selectedPlayer.name)
-                    .foregroundColor(.primary)
                     .font(.headline)
                     .lineLimit(1)
             }

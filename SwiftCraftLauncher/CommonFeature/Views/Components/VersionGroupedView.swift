@@ -53,7 +53,6 @@ struct VersionGroupedView: View {
         VStack(alignment: .leading, spacing: Constants.itemSpacing) {
             Text(group.key)
                 .font(.headline.bold())
-                .foregroundColor(.primary)
 
             FlowLayout {
                 ForEach(group.items) { item in

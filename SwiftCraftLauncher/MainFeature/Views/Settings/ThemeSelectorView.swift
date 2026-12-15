@@ -32,7 +32,6 @@ struct ThemeSelectorLabel: View {
             ForEach(ThemeMode.allCases, id: \.self) { theme in
                 Text(theme.localizedName)
                     .font(.callout)
-                    .foregroundColor(.primary)
                     .frame(minWidth: 60, alignment: .center)
             }
         }

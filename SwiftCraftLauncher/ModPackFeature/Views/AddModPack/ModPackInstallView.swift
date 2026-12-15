@@ -71,7 +71,6 @@ struct ModPackInstallView: View {
 
             Text("modpack.processing.title".localized())
                 .font(.headline)
-                .foregroundColor(.primary)
 
             Text(viewModel.processingSubtitleKey.localized())
                 .font(.subheadline)

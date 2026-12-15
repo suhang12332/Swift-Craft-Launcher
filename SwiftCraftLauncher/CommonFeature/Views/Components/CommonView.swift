@@ -155,7 +155,6 @@ struct PathBreadcrumbView: View {
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .bold()
-                        .foregroundColor(.primary)
                         .padding(.horizontal, 6)
                 }
                 segmentView(idx: idx)
@@ -165,19 +164,16 @@ struct PathBreadcrumbView: View {
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .bold()
-                        .foregroundColor(.primary)
                         .padding(.horizontal, 6)
                 }
                 Text("…")
                     .font(.body)
-                    .foregroundColor(.primary)
             }
             ForEach(startTail ..< count, id: \.self) { idx in
                 if idx > headCount || (showEllipsis && idx == startTail) {
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .bold()
-                        .foregroundColor(.primary)
                         .padding(.horizontal, 6)
                 }
                 segmentView(idx: idx)

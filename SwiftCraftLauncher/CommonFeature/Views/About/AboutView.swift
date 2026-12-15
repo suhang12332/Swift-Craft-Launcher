@@ -58,7 +58,6 @@ public struct AboutView: View {
                 .multilineTextAlignment(.center)
 
             Text(String(format: "about.version.format".localized(), appVersion, buildNumber))
-                .foregroundColor(.primary)
                 .font(.caption2)
         }
     }
