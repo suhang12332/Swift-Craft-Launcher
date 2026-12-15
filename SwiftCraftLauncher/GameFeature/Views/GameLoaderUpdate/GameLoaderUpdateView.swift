@@ -85,15 +85,15 @@ struct GameLoaderUpdateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("game.repair.rules.rule.1".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
 
                 Text("game.repair.rules.rule.2".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
 
                 Text("game.repair.rules.rule.3".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -106,15 +106,15 @@ struct GameLoaderUpdateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("game.loader.update.rules.rule.1".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
 
                 Text("game.loader.update.rules.rule.2".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
 
                 Text("game.loader.update.rules.rule.3".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
     }

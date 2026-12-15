@@ -179,7 +179,7 @@ struct ModPackExportSheet: View {
 
             Text(error)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding()

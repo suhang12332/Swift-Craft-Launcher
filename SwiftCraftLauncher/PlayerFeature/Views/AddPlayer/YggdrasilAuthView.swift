@@ -51,7 +51,7 @@ struct YggdrasilAuthView: View {
 
                 Text("yggdrasil.server.select.description".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
 
             Picker("yggdrasil.server.picker".localized(), selection: $viewModel.selectedOption) {

@@ -23,7 +23,7 @@ func emptyDropBackground() -> some View {
         .overlay(
             RoundedRectangle(cornerRadius: 12)
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: [5, 5]))
-                .foregroundColor(.secondary.opacity(0.5)),
+                .foregroundStyle(.secondary.opacity(0.5)),
         )
 }
 
@@ -85,7 +85,7 @@ struct DirectorySettingRow<Accessory: View>: View {
             }
             Text(description)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
     }
 }

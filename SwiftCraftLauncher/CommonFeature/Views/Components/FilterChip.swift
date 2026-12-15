@@ -101,7 +101,7 @@ struct FilterChipLabel: View, Equatable {
             HStack(spacing: 4) {
                 Image(systemName: iconName)
                     .font(.caption)
-                    .foregroundColor(iconColor ?? (isSelected ? .white : .primary))
+                    .foregroundStyle(iconColor ?? (isSelected ? Color.white : Color.primary))
                 text
             }
         } else {

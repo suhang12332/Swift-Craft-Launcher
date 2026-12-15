@@ -32,16 +32,16 @@ struct OfflineAuthView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("addplayer.info.line1".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Text("addplayer.info.line2".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Text("addplayer.info.line3".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Text("addplayer.info.line4".localized())
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
     }

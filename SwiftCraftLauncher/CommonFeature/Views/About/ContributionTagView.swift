@@ -16,7 +16,7 @@ struct ContributionTagView: View {
             .font(.caption)
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
-            .foregroundColor(contribution.color)
+            .foregroundStyle(contribution.color)
             .background {
                 Capsule(style: .continuous)
                     .strokeBorder(lineWidth: 1)

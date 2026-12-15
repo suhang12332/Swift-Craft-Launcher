@@ -27,7 +27,7 @@ private struct ModrinthDetailCardSkeletonView: View {
                 .lineLimit(1)
             Text("by \(skeletonAuthor)")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
     }
@@ -36,7 +36,7 @@ private struct ModrinthDetailCardSkeletonView: View {
         Text(skeletonDescription)
             .font(.subheadline)
             .lineLimit(ModrinthConstants.UIConstants.descriptionLineLimit)
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
     }
 
     private var tagsPlaceholder: some View {

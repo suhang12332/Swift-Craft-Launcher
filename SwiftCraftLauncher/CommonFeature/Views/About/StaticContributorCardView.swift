@@ -29,7 +29,7 @@ struct StaticContributorCardView: View {
                 Text(contributor.name)
                     .font(.body)
                     .fontWeight(.medium)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
 
                 HStack(spacing: 6) {
                     ForEach(contributor.contributions, id: \.self) { contribution in
@@ -43,7 +43,7 @@ struct StaticContributorCardView: View {
             if !contributor.url.isEmpty {
                 Image(systemName: "globe")
                     .font(.title3)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 16)

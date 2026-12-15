@@ -24,7 +24,7 @@ struct ModrinthTagsView: View {
             if tags.count > maxTags {
                 Text("+\(tags.count - maxTags)")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
     }

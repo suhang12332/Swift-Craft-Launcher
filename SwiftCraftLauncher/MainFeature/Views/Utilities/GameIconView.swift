@@ -55,7 +55,7 @@ struct GameIconView: View {
                     .symbolRenderingMode(.multicolor)
                     .symbolVariant(.none)
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .frame(width: 16, height: 16)
     }

@@ -40,7 +40,7 @@ struct DependencySectionView: View {
                             }
                         } else {
                             Text("global_resource.no_version".localized())
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }

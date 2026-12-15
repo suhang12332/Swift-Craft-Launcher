@@ -57,7 +57,7 @@ struct StartupInfoSheetView: View {
                     if let author = announcementData?.author, !author.isEmpty {
                         Text(author)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     Spacer()
 

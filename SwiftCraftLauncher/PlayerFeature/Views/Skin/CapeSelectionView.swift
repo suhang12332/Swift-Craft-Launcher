@@ -23,11 +23,11 @@ struct CapeTextureView: View {
             case .failure:
                 Image(systemName: "photo")
                     .font(.title3)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             @unknown default:
                 Image(systemName: "photo")
                     .font(.title3)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .removeURLCacheOnDisappear(for: url)
@@ -109,7 +109,7 @@ struct CapeSelectionView: View {
                 Text(name)
                     .font(.caption)
                     .lineLimit(1)
-                    .foregroundColor(isSelected ? .accentColor : .primary)
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
                     .frame(width: 42)
             }
         }
@@ -134,7 +134,7 @@ struct CapeSelectionView: View {
                 CapeTextureView(imageURL: imageURL)
                     .id(imageURL).frame(width: 42, height: 62).clipped().cornerRadius(6)
             } else if isSystemOption {
-                Image(systemName: "xmark").font(.title3).foregroundColor(.secondary)
+                Image(systemName: "xmark").font(.title3).foregroundStyle(.secondary)
             }
         }
     }

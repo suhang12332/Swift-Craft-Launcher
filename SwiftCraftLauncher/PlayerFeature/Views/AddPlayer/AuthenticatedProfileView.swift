@@ -24,19 +24,19 @@ struct AuthenticatedProfileView<NameContent: View>: View {
                 Text("minecraft.auth.success".localized())
                     .font(.title2)
                     .fontWeight(.bold)
-                    .foregroundColor(.green)
+                    .foregroundStyle(.green)
 
                 nameContent
 
                 Text(String(format: "minecraft.auth.uuid".localized(), uuid))
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .textSelection(.enabled)
             }
 
             Text("minecraft.auth.confirm_login".localized())
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
     }

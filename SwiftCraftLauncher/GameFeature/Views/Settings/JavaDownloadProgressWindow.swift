@@ -65,7 +65,7 @@ private struct DownloadItemView: View {
             ZStack {
                 Image(systemName: icon)
                     .resizable()
-                    .foregroundColor(.accentColor)
+                    .foregroundStyle(Color.accentColor)
                     .scaledToFit()
                     .frame(width: 42, height: 42)
             }
@@ -77,7 +77,7 @@ private struct DownloadItemView: View {
                     Spacer()
                     Text("\(Int((downloadState?.progress ?? 0) * 100))%")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
 
                 if case let .downloading(progress) = status {

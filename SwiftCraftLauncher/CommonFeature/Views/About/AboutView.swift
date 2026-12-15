@@ -40,7 +40,7 @@ public struct AboutView: View {
     private var footerSection: some View {
         VStack(spacing: 4) {
             Text(copyright)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .font(.caption2)
         }
     }

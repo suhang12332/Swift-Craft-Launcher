@@ -58,7 +58,7 @@ struct GameHeaderListRow: View {
                 HStack(spacing: 8) {
                     Label(game.gameVersion, systemImage: "gamecontroller.fill")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Divider().frame(height: 14)
                     Label(
                         game.modVersion.isEmpty
@@ -67,7 +67,7 @@ struct GameHeaderListRow: View {
                         systemImage: "puzzlepiece.extension.fill",
                     )
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     Divider().frame(height: 14)
                     Label(
                         game.lastPlayed.formatted(
@@ -76,7 +76,7 @@ struct GameHeaderListRow: View {
                         systemImage: "clock.fill",
                     )
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -171,7 +171,7 @@ struct GameHeaderListRow: View {
                     .symbolRenderingMode(.multicolor)
                     .symbolVariant(.none)
                     .font(.title3)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .frame(width: innerSize, height: innerSize)
             .padding(padding)

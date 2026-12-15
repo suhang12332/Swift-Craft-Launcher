@@ -110,7 +110,7 @@ struct GenericSectionView<Item: Identifiable, ChipContent: View, OverflowContent
     private func clearButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: "xmark.circle.fill")
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
         .buttonStyle(.plain)
         .help("filter.clear".localized())

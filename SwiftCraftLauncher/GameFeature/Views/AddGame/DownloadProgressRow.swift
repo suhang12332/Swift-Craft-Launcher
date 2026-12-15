@@ -24,12 +24,12 @@ struct DownloadProgressRow: View {
                 if let version, !version.isEmpty {
                     Text(version)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Text(progressPercentText)
                     .font(.headline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             ProgressView(value: progress)
             HStack {
@@ -40,7 +40,7 @@ struct DownloadProgressRow: View {
                     ),
                 )
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 Spacer()
                 Text(
@@ -51,7 +51,7 @@ struct DownloadProgressRow: View {
                     ),
                 )
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             }
         }
     }

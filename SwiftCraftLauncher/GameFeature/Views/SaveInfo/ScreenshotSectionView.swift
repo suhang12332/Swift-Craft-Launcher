@@ -78,7 +78,7 @@ struct ScreenshotDetailView: View {
             if let createdDate = screenshot.createdDate {
                 Text(createdDate.formatted(.relative(presentation: .named)))
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
 
             Spacer()
@@ -103,9 +103,9 @@ struct ScreenshotImageView: View {
                 VStack {
                     Image(systemName: GameOverviewItem.Kind.screenshot.systemImage)
                         .font(.largeTitle)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Text("saveinfo.screenshot.load.failed".localized())
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             } else if let image = viewModel.image {
                 Image(nsImage: image)

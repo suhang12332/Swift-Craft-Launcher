@@ -75,11 +75,11 @@ public struct AcknowledgementsView: View {
                 Text(library.name)
                     .font(.body)
                     .fontWeight(.medium)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
 
                 Text(library.description)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -90,7 +90,7 @@ public struct AcknowledgementsView: View {
 
             Image(systemName: "globe")
                 .font(.title3)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -100,7 +100,7 @@ public struct AcknowledgementsView: View {
     private func descriptionPopover(description: String) -> some View {
         VStack(alignment: .leading) {
             Text(description)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .lineLimit(nil)
                 .multilineTextAlignment(.leading)

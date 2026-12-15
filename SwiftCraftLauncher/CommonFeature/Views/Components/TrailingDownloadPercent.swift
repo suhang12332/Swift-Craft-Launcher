@@ -18,7 +18,7 @@ private struct TrailingDownloadPercentModifier: ViewModifier {
             if let progress {
                 Text(min(max(progress, 0), 1).formatted(.percent.precision(.fractionLength(0))))
                     .font(.headline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

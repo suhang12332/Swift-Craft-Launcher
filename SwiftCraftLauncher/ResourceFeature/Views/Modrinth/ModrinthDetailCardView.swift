@@ -152,14 +152,14 @@ struct ModrinthDetailCardView: View {
             if type {
                 Text("by \(project.author)")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             if !type, let fileName = project.fileName {
                 Text(displayFileName(fileName))
                     .font(.subheadline)
                     .bold()
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
         }
@@ -175,7 +175,7 @@ struct ModrinthDetailCardView: View {
         Text(project.description)
             .font(.subheadline)
             .lineLimit(ModrinthConstants.UIConstants.descriptionLineLimit)
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
     }
 
     private var tagsView: some View {
@@ -285,10 +285,10 @@ struct ModrinthDetailCardInfoRowView: View {
         HStack(spacing: 2) {
             Image(systemName: icon)
                 .imageScale(.small)
-                .foregroundColor(iconColor)
+                .foregroundStyle(iconColor ?? Color.primary)
             Text(text)
         }
         .font(font)
-        .foregroundColor(.secondary)
+        .foregroundStyle(.secondary)
     }
 }

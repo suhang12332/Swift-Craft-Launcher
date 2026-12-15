@@ -51,7 +51,7 @@ struct ModrinthProjectTitleView: View {
                 if !description.isEmpty {
                     Text(description)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(ModrinthConstants.UIConstants.descriptionLineLimit)
                 }
             },

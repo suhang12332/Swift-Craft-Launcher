@@ -175,6 +175,6 @@ struct SkinAvatarPlaceholder: View {
             .font(.system(size: size * 0.8))
             .symbolRenderingMode(.multicolor)
             .symbolVariant(.none)
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
     }
 }
