@@ -18,10 +18,10 @@ func errorView(_ error: GlobalError) -> some View {
 
 @MainActor
 func emptyDropBackground() -> some View {
-    RoundedRectangle(cornerRadius: 12)
+    RoundedRectangle.rect(cornerRadius: 12)
         .fill(Color.gray.opacity(0.05))
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle.rect(cornerRadius: 12)
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: [5, 5]))
                 .foregroundStyle(.secondary.opacity(0.5)),
         )

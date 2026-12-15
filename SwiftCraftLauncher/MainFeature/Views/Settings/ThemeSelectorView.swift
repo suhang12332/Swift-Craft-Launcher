@@ -46,7 +46,7 @@ private struct ThemeOptionView: View {
     var body: some View {
         VStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle.rect(cornerRadius: 6)
                     .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: isSelected ? 3 : 0)
                     .frame(width: 61, height: 41)
 

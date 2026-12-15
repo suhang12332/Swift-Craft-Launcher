@@ -164,7 +164,7 @@ struct GameHeaderListRow: View {
         let innerCornerRadius = innerSize * Self.iconCornerRadiusRatio
         let outerCornerRadius = Self.iconSize * Self.iconCornerRadiusRatio
 
-        return RoundedRectangle(cornerRadius: innerCornerRadius, style: .continuous)
+        return RoundedRectangle.rect(cornerRadius: innerCornerRadius, style: .continuous)
             .fill(Color.secondary.opacity(0.12))
             .overlay {
                 Image(systemName: "photo.badge.plus")

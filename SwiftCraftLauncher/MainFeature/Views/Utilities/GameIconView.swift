@@ -48,7 +48,7 @@ struct GameIconView: View {
     }
 
     private var iconPlaceholder: some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        RoundedRectangle.rect(cornerRadius: 4, style: .continuous)
             .fill(Color.secondary.opacity(0.12))
             .overlay {
                 Image(systemName: "photo.badge.plus")

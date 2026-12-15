@@ -86,12 +86,12 @@ struct FilterChipLabel: View, Equatable {
             .padding(.horizontal, 8)
             .padding(.vertical, verticalPadding)
             .background(
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle.rect(cornerRadius: 4)
                     .fill(backgroundColor),
             )
             .foregroundStyle(isSelected ? .white : .primary)
             .overlay(
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle.rect(cornerRadius: 4)
                     .stroke(borderColor, lineWidth: 1),
             )
     }
