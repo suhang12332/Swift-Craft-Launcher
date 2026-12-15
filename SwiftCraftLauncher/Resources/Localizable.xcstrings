@@ -60954,139 +60954,276 @@
         }
       }
     },
+    "settings.game_versions.include_snapshots.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند التفعيل، تتضمن قائمة إصدارات اللعبة الأصلية إصدارات Snapshot، وتتضمن قائمة محمّلات المودات إصدارات Beta والإصدارات الأولية. قد تكون هذه الإصدارات غير مستقرة، لذا استخدمها بحذر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når det er slået til, indeholder vanilla-spillisten snapshots, og mod loader-listen indeholder beta- og forhåndsversioner. Disse versioner kan være ustabile – brug dem med forsigtighed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn aktiviert, enthält die Vanilla-Versionsliste Snapshots und die Mod-Loader-Liste Beta- und Vorabversionen. Diese Versionen können instabil sein – bitte mit Vorsicht verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When enabled, the vanilla version list includes snapshots, and mod loader lists include beta and pre-release builds. These versions may be unstable — use them with caution."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al activarse, la lista de versiones vanilla incluye snapshots y la de cargadores de mods incluye versiones beta y preliminares. Estas versiones pueden ser inestables; úsalas con precaución."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun tämä on käytössä, vanilla-versiolista sisältää snapshot-versiot ja mod-lataajien lista beta- ja esijulkaisuversiot. Nämä versiot voivat olla epävakaita – käytä varoen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque cette option est activée, la liste des versions vanilla inclut les snapshots et celle des chargeurs de mods inclut les versions bêta et préliminaires. Ces versions peuvent être instables ; à utiliser avec prudence."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्षम करने पर, वनीला संस्करण सूची में स्नैपशॉट संस्करण और मॉड लोडर सूची में बीटा एवं प्री-रिलीज़ संस्करण शामिल होंगे। ये संस्करण अस्थिर हो सकते हैं, कृपया सावधानी से उपयोग करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se attivato, l'elenco delle versioni vanilla include gli snapshot e quello dei mod loader include versioni beta e pre-release. Queste versioni potrebbero essere instabili: usale con cautela."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効にすると、バニラのバージョン一覧にスナップショット版が、Modローダーの一覧にベータ版やプレリリース版が含まれます。これらのバージョンは不安定な場合があります。ご注意ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활성화하면 바닐라 버전 목록에 스냅샷 버전이, 모드 로더 목록에 베타 및 프리릴리스 버전이 포함됩니다. 이러한 버전은 불안정할 수 있으니 주의하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når dette er slått på, inneholder vanilla-versjonslisten snapshots, og mod loader-listen inneholder beta- og forhåndsversjoner. Disse versjonene kan være ustabile – bruk dem med forsiktighet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indien ingeschakeld, bevat de vanille-versielijst snapshots en bevat de modloader-lijst bèta- en pre-releaseversies. Deze versies kunnen onstabiel zijn; gebruik ze met voorzichtigheid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po włączeniu lista wersji vanilla będzie zawierać snapshoty, a lista loaderów modów — wersje beta i przedpremierowe. Te wersje mogą być niestabilne — używaj ich ostrożnie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando ativado, a lista de versões vanilla inclui snapshots e a de mod loaders inclui versões beta e pré-lançamento. Essas versões podem ser instáveis; use com cautela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если включено, список ванильных версий будет содержать снапшоты, а список загрузчиков модов — бета- и предварительные версии. Эти версии могут быть нестабильными — используйте с осторожностью."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När det är aktiverat innehåller vanilla-versionslistan snapshots och mod loader-listan beta- och förhandsversioner. Dessa versioner kan vara instabila – använd dem med försiktighet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อเปิดใช้งาน รายการเวอร์ชัน Vanilla จะมีเวอร์ชัน Snapshot และรายการ Mod Loader จะมีเวอร์ชัน Beta และ Pre-release เวอร์ชันเหล่านี้อาจไม่เสถียร โปรดใช้อย่างระมัดระวัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinleştirildiğinde vanilla sürüm listesi snapshot sürümlerini, mod yükleyici listesi ise beta ve ön sürümleri içerir. Bu sürümler kararsız olabilir; dikkatli kullanın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bật, danh sách phiên bản vanilla sẽ bao gồm snapshot và danh sách mod loader sẽ bao gồm các bản beta và tiền phát hành. Các phiên bản này có thể không ổn định, hãy cân nhắc khi sử dụng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后，原版游戏列表将包含快照版，Mod 加载器列表将包含 Beta、预发布等测试版本；这些版本可能不稳定，请谨慎使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，原版遊戲列表將包含快照版，Mod 載入器列表將包含 Beta、預發佈等測試版本；這些版本可能不穩定，請謹慎使用。"
+          }
+        }
+      }
+    },
     "settings.game_versions.include_snapshots.label" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تضمين إصدارات Snapshot"
+            "value" : "تضمين إصدارات Snapshot وBeta"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inkluder snapshot-versioner"
+            "value" : "Inkluder snapshots og betaversioner"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schnappschussversionen einschließen"
+            "value" : "Snapshot- und Beta-Versionen einschließen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Include Snapshot Versions"
+            "value" : "Include Snapshots & Beta Versions"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incluir versiones snapshot"
+            "value" : "Incluir snapshots y versiones beta"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sisällytä snapshot-versiot"
+            "value" : "Sisällyt snapshot- ja beetaversiot"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inclure les versions snapshot"
+            "value" : "Inclure les snapshots et les versions bêta"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "स्नैपशॉट संस्करण शामिल करें"
+            "value" : "स्नैपशॉट और बीटा संस्करण शामिल करें"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Includi versioni snapshot"
+            "value" : "Includi snapshot e versioni beta"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スナップショット版を含める"
+            "value" : "スナップショット版とベータ版を含める"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스냅샷 버전 포함"
+            "value" : "스냅샷 및 베타 버전 포함"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inkluder snapshot-versjoner"
+            "value" : "Inkluder snapshots og betaversjoner"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snapshot-versies opnemen"
+            "value" : "Snapshots en bètaversies opnemen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uwzględnij wersje snapshot"
+            "value" : "Uwzględnij snapshoty i wersje beta"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incluir versões snapshot"
+            "value" : "Incluir snapshots e versões beta"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включать версии снапшотов"
+            "value" : "Включать снапшоты и бета-версии"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inkludera snapshot-versioner"
+            "value" : "Inkludera snapshots och betaversioner"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รวมเวอร์ชัน Snapshot"
+            "value" : "รวมเวอร์ชัน Snapshot และ Beta"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snapshot sürümlerini dahil et"
+            "value" : "Snapshot ve beta sürümlerini dahil et"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bao gồm phiên bản snapshot"
+            "value" : "Bao gồm phiên bản snapshot và beta"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包含快照版"
+            "value" : "包含快照版与测试版"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包含快照版"
+            "value" : "包含快照版與測試版"
           }
         }
       }
