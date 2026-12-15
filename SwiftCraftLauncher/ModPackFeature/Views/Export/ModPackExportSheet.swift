@@ -77,8 +77,7 @@ struct ModPackExportSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("modpack.version".localized())
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.headline)
                 TextField("modpack.export.version.placeholder".localized(), text: $viewModel.modPackVersion)
                     .textFieldStyle(.roundedBorder)
                     .focusable(false)
@@ -86,8 +85,7 @@ struct ModPackExportSheet: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("modpack.export.summary".localized())
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.headline)
                 TextField("modpack.export.summary.placeholder".localized(), text: $viewModel.summary)
                     .textFieldStyle(.roundedBorder)
                     .focused($isSummaryFocused)
@@ -95,8 +93,7 @@ struct ModPackExportSheet: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("version.directory.tree".localized())
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.headline)
                 FileTreeView(
                     rootURL: AppPaths.profileDirectory(gameName: gameInfo.gameName),
                 ) { urls in
