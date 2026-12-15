@@ -46,7 +46,6 @@ struct StaticContributorCardView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .contentShape(.rect)
     }

@@ -24,7 +24,6 @@ public struct ContributorsView: View {
                     LazyVStack(spacing: 16) {
                         contributorsContent
                     }
-                    .padding(.vertical, 8)
                 }
             }
         }
@@ -46,6 +45,8 @@ public struct ContributorsView: View {
                 staticContributorsList
             }
         }
+        .padding(.horizontal)
+        .padding(.top)
     }
 
     private var staticContributorsList: some View {
@@ -53,7 +54,6 @@ public struct ContributorsView: View {
             Text("contributors.core_contributors".localized())
                 .font(.title3)
                 .fontWeight(.semibold)
-                .padding(.horizontal)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: 0) {
@@ -65,7 +65,6 @@ public struct ContributorsView: View {
 
                     if index < staticViewModel.contributors.count - 1 {
                         Divider()
-                            .padding(.horizontal, 16)
                     }
                 }
             }
@@ -77,7 +76,6 @@ public struct ContributorsView: View {
             Text("contributors.github_contributors".localized())
                 .font(.title3)
                 .fontWeight(.semibold)
-                .padding(.horizontal)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: 0) {
@@ -101,13 +99,11 @@ public struct ContributorsView: View {
 
                         if index < viewModel.topContributors.count - 1 {
                             Divider()
-                                .padding(.horizontal, 16)
                         }
                     }
 
                     if !viewModel.otherContributors.isEmpty {
                         Divider()
-                            .padding(.horizontal, 16)
                     }
                 }
 
@@ -130,7 +126,6 @@ public struct ContributorsView: View {
 
                     if index < viewModel.otherContributors.count - 1 {
                         Divider()
-                            .padding(.horizontal, 16)
                     }
                 }
             }

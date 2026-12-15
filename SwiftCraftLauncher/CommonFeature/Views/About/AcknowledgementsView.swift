@@ -25,7 +25,6 @@ public struct AcknowledgementsView: View {
                     LazyVStack(spacing: 16) {
                         librariesContent
                     }
-                    .padding(.vertical, 8)
                 }
             }
         }
@@ -40,6 +39,7 @@ public struct AcknowledgementsView: View {
     @ViewBuilder private var librariesContent: some View {
         if !viewModel.libraries.isEmpty {
             librariesList
+                .padding(.horizontal)
         }
     }
 
@@ -50,7 +50,6 @@ public struct AcknowledgementsView: View {
 
                 if library.id != viewModel.libraries.last?.id {
                     Divider()
-                        .padding(.horizontal, 16)
                 }
             }
         }
@@ -92,7 +91,6 @@ public struct AcknowledgementsView: View {
                 .font(.title3)
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .contentShape(.rect)
     }

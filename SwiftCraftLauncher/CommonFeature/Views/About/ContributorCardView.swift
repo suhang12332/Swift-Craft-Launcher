@@ -54,8 +54,7 @@ struct ContributorCardView: View {
                 .font(.title3)
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .contentShape(.rect)
     }
 }

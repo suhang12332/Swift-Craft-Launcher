@@ -26,7 +26,7 @@ public struct AboutView: View {
             contentSection
             footerSection
         }
-        .padding(.vertical, 16)
+        .padding(.vertical)
         .frame(width: 300, height: 600)
     }
 
