@@ -129,7 +129,5 @@ private struct DownloadFooterView: View {
 /// Represents the current state of a download operation.
 enum DownloadStatus {
     case downloading(progress: Double)
-    case completed
     case error
-    case cancelled
 }
