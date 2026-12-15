@@ -43,7 +43,7 @@ enum AuxiliaryWindowID: String, Identifiable, Hashable, Codable, CaseIterable {
         case .contributors, .acknowledgements:
             CGSize(width: 280, height: 600)
         case .javaDownload:
-            CGSize(width: 400, height: 100)
+            CGSize(width: 400, height: 110)
         case .skinPreview:
             CGSize(width: 1200, height: 800)
         case .failedResources:
