@@ -15,15 +15,18 @@ public struct ContributorsView: View {
     public init() { }
 
     public var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 16) {
-                if viewModel.isLoading {
-                    LoadingPlaceholderView()
-                } else {
-                    contributorsContent
+        Group {
+            if viewModel.isLoading {
+                LoadingPlaceholderView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 16) {
+                        contributorsContent
+                    }
+                    .padding(.vertical, 8)
                 }
             }
-            .padding(.vertical, 8)
         }
         .onAppear {
             Task { await viewModel.fetchContributors() }

@@ -16,15 +16,18 @@ public struct AcknowledgementsView: View {
     public init() { }
 
     public var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 16) {
-                if viewModel.isLoading {
-                    LoadingPlaceholderView()
-                } else {
-                    librariesContent
+        Group {
+            if viewModel.isLoading {
+                LoadingPlaceholderView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 16) {
+                        librariesContent
+                    }
+                    .padding(.vertical, 8)
                 }
             }
-            .padding(.vertical, 8)
         }
         .onAppear {
             viewModel.load()
@@ -35,9 +38,7 @@ public struct AcknowledgementsView: View {
     }
 
     @ViewBuilder private var librariesContent: some View {
-        if viewModel.loadFailed {
-            errorView
-        } else if !viewModel.libraries.isEmpty {
+        if !viewModel.libraries.isEmpty {
             librariesList
         }
     }
@@ -138,18 +139,5 @@ public struct AcknowledgementsView: View {
         @unknown default:
             AvatarPlaceholderView()
         }
-    }
-
-    private var errorView: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle")
-                .foregroundColor(.orange)
-                .font(.title2)
-            Text("error.download.network_request_failed".localized())
-                .foregroundColor(.secondary)
-                .font(.caption)
-        }
-        .frame(maxWidth: .infinity, minHeight: 100)
-        .padding()
     }
 }
