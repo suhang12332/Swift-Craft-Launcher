@@ -33,7 +33,7 @@ struct FailedResourceInstallSection: View {
 
     var body: some View {
         @Bindable var viewModel = viewModel
-        return VStack(spacing: 18) {
+        return VStack(spacing: 16) {
             ModrinthProjectTitleView(
                 projectDetail: resource.projectDetail,
             )
