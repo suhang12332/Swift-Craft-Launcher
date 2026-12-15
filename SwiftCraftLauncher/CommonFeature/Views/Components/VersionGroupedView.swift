@@ -38,12 +38,13 @@ struct VersionGroupedView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Constants.groupSpacing) {
+            LazyVStack(alignment: .leading, spacing: Constants.groupSpacing + Constants.groupTitlePadding) {
                 ForEach(versionGroups) { group in
                     versionGroupView(group)
                 }
             }
             .padding()
+            .padding(.top, Constants.groupTitlePadding)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -53,7 +54,6 @@ struct VersionGroupedView: View {
             Text(group.key)
                 .font(.headline.bold())
                 .foregroundColor(.primary)
-                .padding(.top, Constants.groupTitlePadding)
 
             FlowLayout {
                 ForEach(group.items) { item in

@@ -107,25 +107,25 @@ struct ModPackInstallView: View {
     }
 
     private var urlInfoSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("modpack.url_download.title".localized())
                 .font(.headline)
-                .padding(.bottom, 4)
 
             Text("modpack.url_download.info".localized())
                 .font(.subheadline)
                 .foregroundColor(.secondary)
-                .padding(.bottom, 4)
 
-            Text("modpack.url_download.example.modrinth".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Text("modpack.url_download.example.curseforge".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Text("modpack.url_download.example.other".localized())
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("modpack.url_download.example.modrinth".localized())
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Text("modpack.url_download.example.curseforge".localized())
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Text("modpack.url_download.example.other".localized())
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
         }
     }
 

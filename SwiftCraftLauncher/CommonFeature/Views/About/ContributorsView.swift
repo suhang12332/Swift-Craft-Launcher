@@ -46,45 +46,75 @@ public struct ContributorsView: View {
     }
 
     private var staticContributorsList: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 8) {
             Text("contributors.core_contributors".localized())
                 .font(.title3)
                 .fontWeight(.semibold)
                 .padding(.horizontal)
-                .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            ForEach(Array(staticViewModel.contributors.enumerated()), id: \.offset) { index, contributor in
-                StaticContributorCardView(
-                    contributor: contributor,
-                )
-                .id("static-\(index)")
+            VStack(spacing: 0) {
+                ForEach(Array(staticViewModel.contributors.enumerated()), id: \.offset) { index, contributor in
+                    StaticContributorCardView(
+                        contributor: contributor,
+                    )
+                    .id("static-\(index)")
 
-                if index < staticViewModel.contributors.count - 1 {
-                    Divider()
-                        .padding(.horizontal, 16)
+                    if index < staticViewModel.contributors.count - 1 {
+                        Divider()
+                            .padding(.horizontal, 16)
+                    }
                 }
             }
         }
     }
 
     private var contributorsList: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 8) {
             Text("contributors.github_contributors".localized())
                 .font(.title3)
                 .fontWeight(.semibold)
                 .padding(.horizontal)
-                .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if !viewModel.topContributors.isEmpty {
+            VStack(spacing: 0) {
+                if !viewModel.topContributors.isEmpty {
+                    ForEach(
+                        Array(viewModel.topContributors.enumerated()),
+                        id: \.element.id,
+                    ) { index, contributor in
+                        ContributorCardView(
+                            contributor: contributor,
+                            isTopContributor: true,
+                            contributionsText: String(
+                                format: "contributors.contributions.format"
+                                    .localized(),
+                                viewModel.formatContributions(
+                                    contributor.contributions,
+                                ),
+                            ),
+                        )
+                        .id("top-\(contributor.id)")
+
+                        if index < viewModel.topContributors.count - 1 {
+                            Divider()
+                                .padding(.horizontal, 16)
+                        }
+                    }
+
+                    if !viewModel.otherContributors.isEmpty {
+                        Divider()
+                            .padding(.horizontal, 16)
+                    }
+                }
+
                 ForEach(
-                    Array(viewModel.topContributors.enumerated()),
+                    Array(viewModel.otherContributors.enumerated()),
                     id: \.element.id,
                 ) { index, contributor in
                     ContributorCardView(
                         contributor: contributor,
-                        isTopContributor: true,
+                        isTopContributor: false,
                         contributionsText: String(
                             format: "contributors.contributions.format"
                                 .localized(),
@@ -93,40 +123,12 @@ public struct ContributorsView: View {
                             ),
                         ),
                     )
-                    .id("top-\(contributor.id)")
+                    .id("other-\(contributor.id)")
 
-                    if index < viewModel.topContributors.count - 1 {
+                    if index < viewModel.otherContributors.count - 1 {
                         Divider()
                             .padding(.horizontal, 16)
                     }
-                }
-
-                if !viewModel.otherContributors.isEmpty {
-                    Divider()
-                        .padding(.horizontal, 16)
-                }
-            }
-
-            ForEach(
-                Array(viewModel.otherContributors.enumerated()),
-                id: \.element.id,
-            ) { index, contributor in
-                ContributorCardView(
-                    contributor: contributor,
-                    isTopContributor: false,
-                    contributionsText: String(
-                        format: "contributors.contributions.format"
-                            .localized(),
-                        viewModel.formatContributions(
-                            contributor.contributions,
-                        ),
-                    ),
-                )
-                .id("other-\(contributor.id)")
-
-                if index < viewModel.otherContributors.count - 1 {
-                    Divider()
-                        .padding(.horizontal, 16)
                 }
             }
         }
