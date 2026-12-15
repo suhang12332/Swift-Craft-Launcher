@@ -40,7 +40,7 @@ struct SkinPreviewWindowView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(width: AuxiliaryWindowID.skinPreview.defaultSize.width, height: AuxiliaryWindowID.skinPreview.defaultSize.height)
+        .frame(width: AuxiliaryWindowID.skinPreview.configuration.size.width, height: AuxiliaryWindowID.skinPreview.configuration.size.height)
         .onDisappear {
             clearAllData()
         }

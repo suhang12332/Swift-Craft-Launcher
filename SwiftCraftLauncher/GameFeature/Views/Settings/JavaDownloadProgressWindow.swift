@@ -45,7 +45,7 @@ struct JavaDownloadProgressWindow: View {
         }
         .padding()
         .padding(.horizontal)
-        .frame(width: AuxiliaryWindowID.javaDownload.defaultSize.width, height: AuxiliaryWindowID.javaDownload.defaultSize.height)
+        .frame(width: AuxiliaryWindowID.javaDownload.configuration.size.width)
         .onAppear {
             container.system.javaDownloadManager.setDismissCallback {
                 dismiss()

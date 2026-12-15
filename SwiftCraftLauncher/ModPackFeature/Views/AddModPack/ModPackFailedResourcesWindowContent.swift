@@ -38,8 +38,7 @@ struct ModPackFailedResourcesWindowContent: View {
             }
         }
         .frame(
-            width: AuxiliaryWindowID.failedResources.defaultSize.width,
-            height: AuxiliaryWindowID.failedResources.defaultSize.height,
+            width: AuxiliaryWindowID.failedResources.configuration.size.width,
         )
     }
 }
