@@ -168,9 +168,11 @@ struct ModPackExportSheet: View {
 
     private func errorView(error: String) -> some View {
         VStack(spacing: 16) {
-            Image(systemName: "xmark.circle.fill")
-                .foregroundColor(.red)
+            Image(systemName: "square.and.arrow.up.trianglebadge.exclamationmark")
                 .font(.system(size: 48))
+                .symbolRenderingMode(.multicolor)
+                .foregroundStyle(.secondary)
+                .symbolVariant(.none)
 
             Text("modpack.export.failed".localized())
                 .font(.headline)
