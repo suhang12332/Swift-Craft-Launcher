@@ -50,7 +50,7 @@ final class GameSettingsManager {
         didSet { Defaults.save(defaultAPISource.rawValue, forKey: AppConstants.UserDefaultsKeys.defaultAPISource) }
     }
 
-    /// Whether to include snapshot versions in game version selection.
+    /// Whether to include vanilla snapshots and beta mod loader builds in version selection.
     var includeSnapshotsForGameVersions: Bool = Defaults.loadBool(forKey: AppConstants.UserDefaultsKeys.includeSnapshotsForGameVersions) {
         didSet { Defaults.save(includeSnapshotsForGameVersions, forKey: AppConstants.UserDefaultsKeys.includeSnapshotsForGameVersions) }
     }

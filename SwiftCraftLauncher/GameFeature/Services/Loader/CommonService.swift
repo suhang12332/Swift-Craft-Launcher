@@ -100,6 +100,7 @@ enum CommonService {
         from manifest: ModrinthLoaderVersion,
         type: String,
     ) -> [LoaderVersion] {
+        let includeBeta = DIContainer.shared.ui.gameSettingsManager.includeSnapshotsForGameVersions
         let type = type.lowercased()
 
         // Fabric publishes the full loader list under the `${modrinth.gameVersion}`
@@ -122,9 +123,9 @@ enum CommonService {
                 let groupLoaders = version.loaders.isEmpty
                     ? versionGroups[version.versionGroup ?? ""] ?? []
                     : version.loaders
-                loaders = groupLoaders.filter { CommonUtil.isReleaseVersionNumber($0.id) }
+                loaders = groupLoaders.filter { includeBeta || CommonUtil.isReleaseVersionNumber($0.id) }
             case GameLoader.neoforge.modrinthLoaderId:
-                loaders = version.loaders.filter { CommonUtil.isReleaseVersionNumber($0.id) }
+                loaders = version.loaders.filter { includeBeta || CommonUtil.isReleaseVersionNumber($0.id) }
             default:
                 loaders = version.loaders
             }

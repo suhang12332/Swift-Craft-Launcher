@@ -46,7 +46,7 @@ struct GameSettingsModPackExportFormatRow: View {
     }
 }
 
-/// A row toggling whether snapshot versions appear in game version selection.
+/// A row toggling whether vanilla snapshots and beta mod loader builds appear in version selection.
 struct GameSettingsIncludeSnapshotsRow: View {
     @Environment(GameSettingsManager.self)
     private var gameSettingsManager
@@ -63,6 +63,7 @@ struct GameSettingsIncludeSnapshotsRow: View {
                 Text("settings.game_versions.include_snapshots.label".localized())
             }
         }
+        CommonDescriptionText(text: "settings.game_versions.include_snapshots.description".localized())
     }
 }
 
