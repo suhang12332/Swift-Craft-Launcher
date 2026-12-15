@@ -264,7 +264,7 @@ class JavaRuntimeDownloader: @unchecked Sendable {
                 await progressActor.callProgressUpdate(fileName, Int(downloadedBytes), Int(totalBytes))
             }
         }
-        _ = try await ProgressDownloadManager.downloadFile(
+        _ = try await DownloadManager.downloadFile(
             urlString: url.absoluteString,
             destinationURL: destinationURL,
             progressHandler: progressCallback,

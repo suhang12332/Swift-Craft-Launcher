@@ -183,12 +183,11 @@ final class ModPackDownloadService {
         expectedSha1: String?,
     ) async throws -> URL {
         let handler = progressHandler
-        return try await ProgressDownloadManager.downloadFile(
+        return try await DownloadManager.downloadFile(
             urlString: urlString,
             destinationURL: destinationURL,
             expectedSha1: expectedSha1,
-        ) { downloadedBytes, totalBytes in
-            handler?(downloadedBytes, totalBytes)
-        }
+            progressHandler: handler,
+        )
     }
 }
