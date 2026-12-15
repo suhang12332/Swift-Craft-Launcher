@@ -129,7 +129,7 @@ struct GameCreationView: View {
                                     cornerRadius: Constants.cornerRadius,
                                 ),
                             )
-                            .contentShape(Rectangle())
+                            .contentShape(.rect)
                     case .failure:
                         iconPlaceholderView
                     default:

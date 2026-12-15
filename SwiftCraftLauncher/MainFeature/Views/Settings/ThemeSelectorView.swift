@@ -66,7 +66,7 @@ private struct ThemeWindowIcon: View {
         Image(iconName, bundle: AppPaths.appearanceBundle)
             .resizable()
             .frame(width: 60, height: 40)
-            .cornerRadius(6)
+            .clipShape(.rect(cornerRadius: 6))
     }
 
     private var iconName: String {

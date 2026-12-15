@@ -32,7 +32,7 @@ struct GameIconView: View {
                             .interpolation(.none)
                             .scaledToFit()
                             .frame(width: 16, height: 16)
-                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                            .clipShape(.rect(cornerRadius: 4))
                     case .failure:
                         iconPlaceholder
                     @unknown default:

@@ -73,7 +73,7 @@ struct ModrinthDetailCardPlaceholderIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .cornerRadius(ModrinthConstants.UIConstants.cornerRadius)
+        .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
     }
 }
 
@@ -137,7 +137,7 @@ struct ModrinthDetailCardView: View {
                 width: ModrinthConstants.UIConstants.iconSize,
                 height: ModrinthConstants.UIConstants.iconSize,
             )
-            .cornerRadius(ModrinthConstants.UIConstants.cornerRadius)
+            .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
             .clipped()
         } else {
             ModrinthDetailCardPlaceholderIcon()
@@ -263,7 +263,7 @@ struct ModrinthDetailCardTagView: View {
             .padding(.horizontal, ModrinthConstants.UIConstants.tagHorizontalPadding)
             .padding(.vertical, ModrinthConstants.UIConstants.tagVerticalPadding)
             .background(Color.gray.opacity(0.15))
-            .cornerRadius(ModrinthConstants.UIConstants.tagCornerRadius)
+            .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.tagCornerRadius))
     }
 }
 

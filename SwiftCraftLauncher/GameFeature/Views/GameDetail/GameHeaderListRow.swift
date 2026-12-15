@@ -45,7 +45,7 @@ struct GameHeaderListRow: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 400, alignment: .leading)
-                    .contentShape(Rectangle())
+                    .contentShape(.rect)
                     .onTapGesture {
                         viewModel.newName = game.gameName
                         showRenamePopover = true
@@ -124,7 +124,7 @@ struct GameHeaderListRow: View {
                 defaultIcon
             }
         }
-        .contentShape(Rectangle())
+        .contentShape(.rect)
         .onTapGesture {
             onIconTap?()
         }
@@ -176,7 +176,7 @@ struct GameHeaderListRow: View {
             .frame(width: innerSize, height: innerSize)
             .padding(padding)
             .frame(width: Self.iconSize, height: Self.iconSize)
-            .clipShape(RoundedRectangle(cornerRadius: outerCornerRadius, style: .continuous))
+            .clipShape(.rect(cornerRadius: outerCornerRadius, style: .continuous))
     }
 
     @ViewBuilder
@@ -191,9 +191,9 @@ struct GameHeaderListRow: View {
             .interpolation(.none)
             .scaledToFill()
             .frame(width: innerSize, height: innerSize)
-            .clipShape(RoundedRectangle(cornerRadius: innerCornerRadius, style: .continuous))
+            .clipShape(.rect(cornerRadius: innerCornerRadius, style: .continuous))
             .padding(padding)
             .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: outerCornerRadius, style: .continuous))
+            .clipShape(.rect(cornerRadius: outerCornerRadius, style: .continuous))
     }
 }

@@ -78,7 +78,7 @@ struct CustomVersionPicker: View {
                 .padding(.horizontal, 6)
                 Spacer()
             }
-            .contentShape(Rectangle())
+            .contentShape(.rect)
         }
         .onTapGesture {
             if !availableVersions.isEmpty {

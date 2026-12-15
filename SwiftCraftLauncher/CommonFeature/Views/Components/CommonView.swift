@@ -143,7 +143,7 @@ struct PathBreadcrumbView: View {
                 Image(nsImage: icon)
                     .resizable()
                     .frame(width: 16, height: 16)
-                    .cornerRadius(3)
+                    .clipShape(.rect(cornerRadius: 3))
                 Text(components[idx])
                     .font(.body)
             }

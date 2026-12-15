@@ -94,7 +94,7 @@ public struct AcknowledgementsView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .contentShape(Rectangle())
+        .contentShape(.rect)
     }
 
     private func descriptionPopover(description: String) -> some View {
@@ -115,13 +115,13 @@ public struct AcknowledgementsView: View {
                 avatarImage(for: phase)
             }
             .frame(width: avatarSize, height: avatarSize)
-            .cornerRadius(avatarCornerRadius)
+            .clipShape(.rect(cornerRadius: avatarCornerRadius))
             .clipped()
             .removeURLCacheOnDisappear(for: url)
         } else {
             AvatarPlaceholderView()
                 .frame(width: avatarSize, height: avatarSize)
-                .cornerRadius(avatarCornerRadius)
+                .clipShape(.rect(cornerRadius: avatarCornerRadius))
         }
     }
 

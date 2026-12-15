@@ -41,7 +41,7 @@ struct StaticContributorAvatarView: View {
                 .font(.title)
                 .frame(width: size, height: size)
                 .background(Color.gray.opacity(0.1))
-                .clipShape(Circle())
+                .clipShape(.circle)
         }
     }
 }
@@ -73,7 +73,7 @@ private struct AvatarRemoteImageView: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(Circle())
+        .clipShape(.circle)
     }
 }
 

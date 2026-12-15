@@ -56,6 +56,6 @@ struct ContributorCardView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .contentShape(Rectangle())
+        .contentShape(.rect)
     }
 }

@@ -154,7 +154,7 @@ struct ModrinthDetailView: View {
                     EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
                 )
                 .listRowSeparator(.hidden)
-                .contentShape(Rectangle())
+                .contentShape(.rect)
                 .onTapGesture {
                     selectedProjectIdBinding.wrappedValue = mod.projectId
                     if let resourceType {

@@ -132,7 +132,7 @@ struct CapeSelectionView: View {
 
             if let imageURL {
                 CapeTextureView(imageURL: imageURL)
-                    .id(imageURL).frame(width: 42, height: 62).clipped().cornerRadius(6)
+                    .id(imageURL).frame(width: 42, height: 62).clipped().clipShape(.rect(cornerRadius: 6))
             } else if isSystemOption {
                 Image(systemName: "xmark").font(.title3).foregroundStyle(.secondary)
             }
