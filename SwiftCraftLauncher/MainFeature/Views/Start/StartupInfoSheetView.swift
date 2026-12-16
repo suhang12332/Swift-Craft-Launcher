@@ -65,7 +65,6 @@ struct StartupInfoSheetView: View {
                         DIContainer.shared.ui.announcementStateManager.markAnnouncementAcknowledgedForCurrentVersion()
                         dismiss()
                     }
-                    .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                 }
             },
