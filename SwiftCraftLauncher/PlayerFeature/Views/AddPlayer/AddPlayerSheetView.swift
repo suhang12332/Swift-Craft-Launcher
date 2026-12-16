@@ -144,12 +144,11 @@ struct AddPlayerSheetView: View {
                         }
                     default:
                         Button(
-                            "addplayer.purchase.minecraft".localized(),
+                            MinecraftAuthenticationIssue.notPurchased.buttonInfo.localized(),
                         ) {
-                            openURL(URLConfig.Store.minecraftPurchase)
+                            openURL(MinecraftAuthenticationIssue.notPurchased.actionURL)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(.accentColor)
 
                         Button(
                             "addplayer.create".localized(),
