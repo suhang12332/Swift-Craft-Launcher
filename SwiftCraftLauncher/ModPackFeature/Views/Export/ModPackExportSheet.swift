@@ -5,6 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
+import FileTreeKit
 import SwiftUI
 
 /// A sheet for exporting a game profile as a modpack.
@@ -96,6 +97,7 @@ struct ModPackExportSheet: View {
                     .font(.headline)
                 FileTreeView(
                     rootURL: AppPaths.profileDirectory(gameName: gameInfo.gameName),
+                    defaultSelectedNames: AppConstants.defaultFileTreeTopLevelSelections,
                 ) { urls in
                     viewModel.selectedURLs = urls
                 }

@@ -50526,10 +50526,6 @@
         }
       }
     },
-    "Name" : {
-      "comment" : "File tree name column title",
-      "shouldTranslate" : false
-    },
     "neoforge.loader.title" : {
       "extractionState" : "manual",
       "localizations" : {

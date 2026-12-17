@@ -1,5 +1,5 @@
 {
-  "originHash" : "6b163db3b5be30c699f63d72a12bfc1b92eb1c8ba412733ab25c981b5d57519e",
+  "originHash" : "dcae3abaa9d6dfc47cc6d38a1fe92afbd1435c02ac627838cd67902498740251",
   "pins" : [
     {
       "identity" : "cfmodrinthadapterkit",
@@ -8,6 +8,15 @@
       "state" : {
         "branch" : "release",
         "revision" : "fbdcfe091e6b86900b6e547b0ede1c44e7ba87b7"
+      }
+    },
+    {
+      "identity" : "filetreekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/suhang12332/FileTreeKit.git",
+      "state" : {
+        "branch" : "release",
+        "revision" : "bb8c6a64a2ae6d8025164baa1207d6a4a3cf0a50"
       }
     },
     {
