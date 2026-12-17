@@ -1,5 +1,5 @@
 {
-  "originHash" : "dcae3abaa9d6dfc47cc6d38a1fe92afbd1435c02ac627838cd67902498740251",
+  "originHash" : "40c1ced32521f439bbf1f94ec5bca65470c49aca06d03c36f8f5b73aab08e4a3",
   "pins" : [
     {
       "identity" : "cfmodrinthadapterkit",
@@ -26,6 +26,15 @@
       "state" : {
         "branch" : "release",
         "revision" : "4916efe162eac0afcf30b88e916aec59bc03f7d1"
+      }
+    },
+    {
+      "identity" : "minecraftserverkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/suhang12332/MinecraftServerKit.git",
+      "state" : {
+        "branch" : "release",
+        "revision" : "b4ae2c19603a870cca2a1a49fbf517b881206f94"
       }
     },
     {

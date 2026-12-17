@@ -5,6 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
+import MinecraftServerKit
 import SwiftUI
 
 /// A title card view for displaying Modrinth project or server information.

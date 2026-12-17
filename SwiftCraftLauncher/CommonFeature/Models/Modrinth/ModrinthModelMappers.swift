@@ -6,6 +6,39 @@
 //
 
 import Foundation
+import MinecraftServerKit
+
+extension ServerConnectionStatus {
+    /// The display status code stored in a project detail's `serverSide` field.
+    var statusCode: String {
+        switch self {
+        case .unknown:
+            return "unknown"
+        case .checking:
+            return "checking"
+        case .success:
+            return "online"
+        case .timeout, .failed:
+            return "unreachable"
+        }
+    }
+
+    /// Creates a status from a stored `serverSide` code.
+    init?(statusCode: String) {
+        switch statusCode {
+        case "unknown":
+            self = .unknown
+        case "checking":
+            self = .checking
+        case "online":
+            self = .success(serverInfo: nil)
+        case "unreachable":
+            self = .timeout
+        default:
+            return nil
+        }
+    }
+}
 
 public extension ModrinthProjectDetail {
     /// Creates a `ModrinthProjectDetail` from the V3 API response format.

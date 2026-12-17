@@ -18,6 +18,7 @@
 		90DB5E143037E75B008C2DD6 /* SwiftNBT in Frameworks */ = {isa = PBXBuildFile; productRef = 90A1FC1D2FB6406900DAD001 /* SwiftNBT */; };
 		90E123456789ABCD0001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 90E123456789ABCD0002 /* Sparkle */; };
 		90F7A0010000000000000001 /* FileTreeKit in Frameworks */ = {isa = PBXBuildFile; productRef = 90F7A0020000000000000002 /* FileTreeKit */; };
+		90F7B0010000000000000001 /* MinecraftServerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 90F7B0020000000000000002 /* MinecraftServerKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,6 +68,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				90F7A0010000000000000001 /* FileTreeKit in Frameworks */,
+				90F7B0010000000000000001 /* MinecraftServerKit in Frameworks */,
 				90DB5E133037E75B008C2DD6 /* SwiftNBT in Frameworks */,
 				9023D91C2E313A67005A53F1 /* ZIPFoundation in Frameworks */,
 				90A1DB462FB619CD00DAD886 /* MinecraftFriendsKit in Frameworks */,
@@ -122,6 +124,7 @@
 			name = SwiftCraftLauncher;
 			packageProductDependencies = (
 				90F7A0020000000000000002 /* FileTreeKit */,
+				90F7B0020000000000000002 /* MinecraftServerKit */,
 				9023D91B2E313A67005A53F1 /* ZIPFoundation */,
 				90E123456789ABCD0002 /* Sparkle */,
 				9049FDB02F1151B50070A9E3 /* SkinRenderKit */,
@@ -211,6 +214,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				90F7A0030000000000000003 /* XCRemoteSwiftPackageReference "FileTreeKit" */,
+				90F7B0030000000000000003 /* XCRemoteSwiftPackageReference "MinecraftServerKit" */,
 				9023D91A2E313A67005A53F1 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				90E123456789ABCD0003 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				033870FA2E6059570056BDB2 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
@@ -558,6 +562,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		90F7B0030000000000000003 /* XCRemoteSwiftPackageReference "MinecraftServerKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/suhang12332/MinecraftServerKit.git";
+			requirement = {
+				branch = release;
+				kind = branch;
+			};
+		};
 		033870FA2E6059570056BDB2 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
@@ -694,6 +706,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 90F7A0030000000000000003 /* XCRemoteSwiftPackageReference "FileTreeKit" */;
 			productName = FileTreeKit;
+		};
+		90F7B0020000000000000002 /* MinecraftServerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 90F7B0030000000000000003 /* XCRemoteSwiftPackageReference "MinecraftServerKit" */;
+			productName = MinecraftServerKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

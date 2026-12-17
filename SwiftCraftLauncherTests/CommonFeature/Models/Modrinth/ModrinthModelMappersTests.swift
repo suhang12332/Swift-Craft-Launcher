@@ -6,9 +6,26 @@
 //
 
 @testable import SwiftCraftLauncher
+import MinecraftServerKit
 import XCTest
 
 final class ModrinthModelMappersTests: XCTestCase {
+    func testServerConnectionStatus_statusCodeMapping() {
+        let cases: [(ServerConnectionStatus, String)] = [
+            (.unknown, "unknown"),
+            (.checking, "checking"),
+            (.success(serverInfo: nil), "online"),
+            (.timeout, "unreachable"),
+            (.failed, "unreachable"),
+        ]
+
+        for (status, code) in cases {
+            XCTAssertEqual(status.statusCode, code)
+            XCTAssertEqual(ServerConnectionStatus(statusCode: code)?.statusCode, code)
+        }
+        XCTAssertNil(ServerConnectionStatus(statusCode: "invalid"))
+    }
+
     func testModrinthProject_fromDetail() throws {
         let detail = try makeDetail(DetailParams(
             id: "proj-1",
