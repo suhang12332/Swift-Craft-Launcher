@@ -72,11 +72,20 @@ class CommonFileManager: @unchecked Sendable {
     ///   - processors: The list of processors to execute.
     ///   - librariesDir: The libraries directory URL.
     ///   - gameVersion: The Minecraft version string.
+    ///   - javaPath: The Java executable selected for this installation.
     ///   - data: Optional data fields for placeholder substitution.
     ///   - gameName: Optional game instance name.
     ///   - onProgressUpdate: Optional progress callback providing the message, current index, and total count.
     /// - Throws: A ``GlobalError`` if any processor fails.
-    func executeProcessors(processors: [Processor], librariesDir: URL, gameVersion: String, data: [String: SidedDataEntry]? = nil, gameName: String? = nil, onProgressUpdate: ((String, Int, Int) -> Void)? = nil) async throws {
+    func executeProcessors(
+        processors: [Processor],
+        librariesDir: URL,
+        gameVersion: String,
+        javaPath: String,
+        data: [String: SidedDataEntry]? = nil,
+        gameName: String? = nil,
+        onProgressUpdate: ((String, Int, Int) -> Void)? = nil,
+    ) async throws {
         // Filter client-side processors
         let clientProcessors = processors.filter { processor in
             guard let sides = processor.sides else { return true }
@@ -112,9 +121,6 @@ class CommonFileManager: @unchecked Sendable {
                 processorData[key] = Self.extractClientValue(from: sidedEntry.client)
             }
         }
-
-        let versionInfo = try await ModrinthService.fetchVersionInfo(from: gameVersion)
-        let javaPath = await DIContainer.shared.system.javaManager.findJavaExecutable(version: versionInfo.javaVersion.component)
 
         for (index, processor) in clientProcessors.enumerated() {
             let processorName = String(describing: processor.jar)

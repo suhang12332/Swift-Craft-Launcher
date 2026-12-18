@@ -184,7 +184,61 @@ struct GameSettingsMemoryAllocationSection: View {
     }
 }
 
-/// A row for selecting and reinstalling the default Java runtime.
+struct GameSettingsJavaPathRow: View {
+    @Environment(GameSettingsManager.self)
+    private var gameSettingsManager
+    @Environment(DIContainer.self)
+    private var container
+    @State private var showJavaPathPicker = false
+    @State private var isValidating = false
+
+    var body: some View {
+        LabeledContent("settings.game.java.path".localized()) {
+            let path = gameSettingsManager.globalJavaPath
+            DirectorySettingRow(
+                path: path.isEmpty ? "settings.game.java.path.automatic".localized() : path,
+                description: "settings.game.java.path.install_description".localized(),
+                onChoose: { showJavaPathPicker = true },
+                onReset: { gameSettingsManager.globalJavaPath = "" },
+            )
+            .frame(width: 320, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .disabled(isValidating)
+            .fileImporter(
+                isPresented: $showJavaPathPicker,
+                allowedContentTypes: [.item],
+                allowsMultipleSelection: false,
+            ) { result in
+                Task { await handleJavaPathSelection(result) }
+            }
+        }
+    }
+
+    private func handleJavaPathSelection(_ result: Result<[URL], Error>) async {
+        switch result {
+        case let .success(urls):
+            guard let path = urls.first?.javaPath else { return }
+            isValidating = true
+            defer { isValidating = false }
+            guard await container.system.javaManager.canJavaRun(at: path) else {
+                container.core.errorHandler.handle(GlobalError.validation(
+                    i18nKey: "error.validation.invalid_java_executable",
+                    level: .popup,
+                    source: .settings,
+                ))
+                return
+            }
+            gameSettingsManager.globalJavaPath = path
+        case .failure:
+            container.core.errorHandler.handle(GlobalError.fileSystem(
+                i18nKey: "error.filesystem.java_path_selection_failed",
+                source: .settings,
+            ))
+        }
+    }
+}
+
+/// A row for selecting and reinstalling a managed Java runtime.
 struct GameSettingsJavaRuntimeRow: View {
     @Environment(DIContainer.self)
     private var container

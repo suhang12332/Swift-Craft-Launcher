@@ -30,6 +30,7 @@ enum AppConstants {
 
         static let globalXms = "globalXms"
         static let globalXmx = "globalXmx"
+        static let globalJavaPath = "globalJavaPath"
         static let enableMemoryPressureWarning = "enableMemoryPressureWarning"
         static let defaultAPISource = "defaultAPISource"
         static let includeSnapshotsForGameVersions = "includeSnapshotsForGameVersions"

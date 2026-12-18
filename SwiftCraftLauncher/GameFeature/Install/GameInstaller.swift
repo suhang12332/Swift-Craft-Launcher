@@ -106,7 +106,7 @@ final class GameInstaller {
     /// Updates the mod loader on an existing game instance, reusing the installation pipeline.
     ///
     /// The game's name, version, icon, memory, JVM arguments, and environment variables are
-    /// preserved. The Java path is reset to the runtime matching the game version. Only the
+    /// preserved. Manual Java selection also preserves the instance's Java path. Only the
     /// loader and launch configuration are replaced. On failure the existing game record is
     /// left untouched and the profile directory is never deleted, so saves and mods are always
     /// preserved.
@@ -178,6 +178,28 @@ final class GameInstaller {
         }
     }
 
+    static func resolveJavaPath(
+        component: String,
+        globalPath: String,
+        instancePath: String,
+        canRun: @MainActor (String) async -> Bool,
+        resolveManaged: @MainActor (String) async -> String,
+    ) async throws -> String {
+        guard !globalPath.isEmpty else {
+            return await resolveManaged(component)
+        }
+
+        let path = instancePath.isEmpty ? globalPath : instancePath
+        guard await canRun(path) else {
+            throw GlobalError.validation(
+                i18nKey: "error.validation.java_unavailable",
+                level: .notification,
+                message: "Cannot run Java at \(path)",
+            )
+        }
+        return path
+    }
+
     /// Core installation steps shared by game creation and loader update.
     ///
     /// Fetches the version manifest, ensures the Java runtime, downloads core and
@@ -191,8 +213,12 @@ final class GameInstaller {
     ) async throws -> GameVersionInfo {
         let manifest = try await ModrinthService.fetchVersionInfo(from: selectedGameVersion)
 
-        let javaPath = await DIContainer.shared.system.javaManager.ensureJavaExists(
-            version: manifest.javaVersion.component,
+        let javaPath = try await Self.resolveJavaPath(
+            component: manifest.javaVersion.component,
+            globalPath: DIContainer.shared.ui.gameSettingsManager.globalJavaPath,
+            instancePath: baseGameInfo.javaPath,
+            canRun: { await DIContainer.shared.system.javaManager.canJavaRun(at: $0) },
+            resolveManaged: { await DIContainer.shared.system.javaManager.ensureJavaExists(version: $0) },
         )
 
         let fileManager = try setupFileManager()
@@ -207,6 +233,7 @@ final class GameInstaller {
             selectedGameVersion: selectedGameVersion,
             gameName: baseGameInfo.gameName,
             gameIcon: baseGameInfo.gameIcon,
+            javaPath: javaPath,
             specifiedLoaderVersion: specifiedLoaderVersion,
         )
 
@@ -277,6 +304,7 @@ final class GameInstaller {
         selectedGameVersion: String,
         gameName: String,
         gameIcon: String,
+        javaPath: String,
         specifiedLoaderVersion: String,
     ) async throws -> GameFinalizer.LoaderResult? {
         let handler: (any ModLoaderHandler.Type)?
@@ -302,6 +330,7 @@ final class GameInstaller {
             gameVersion: selectedGameVersion,
             assetIndex: "",
             modLoader: selectedModLoader,
+            javaPath: javaPath,
         )
 
         let progressCallback: @Sendable (String, Int, Int) -> Void = { [progress] fileName, completed, total in

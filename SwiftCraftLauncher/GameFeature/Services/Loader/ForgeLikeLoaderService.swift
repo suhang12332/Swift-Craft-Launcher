@@ -42,6 +42,7 @@ enum ForgeLikeLoaderService {
                 processors: processors,
                 librariesDir: librariesDirectory,
                 gameVersion: gameVersion,
+                javaPath: gameInfo.javaPath,
                 data: profile.data,
                 gameName: gameInfo.gameName,
             ) { message, current, _ in

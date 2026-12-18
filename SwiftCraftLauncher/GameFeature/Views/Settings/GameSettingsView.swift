@@ -37,6 +37,7 @@ public struct GameSettingsView: View {
             spacerView()
             GameSettingsMemoryAllocationSection(range: $globalMemoryRange)
             spacerView()
+            GameSettingsJavaPathRow()
             GameSettingsJavaRuntimeRow(viewModel: viewModel)
         }
         .environment(gameSettingsManager)
