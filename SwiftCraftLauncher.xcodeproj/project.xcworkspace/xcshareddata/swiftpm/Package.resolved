@@ -1,5 +1,5 @@
 {
-  "originHash" : "40c1ced32521f439bbf1f94ec5bca65470c49aca06d03c36f8f5b73aab08e4a3",
+  "originHash" : "0524b68da92aa0b3f2deda1de25fc0d481d4f528b49b13ebc6b000e177948f1b",
   "pins" : [
     {
       "identity" : "cfmodrinthadapterkit",
@@ -8,6 +8,15 @@
       "state" : {
         "branch" : "release",
         "revision" : "fbdcfe091e6b86900b6e547b0ede1c44e7ba87b7"
+      }
+    },
+    {
+      "identity" : "crashreportkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/suhang12332/CrashReportKit.git",
+      "state" : {
+        "branch" : "release",
+        "revision" : "0b444b72e1b9f4976f3c39dc4849046df3ff5a94"
       }
     },
     {

@@ -5,6 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
+import CrashReportKit
 import SwiftUI
 
 /// Attaches main-window presentation layers including export sheets, deletion confirmation, and startup announcement.
@@ -102,28 +103,45 @@ struct MainViewPresentationModifier: ViewModifier {
                 ),
                 title: "error.game_launch.game_crashed".localized(),
                 message: "error.game_launch.game_crashed.description".localized(),
-                primaryTitle: "menu.open.log".localized(),
-            ) {
-                if let pendingCrashDirectory {
-                    NSWorkspace.shared.open(pendingCrashDirectory)
-                }
-            }
+                buttons: [
+                    PresenterAlertButton(title: "menu.open.log".localized()) {
+                        if let pendingCrashDirectory {
+                            NSWorkspace.shared.open(pendingCrashDirectory)
+                        }
+                    },
+                    PresenterAlertButton(title: "menu.export.log".localized()) {
+                        guard let pendingCrashDirectory else { return }
+                        CrashReportSavePanel.present(gameDirectory: pendingCrashDirectory) { errorDescription in
+                            AppLog.game.error(
+                                "Failed to export crash report for \(pendingCrashDirectory.lastPathComponent): \(errorDescription)",
+                            )
+                        }
+                    },
+                    PresenterAlertButton(title: "common.close".localized(), role: .cancel),
+                ],
+            )
             .presenterAlert(
                 isPresented: memoryPressureAlertPresenter.asBinding(),
                 title: "game_launch.memory_pressure.title".localized(),
                 message: memoryPressureAlertPresenter.pressureLevel.localizedMessage,
-                primaryTitle: "common.continue".localized(),
-            ) {
-                memoryPressureAlertPresenter.resolve(.continueAnyway)
-            }
+                buttons: [
+                    PresenterAlertButton(title: "common.continue".localized()) {
+                        memoryPressureAlertPresenter.resolve(.continueAnyway)
+                    },
+                    PresenterAlertButton(title: "common.close".localized(), role: .cancel),
+                ],
+            )
             .presenterAlert(
                 isPresented: authlibInjectorMissingPresenter.asBinding(),
                 title: "game_launch.authlib_injector_missing.title".localized(),
                 message: "game_launch.authlib_injector_missing.message".localized(),
-                primaryTitle: "common.continue".localized(),
-            ) {
-                authlibInjectorMissingPresenter.resolve(.continueWithoutInjector)
-            }
+                buttons: [
+                    PresenterAlertButton(title: "common.continue".localized()) {
+                        authlibInjectorMissingPresenter.resolve(.continueWithoutInjector)
+                    },
+                    PresenterAlertButton(title: "common.close".localized(), role: .cancel),
+                ],
+            )
     }
 }
 

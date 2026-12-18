@@ -14,6 +14,7 @@
 		909FCDCD303A038B001CBE3D /* TouchBarSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 909FCDCC303A038B001CBE3D /* TouchBarSupport */; };
 		90A1DB462FB619CD00DAD886 /* MinecraftFriendsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 90A1DB452FB619CD00DAD886 /* MinecraftFriendsKit */; };
 		90A1FC1D2FB6406900DAD886 /* MinecraftFriendsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 90A1FC1C2FB6406900DAD886 /* MinecraftFriendsKit */; };
+		90C0A0010000000000000001 /* CrashReportKit in Frameworks */ = {isa = PBXBuildFile; productRef = 90C0A0020000000000000001 /* CrashReportKit */; };
 		90DB5E133037E75B008C2DD6 /* SwiftNBT in Frameworks */ = {isa = PBXBuildFile; productRef = 90A1FC1D2FB6406900DAD001 /* SwiftNBT */; };
 		90DB5E143037E75B008C2DD6 /* SwiftNBT in Frameworks */ = {isa = PBXBuildFile; productRef = 90A1FC1D2FB6406900DAD001 /* SwiftNBT */; };
 		90E123456789ABCD0001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 90E123456789ABCD0002 /* Sparkle */; };
@@ -69,6 +70,7 @@
 			files = (
 				90F7A0010000000000000001 /* FileTreeKit in Frameworks */,
 				90F7B0010000000000000001 /* MinecraftServerKit in Frameworks */,
+				90C0A0010000000000000001 /* CrashReportKit in Frameworks */,
 				90DB5E133037E75B008C2DD6 /* SwiftNBT in Frameworks */,
 				9023D91C2E313A67005A53F1 /* ZIPFoundation in Frameworks */,
 				90A1DB462FB619CD00DAD886 /* MinecraftFriendsKit in Frameworks */,
@@ -125,6 +127,7 @@
 			packageProductDependencies = (
 				90F7A0020000000000000002 /* FileTreeKit */,
 				90F7B0020000000000000002 /* MinecraftServerKit */,
+				90C0A0020000000000000001 /* CrashReportKit */,
 				9023D91B2E313A67005A53F1 /* ZIPFoundation */,
 				90E123456789ABCD0002 /* Sparkle */,
 				9049FDB02F1151B50070A9E3 /* SkinRenderKit */,
@@ -213,6 +216,7 @@
 			mainGroup = 9023D8282E3139B5005A53F1;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				90C0A0030000000000000001 /* XCRemoteSwiftPackageReference "CrashReportKit" */,
 				90F7A0030000000000000003 /* XCRemoteSwiftPackageReference "FileTreeKit" */,
 				90F7B0030000000000000003 /* XCRemoteSwiftPackageReference "MinecraftServerKit" */,
 				9023D91A2E313A67005A53F1 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
@@ -562,6 +566,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		90C0A0030000000000000001 /* XCRemoteSwiftPackageReference "CrashReportKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/suhang12332/CrashReportKit.git";
+			requirement = {
+				branch = release;
+				kind = branch;
+			};
+		};
 		90F7B0030000000000000003 /* XCRemoteSwiftPackageReference "MinecraftServerKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/suhang12332/MinecraftServerKit.git";
@@ -696,6 +708,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 90A1FC1D2FB6406900DAD000 /* XCRemoteSwiftPackageReference "SwiftNBT" */;
 			productName = SwiftNBT;
+		};
+		90C0A0020000000000000001 /* CrashReportKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 90C0A0030000000000000001 /* XCRemoteSwiftPackageReference "CrashReportKit" */;
+			productName = CrashReportKit;
 		};
 		90E123456789ABCD0002 /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;
