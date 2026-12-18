@@ -162,7 +162,6 @@ private struct PlayerInfoSection: View {
             FilterChipLabel(
                 title: item.id,
                 iconName: "person.2",
-                iconColor: .secondary,
             )
             .equatable()
         }
@@ -209,7 +208,6 @@ private struct PlatformSupportItem: View {
         FilterChipLabel(
             title: text,
             iconName: icon,
-            iconColor: .secondary,
         )
         .equatable()
     }
