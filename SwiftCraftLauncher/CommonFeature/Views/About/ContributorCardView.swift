@@ -18,6 +18,7 @@ struct ContributorCardView: View {
             Link(destination: url) {
                 contributorContent
             }
+            .buttonStyle(.plain)
         } else {
             contributorContent
         }
