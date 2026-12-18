@@ -5,8 +5,8 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-@testable import SwiftCraftLauncher
 import MinecraftServerKit
+@testable import SwiftCraftLauncher
 import XCTest
 
 final class ModrinthModelMappersTests: XCTestCase {

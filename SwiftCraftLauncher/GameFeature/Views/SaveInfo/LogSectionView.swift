@@ -41,7 +41,9 @@ struct LogSectionView: View {
         }
 
         NSWorkspace.shared.open([url], withApplicationAt: consoleURL, configuration: .init()) { _, error in
-            if let error { AppLog.game.error("Failed to open log file: \(error.localizedDescription)") }
+            if let error {
+                AppLog.game.error("Failed to open log file: \(error.localizedDescription)")
+            }
         }
     }
 }
