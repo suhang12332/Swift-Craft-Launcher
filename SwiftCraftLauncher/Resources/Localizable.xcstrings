@@ -28283,6 +28283,143 @@
         }
       }
     },
+    "error.validation.java_version_incompatible" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إصدار Java المحدد أقدم مما يتطلبه إصدار اللعبة هذا. اختر Java أحدث أو أعد ضبط مسار Java في إعدادات اللعبة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den valgte Java er ældre end denne spilversion kræver. Vælg en nyere Java, eller nulstil Java-stien i spilindstillingerne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das gewählte Java ist älter als von dieser Spielversion benötigt. Wähle in den Spieleinstellungen ein neueres Java oder setze den Java-Pfad zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected Java is older than this game version requires. Choose a newer Java executable or reset the Java path in Game Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Java seleccionado es más antiguo de lo que requiere esta versión del juego. Elige un Java más reciente o restablece la ruta de Java en los ajustes del juego."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valittu Java on vanhempi kuin tämä peliversio vaatii. Valitse uudempi Java tai palauta Javan oletuspolku pelin asetuksissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Java sélectionné est plus ancien que ce qu’exige cette version du jeu. Choisissez un Java plus récent ou réinitialisez le chemin de Java dans les paramètres du jeu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुना गया Java इस गेम संस्करण की आवश्यकता से पुराना है। गेम सेटिंग में नया Java चुनें या Java पथ रीसेट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Java selezionato è più vecchio di quanto richiesto da questa versione del gioco. Scegli un Java più recente o ripristina il percorso di Java nelle impostazioni di gioco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した Java はこのゲームバージョンに必要なバージョンより古いです。ゲーム設定で新しい Java を選ぶか、Java のパスをリセットしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 Java가 이 게임 버전에 필요한 버전보다 오래되었습니다. 게임 설정에서 최신 Java를 선택하거나 Java 경로를 초기화하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valgt Java er eldre enn denne spillversjonen krever. Velg en nyere Java eller tilbakestill Java-stien i spillinnstillingene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De gekozen Java is ouder dan deze spelversie vereist. Kies een nieuwere Java of herstel het Java-pad in de spelinstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrana Java jest starsza, niż wymaga ta wersja gry. Wybierz nowszą Javę lub zresetuj ścieżkę Javy w ustawieniach gry."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Java selecionado é mais antigo do que esta versão do jogo exige. Escolha um Java mais recente ou redefina o caminho do Java nas configurações do jogo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранная версия Java старше, чем требуется для этой версии игры. Выбери более новую Java или сбрось путь к Java в настройках игры."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den valda Java-versionen är äldre än vad den här spelversionen kräver. Välj en nyare Java eller återställ Java-sökvägen i spelinställningarna."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Java ที่เลือกเก่ากว่าที่เกมเวอร์ชันนี้ต้องการ เลือก Java ที่ใหม่กว่าหรือรีเซ็ตเส้นทาง Java ในการตั้งค่าเกม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçilen Java bu oyun sürümünün gerektirdiğinden daha eski. Oyun ayarlarında daha yeni bir Java seçin veya Java yolunu sıfırlayın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Java đã chọn cũ hơn yêu cầu của phiên bản trò chơi này. Hãy chọn Java mới hơn hoặc đặt lại đường dẫn Java trong cài đặt trò chơi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选 Java 版本低于此游戏版本的要求。请在游戏设置中选择更新的 Java，或重置 Java 路径。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所選 Java 版本低於此遊戲版本的要求。請在遊戲設定中選擇較新的 Java，或重設 Java 路徑。"
+          }
+        }
+      }
+    },
     "error.validation.json_encode_failed" : {
       "extractionState" : "manual",
       "localizations" : {

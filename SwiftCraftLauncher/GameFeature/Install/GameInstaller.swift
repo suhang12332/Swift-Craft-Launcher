@@ -178,11 +178,16 @@ final class GameInstaller {
         }
     }
 
+    /// Picks the Java executable for an installation.
+    ///
+    /// With no global path the managed runtime for `component` is used. Otherwise the instance
+    /// path (or the global path) must run and report at least `requiredMajorVersion`.
     static func resolveJavaPath(
         component: String,
+        requiredMajorVersion: Int,
         globalPath: String,
         instancePath: String,
-        canRun: @MainActor (String) async -> Bool,
+        majorVersion: @MainActor (String) async -> Int?,
         resolveManaged: @MainActor (String) async -> String,
     ) async throws -> String {
         guard !globalPath.isEmpty else {
@@ -190,11 +195,18 @@ final class GameInstaller {
         }
 
         let path = instancePath.isEmpty ? globalPath : instancePath
-        guard await canRun(path) else {
+        guard let version = await majorVersion(path) else {
             throw GlobalError.validation(
                 i18nKey: "error.validation.java_unavailable",
                 level: .notification,
                 message: "Cannot run Java at \(path)",
+            )
+        }
+        guard version >= requiredMajorVersion else {
+            throw GlobalError.validation(
+                i18nKey: "error.validation.java_version_incompatible",
+                level: .notification,
+                message: "Java \(version) at \(path) is older than the required Java \(requiredMajorVersion)",
             )
         }
         return path
@@ -215,9 +227,10 @@ final class GameInstaller {
 
         let javaPath = try await Self.resolveJavaPath(
             component: manifest.javaVersion.component,
+            requiredMajorVersion: manifest.javaVersion.majorVersion,
             globalPath: DIContainer.shared.ui.gameSettingsManager.globalJavaPath,
             instancePath: baseGameInfo.javaPath,
-            canRun: { await DIContainer.shared.system.javaManager.canJavaRun(at: $0) },
+            majorVersion: { await DIContainer.shared.system.javaManager.javaMajorVersion(at: $0) },
             resolveManaged: { await DIContainer.shared.system.javaManager.ensureJavaExists(version: $0) },
         )
 

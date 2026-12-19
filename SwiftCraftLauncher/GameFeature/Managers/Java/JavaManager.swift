@@ -50,7 +50,7 @@ class JavaManager {
     }
 
     func canJavaRun(at javaPath: String) async -> Bool {
-        guard let exitCode = await runJavaCommand(at: javaPath) else {
+        guard let exitCode = await runJavaCommand(at: javaPath)?.exitCode else {
             return false
         }
 
@@ -63,13 +63,37 @@ class JavaManager {
         return true
     }
 
-    private func runJavaCommand(at javaPath: String) async -> Int32? {
+    /// Returns the Java major version reported by `java -version`, or nil when the runtime can't run.
+    func javaMajorVersion(at javaPath: String) async -> Int? {
+        guard let result = await runJavaCommand(at: javaPath, captureOutput: true),
+              result.exitCode == 0 else {
+            return nil
+        }
+        return Self.parseMajorVersion(fromVersionOutput: result.output)
+    }
+
+    /// Parses the major version from `java -version` output such as `openjdk version "21.0.2"` or `java version "1.8.0_392"`.
+    static func parseMajorVersion(fromVersionOutput output: String) -> Int? {
+        guard let marker = output.range(of: "version \""),
+              let end = output[marker.upperBound...].firstIndex(of: "\"") else {
+            return nil
+        }
+        let parts = output[marker.upperBound..<end].split { !$0.isNumber }.compactMap { Int($0) }
+        guard let first = parts.first else { return nil }
+        if first == 1, parts.count > 1 {
+            return parts[1]
+        }
+        return first
+    }
+
+    private func runJavaCommand(at javaPath: String, captureOutput: Bool = false) async -> (exitCode: Int32, output: String)? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: javaPath)
         process.arguments = ["-version"]
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
+        let outputPipe = captureOutput ? Pipe() : nil
+        process.standardError = outputPipe ?? FileHandle.nullDevice
 
         do {
             try process.run()
@@ -89,7 +113,8 @@ class JavaManager {
             return nil
         }
 
-        return process.terminationStatus
+        let output = outputPipe.flatMap { String(bytes: $0.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) } ?? ""
+        return (process.terminationStatus, output)
     }
 
     /// Ensures a Java runtime exists for the specified version, downloading if necessary.
