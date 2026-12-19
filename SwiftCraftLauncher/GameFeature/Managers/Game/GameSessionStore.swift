@@ -5,6 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
+import CrashReportKit
 import Foundation
 
 /// Owns game processes and their running/launching states, plus abnormal-exit detection.
@@ -16,6 +17,7 @@ final class GameSessionStore {
         var isRunning = false
         var isLaunching = false
         var isManuallyStopped = false
+        var processLog: ProcessLogRecorder?
     }
 
     private var sessions: [String: Session] = [:]
@@ -98,6 +100,10 @@ final class GameSessionStore {
         }
 
         var session = sessions[key, default: Session()]
+        session.processLog?.remove()
+        let processLog = try? ProcessLogRecorder(gameDirectory: gameDirectory)
+        processLog?.attach(to: process)
+        session.processLog = processLog
         session.process = process
         session.isRunning = false
         session.isManuallyStopped = false
@@ -117,6 +123,7 @@ final class GameSessionStore {
                 process.waitUntilExit()
             }
         } else {
+            session.processLog?.remove()
             sessions.removeValue(forKey: key)
         }
 
@@ -131,6 +138,7 @@ final class GameSessionStore {
             session.isRunning = false
             session.isLaunching = false
             guard let process = session.process, process.isRunning else {
+                session.processLog?.remove()
                 sessions.removeValue(forKey: key)
                 continue
             }
@@ -160,9 +168,12 @@ final class GameSessionStore {
         }
 
         let wasManuallyStopped = session.isManuallyStopped
+        let processLog = session.processLog
+        processLog?.finish()
         sessions.removeValue(forKey: key)
 
         if wasManuallyStopped {
+            processLog?.remove()
             AppLog.game.debug("Game stopped by user: \(gameId)")
             return
         }
@@ -171,6 +182,7 @@ final class GameSessionStore {
             reason: process.terminationReason,
             status: process.terminationStatus,
         ) else {
+            processLog?.remove()
             AppLog.game.debug("Game exited normally: \(gameId)")
             return
         }

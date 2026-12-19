@@ -30,8 +30,6 @@ struct LocalResourceUpdateButton: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .tint(.accentColor)
-            .font(.caption2)
             .controlSize(.small)
             .disabled(addButtonState == .loading || isUpdateButtonLoading)
         }

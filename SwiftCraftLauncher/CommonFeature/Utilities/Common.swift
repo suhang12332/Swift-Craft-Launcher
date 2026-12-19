@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import MinecraftServerKit
 import SwiftUI
 
 extension ServerConnectionStatus {
@@ -201,7 +202,7 @@ enum CommonUtil {
     /// takes precedence over the `port` parameter.
     static func serverMatchKey(address: String, port: Int = 0) -> String {
         let components = parseServerAddressComponents(address)
-        let effectivePort = components.port ?? (port > 0 ? port : AppConstants.defaultPort)
+        let effectivePort = components.port ?? (port > 0 ? port : NetworkUtils.defaultPort)
         return "\(components.host.lowercased()):\(effectivePort)"
     }
 

@@ -55,8 +55,6 @@ private struct ModrinthDetailCardSkeletonView: View {
                 Text("resource.add".localized())
             })
             .buttonStyle(.borderedProminent)
-            .tint(.accentColor)
-            .font(.caption2)
             .controlSize(.small)
             .disabled(true)
         }

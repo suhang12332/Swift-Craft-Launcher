@@ -6,6 +6,7 @@
 //
 
 // A sheet for editing server address details including name, address, port, and options.
+import MinecraftServerKit
 import SwiftUI
 
 struct ServerAddressEditView: View {

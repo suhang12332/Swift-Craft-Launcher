@@ -24,8 +24,6 @@ struct ResourcePrimaryActionButton: View {
             label
         }
         .buttonStyle(.borderedProminent)
-        .tint(.accentColor)
-        .font(.caption2)
         .controlSize(.small)
         .disabled(isDisabled)
     }

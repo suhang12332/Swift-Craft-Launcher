@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import MinecraftServerKit
 import Observation
 import SwiftUI
 
@@ -135,7 +136,10 @@ final class GameLocalResourceViewModel {
         }
 
         do {
-            return try await ModScanner.archiveFiles(in: resourceDir) ?? []
+            async let hashes: Set<String> = DIContainer.shared.core.modScanner.installedHashes(in: resourceDir)
+            let files = try await ModScanner.archiveFiles(in: resourceDir)
+            _ = await hashes
+            return files ?? []
         } catch {
             let globalError = GlobalError.from(error)
             AppLog.game.error("Failed to get resource file list: \(globalError.localizedDescription)")

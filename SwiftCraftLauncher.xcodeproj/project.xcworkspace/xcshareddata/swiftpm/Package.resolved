@@ -1,5 +1,5 @@
 {
-  "originHash" : "6b163db3b5be30c699f63d72a12bfc1b92eb1c8ba412733ab25c981b5d57519e",
+  "originHash" : "0524b68da92aa0b3f2deda1de25fc0d481d4f528b49b13ebc6b000e177948f1b",
   "pins" : [
     {
       "identity" : "cfmodrinthadapterkit",
@@ -11,12 +11,39 @@
       }
     },
     {
+      "identity" : "crashreportkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/suhang12332/CrashReportKit.git",
+      "state" : {
+        "branch" : "release",
+        "revision" : "0b444b72e1b9f4976f3c39dc4849046df3ff5a94"
+      }
+    },
+    {
+      "identity" : "filetreekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/suhang12332/FileTreeKit.git",
+      "state" : {
+        "branch" : "release",
+        "revision" : "bb8c6a64a2ae6d8025164baa1207d6a4a3cf0a50"
+      }
+    },
+    {
       "identity" : "minecraftfriendskit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/suhang12332/MinecraftFriendsKit.git",
       "state" : {
         "branch" : "release",
         "revision" : "4916efe162eac0afcf30b88e916aec59bc03f7d1"
+      }
+    },
+    {
+      "identity" : "minecraftserverkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/suhang12332/MinecraftServerKit.git",
+      "state" : {
+        "branch" : "release",
+        "revision" : "79997d2dffc4dcce682c3ecc293e9ac8fc1e40f8"
       }
     },
     {

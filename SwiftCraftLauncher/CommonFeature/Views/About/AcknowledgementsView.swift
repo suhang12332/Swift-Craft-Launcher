@@ -61,6 +61,7 @@ public struct AcknowledgementsView: View {
             Link(destination: url) {
                 libraryRowContent(library)
             }
+            .buttonStyle(.plain)
         } else {
             libraryRowContent(library)
         }

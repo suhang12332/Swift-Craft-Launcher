@@ -7,15 +7,29 @@
 
 import SwiftUI
 
-/// Generic alert driven by a presenter's `isPresented` state, with configurable primary and cancel actions.
+/// A button displayed by a presenter-driven alert.
+struct PresenterAlertButton {
+    let title: String
+    let role: ButtonRole?
+    let action: () -> Void
+
+    init(
+        title: String,
+        role: ButtonRole? = nil,
+        action: @escaping () -> Void = { },
+    ) {
+        self.title = title
+        self.role = role
+        self.action = action
+    }
+}
+
+/// Generic alert driven by a presenter's `isPresented` state, with configurable buttons.
 struct PresenterAlertModifier: ViewModifier {
     @Binding var isPresented: Bool
     let title: String
     let message: String
-    let primaryTitle: String
-    let primaryAction: () -> Void
-    let cancelTitle: String
-    let cancelAction: () -> Void
+    let buttons: [PresenterAlertButton]
 
     func body(content: Content) -> some View {
         content
@@ -23,8 +37,10 @@ struct PresenterAlertModifier: ViewModifier {
                 title,
                 isPresented: $isPresented,
             ) {
-                Button(primaryTitle, action: primaryAction)
-                Button(cancelTitle, role: .cancel, action: cancelAction)
+                ForEach(buttons.indices, id: \.self) { index in
+                    let button = buttons[index]
+                    Button(button.title, role: button.role, action: button.action)
+                }
             } message: {
                 Text(message)
             }
@@ -36,20 +52,14 @@ extension View {
         isPresented: Binding<Bool>,
         title: String,
         message: String,
-        primaryTitle: String,
-        primaryAction: @escaping () -> Void,
-        cancelTitle: String = "common.close".localized(),
-        cancelAction: @escaping () -> Void = { },
+        buttons: [PresenterAlertButton],
     ) -> some View {
         modifier(
             PresenterAlertModifier(
                 isPresented: isPresented,
                 title: title,
                 message: message,
-                primaryTitle: primaryTitle,
-                primaryAction: primaryAction,
-                cancelTitle: cancelTitle,
-                cancelAction: cancelAction,
+                buttons: buttons,
             ),
         )
     }

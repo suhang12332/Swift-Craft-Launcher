@@ -31,26 +31,17 @@ struct ResourceCountSectionView: View {
     private func chip(for item: GameOverviewItem) -> some View {
         let title = countTitle(for: item)
         let iconName = item.hasError ? GameOverviewItem.errorSystemImage : item.systemImage
-        let customBackgroundColor = item.hasError ? Color.red.opacity(0.1) : nil
-        let customBorderColor = item.hasError ? Color.red.opacity(0.3) : nil
-        let iconColor: Color? = item.hasError ? .red : nil
 
         if let action = action(for: item) {
             FilterChip(
                 title: title,
                 action: action,
                 iconName: iconName,
-                customBackgroundColor: customBackgroundColor,
-                customBorderColor: customBorderColor,
-                iconColor: iconColor,
             )
         } else {
             FilterChipLabel(
                 title: title,
                 iconName: iconName,
-                customBackgroundColor: customBackgroundColor,
-                customBorderColor: customBorderColor,
-                iconColor: iconColor,
             )
         }
     }

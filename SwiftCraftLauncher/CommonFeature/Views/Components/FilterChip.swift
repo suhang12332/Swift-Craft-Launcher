@@ -17,8 +17,6 @@ struct FilterChip: View {
         isSelected: Bool = false,
         action: @escaping () -> Void = { },
         iconName: String? = nil,
-        customBackgroundColor: Color? = nil,
-        customBorderColor: Color? = nil,
         verticalPadding: CGFloat = 4,
         maxTextWidth: CGFloat? = nil,
         iconColor: Color? = nil,
@@ -27,8 +25,6 @@ struct FilterChip: View {
             title: title,
             isSelected: isSelected,
             iconName: iconName,
-            customBackgroundColor: customBackgroundColor,
-            customBorderColor: customBorderColor,
             verticalPadding: verticalPadding,
             maxTextWidth: maxTextWidth,
             iconColor: iconColor,
@@ -52,8 +48,6 @@ struct FilterChipLabel: View, Equatable {
     let title: String
     let isSelected: Bool
     let iconName: String?
-    let customBackgroundColor: Color?
-    let customBorderColor: Color?
     let verticalPadding: CGFloat
     let maxTextWidth: CGFloat?
     let lineLimit: Int?
@@ -63,8 +57,6 @@ struct FilterChipLabel: View, Equatable {
         title: String,
         isSelected: Bool = false,
         iconName: String? = nil,
-        customBackgroundColor: Color? = nil,
-        customBorderColor: Color? = nil,
         verticalPadding: CGFloat = 4,
         maxTextWidth: CGFloat? = nil,
         lineLimit: Int? = nil,
@@ -73,8 +65,6 @@ struct FilterChipLabel: View, Equatable {
         self.title = title
         self.isSelected = isSelected
         self.iconName = iconName
-        self.customBackgroundColor = customBackgroundColor
-        self.customBorderColor = customBorderColor
         self.verticalPadding = verticalPadding
         self.maxTextWidth = maxTextWidth
         self.lineLimit = lineLimit
@@ -117,10 +107,10 @@ struct FilterChipLabel: View, Equatable {
     }
 
     private var backgroundColor: Color {
-        customBackgroundColor ?? (isSelected ? Color.accentColor : Color.clear)
+        isSelected ? Color.accentColor : Color.clear
     }
 
     private var borderColor: Color {
-        customBorderColor ?? Color.secondary.opacity(0.2)
+        Color.secondary.opacity(0.2)
     }
 }

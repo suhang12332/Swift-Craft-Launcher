@@ -225,7 +225,7 @@ struct ModPackInstallView: View {
             gameName: viewModel.gameNameValidator.gameNameBinding,
             isGameNameDuplicate: viewModel.gameNameValidator.isGameNameDuplicateBinding,
             isGameNameInputDisabled: viewModel.isDownloading,
-            showGameNameInput: true,
+            showGameNameInput: !viewModel.isDownloading,
             gameInstaller: viewModel.gameInstaller,
             modPackInstallState: viewModel.modPackInstallState,
             lastParsedIndexInfo: viewModel.lastParsedIndexInfo,
