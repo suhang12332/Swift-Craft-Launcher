@@ -107,9 +107,12 @@ final class GameInstaller {
     ///
     /// The game's name, version, icon, memory, JVM arguments, and environment variables are
     /// preserved. Manual Java selection also preserves the instance's Java path. Only the
-    /// loader and launch configuration are replaced. On failure the existing game record is
-    /// left untouched and the profile directory is never deleted, so saves and mods are always
-    /// preserved.
+    /// loader and launch configuration are replaced. After setup returns, the latest stored
+    /// record is re-read and user-editable settings written during the update are merged back
+    /// with ``mergingLatestUserSettings(into:snapshot:latest:)`` so a concurrent advanced
+    /// settings save is not overwritten by the pre-update snapshot. On failure the existing
+    /// game record is left untouched and the profile directory is never deleted, so saves and
+    /// mods are always preserved.
     func updateGameLoader(
         input: GameLoaderUpdateInput,
         existingGame: GameVersionInfo,
@@ -148,11 +151,17 @@ final class GameInstaller {
         )
 
         do {
-            let finalizedInfo = try await performSetup(
+            let setupInfo = try await performSetup(
                 baseGameInfo: baseGameInfo,
                 selectedGameVersion: existingGame.gameVersion,
                 selectedModLoader: input.selectedModLoader,
                 specifiedLoaderVersion: input.specifiedLoaderVersion,
+            )
+            let latestGame = gameRepository.getGame(by: existingGame.id)
+            let finalizedInfo = Self.mergingLatestUserSettings(
+                into: setupInfo,
+                snapshot: existingGame,
+                latest: latestGame,
             )
 
             try await gameRepository.updateGame(finalizedInfo)
@@ -176,6 +185,35 @@ final class GameInstaller {
             }
             DIContainer.shared.core.errorHandler.handle(error)
         }
+    }
+
+    /// Copies user-editable settings from the record stored while a loader update was running.
+    ///
+    /// A nil `latest` returns `finalized` unchanged. Memory, custom JVM arguments, garbage
+    /// collector, optimization preset, environment variables, icon, and last played are taken
+    /// from `latest`. The Java path resolved during setup stays in place unless
+    /// `latest.javaPath` differs from `snapshot.javaPath`, which means the user picked a new
+    /// runtime during the update.
+    nonisolated static func mergingLatestUserSettings(
+        into finalized: GameVersionInfo,
+        snapshot: GameVersionInfo,
+        latest: GameVersionInfo?,
+    ) -> GameVersionInfo {
+        guard let latest else { return finalized }
+
+        var merged = finalized
+        merged.xms = latest.xms
+        merged.xmx = latest.xmx
+        merged.customJvmArguments = latest.customJvmArguments
+        merged.garbageCollector = latest.garbageCollector
+        merged.optimizationPreset = latest.optimizationPreset
+        merged.environmentVariables = latest.environmentVariables
+        merged.gameIcon = latest.gameIcon
+        merged.lastPlayed = latest.lastPlayed
+        if latest.javaPath != snapshot.javaPath {
+            merged.javaPath = latest.javaPath
+        }
+        return merged
     }
 
     /// Picks the Java executable for an installation.
