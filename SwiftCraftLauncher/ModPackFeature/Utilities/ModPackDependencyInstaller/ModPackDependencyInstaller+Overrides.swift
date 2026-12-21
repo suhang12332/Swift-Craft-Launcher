@@ -10,21 +10,27 @@ import Foundation
 extension ModPackDependencyInstaller {
     /// Installs override files from the extracted modpack into the game directory.
     ///
-    /// The overrides directory is scanned once; `onTotal` receives the file count
-    /// before copying starts so progress can be reported without another walk.
+    /// `overrides` is applied first, then `client-overrides` on top of it.
+    /// `server-overrides` is skipped because this launcher only installs clients.
+    ///
+    /// The override directories are scanned once; `onTotal` receives the combined
+    /// file count before copying starts so progress can be reported without another walk.
     static func installOverrides(
         extractedPath: URL,
         resourceDir: URL,
         onTotal: (@MainActor (Int) -> Void)? = nil,
         onProgressUpdate: (@Sendable (String, Int, Int, DownloadType) -> Void)?,
     ) async -> Bool {
-        guard let overridesPath = resolveOverridesDirectory(extractedPath: extractedPath) else {
+        let overridesPaths = resolveOverridesDirectories(extractedPath: extractedPath)
+        guard !overridesPaths.isEmpty else {
             return true
         }
 
         do {
-            let allFiles = try InstanceFileCopier.getAllFiles(in: overridesPath)
-            let totalFiles = allFiles.count
+            let layers = try overridesPaths.map { path in
+                (path: path, files: try InstanceFileCopier.getAllFiles(in: path))
+            }
+            let totalFiles = layers.reduce(0) { $0 + $1.files.count }
 
             guard totalFiles > 0 else {
                 return true
@@ -32,13 +38,17 @@ extension ModPackDependencyInstaller {
 
             await onTotal?(totalFiles)
 
-            try InstanceFileCopier.copyFiles(
-                allFiles,
-                from: overridesPath,
-                to: resourceDir,
-                fileFilter: nil,
-            ) { fileName, completed, total in
-                onProgressUpdate?(fileName, completed, total, .overrides)
+            var completedFiles = 0
+            for layer in layers {
+                try InstanceFileCopier.copyFiles(
+                    layer.files,
+                    from: layer.path,
+                    to: resourceDir,
+                    fileFilter: nil,
+                ) { fileName, completed, _ in
+                    onProgressUpdate?(fileName, completedFiles + completed, totalFiles, .overrides)
+                }
+                completedFiles += layer.files.count
             }
 
             return true
@@ -48,23 +58,26 @@ extension ModPackDependencyInstaller {
         }
     }
 
-    /// Locates the overrides directory inside an extracted modpack.
+    /// Locates the override directories inside an extracted modpack, in application order.
     ///
-    /// Some pack formats use differently-cased or nested directory names.
-    private static func resolveOverridesDirectory(extractedPath: URL) -> URL? {
-        let overridesPath = extractedPath.appendingPathComponent("overrides")
-        if FileManager.default.fileExists(atPath: overridesPath.path) {
-            return overridesPath
-        }
+    /// `minecraft` covers MultiMC / Prism packs, whose game files live in that subdirectory.
+    private static func resolveOverridesDirectories(extractedPath: URL) -> [URL] {
+        var paths: [URL] = []
 
-        let possiblePaths = ["overrides", "Override", "override", "minecraft"]
+        let possiblePaths = ["overrides", "minecraft"]
         for pathName in possiblePaths {
             let testPath = extractedPath.appendingPathComponent(pathName)
             if FileManager.default.fileExists(atPath: testPath.path) {
-                return testPath
+                paths.append(testPath)
+                break
             }
         }
 
-        return nil
+        let clientOverridesPath = extractedPath.appendingPathComponent("client-overrides")
+        if FileManager.default.fileExists(atPath: clientOverridesPath.path) {
+            paths.append(clientOverridesPath)
+        }
+
+        return paths
     }
 }
