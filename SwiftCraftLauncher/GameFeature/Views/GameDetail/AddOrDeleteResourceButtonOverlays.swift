@@ -49,17 +49,6 @@ struct AddOrDeleteResourceButtonOverlays: ViewModifier {
                 .onDisappear { viewModel.onGlobalResourceSheetDismiss() }
             }
             .sheet(
-                isPresented: $viewModel.showModPackInstallSheet,
-                onDismiss: viewModel.onModPackInstallSheetDismiss,
-            ) {
-                GameFormView(
-                    initialMode: .modPack(.project(
-                        projectId: project.projectId,
-                        preloadedDetail: viewModel.preloadedDetail,
-                    )),
-                )
-            }
-            .sheet(
                 isPresented: $viewModel.showGameResourceInstallSheet,
                 onDismiss: viewModel.onGameResourceInstallSheetDismiss,
             ) {

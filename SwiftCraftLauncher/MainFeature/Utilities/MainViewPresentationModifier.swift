@@ -52,7 +52,6 @@ struct MainViewPresentationModifier: ViewModifier {
                 GameLoaderUpdateView(gameInfo: game, mode: gameDialogsPresenter.pendingLoaderUpdateMode)
                     .presentationBackgroundInteraction(.automatic)
             }
-            .modPackImportSheet()
             .onOpenURL { url in
                 playerListViewModel.loadPlayersIfNeeded()
                 if playerListViewModel.currentPlayer == nil {

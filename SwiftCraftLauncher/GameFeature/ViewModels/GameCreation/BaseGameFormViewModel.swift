@@ -43,6 +43,7 @@ class BaseGameFormViewModel {
                         _ = self.gameNameValidator.isFormValid
                         _ = self.gameNameValidator.isGameNameDuplicate
                         _ = self.gameNameValidator.gameName
+                        _ = self.computeIsDownloading()
                     } onChange: {
                         continuation.resume()
                     }

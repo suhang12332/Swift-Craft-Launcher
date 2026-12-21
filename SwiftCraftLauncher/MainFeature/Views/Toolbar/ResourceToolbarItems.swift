@@ -117,10 +117,16 @@ struct ResourceToolbarItems: View {
             fileName: nil,
         )
         detailState.loadedProjectDetail = detail
-        if let compatibleGames {
-            detailState.compatibleGames = compatibleGames
+        if projectType == ResourceType.modpack.rawValue {
+            container.ui.addGameFormPresenter.present(
+                initialMode: .modPack(.project(projectId: detail.id, preloadedDetail: detail)),
+            )
+        } else {
+            if let compatibleGames {
+                detailState.compatibleGames = compatibleGames
+            }
+            detailState.showInstallSheet = true
         }
-        detailState.showInstallSheet = true
     }
 
     var body: some View {
@@ -162,23 +168,15 @@ struct ResourceToolbarItems: View {
             .help("resource.add".localized())
             .disabled(isPreparingInstall)
             .sheet(isPresented: $detailState.showInstallSheet) {
-                if let detail = detailState.loadedProjectDetail {
-                    if detailState.gameResourcesType == ResourceType.modpack.rawValue {
-                        GameFormView(
-                            initialMode: .modPack(.project(
-                                projectId: detail.id,
-                                preloadedDetail: detail,
-                            )),
-                        )
-                    } else if let project = detailState.currentProject {
-                        GlobalResourceSheet(
-                            project: project,
-                            resourceType: detailState.gameResourcesType,
-                            isPresented: $detailState.showInstallSheet,
-                            preloadedDetail: detail,
-                            preloadedCompatibleGames: detailState.compatibleGames,
-                        )
-                    }
+                if let detail = detailState.loadedProjectDetail,
+                   let project = detailState.currentProject {
+                    GlobalResourceSheet(
+                        project: project,
+                        resourceType: detailState.gameResourcesType,
+                        isPresented: $detailState.showInstallSheet,
+                        preloadedDetail: detail,
+                        preloadedCompatibleGames: detailState.compatibleGames,
+                    )
                 }
             }
             .onChange(of: detailState.showInstallSheet) { _, newValue in

@@ -23,23 +23,47 @@ struct AddGameToolbarButton: View {
     private var container
     @Environment(PlayerListViewModel.self)
     private var playerListViewModel
-    @State private var showForm = false
+
+    private var presenter: AddGameFormPresenter {
+        container.ui.addGameFormPresenter
+    }
 
     var body: some View {
         Button {
-            if playerListViewModel.currentPlayer == nil {
+            if presenter.hasMinimizedSession {
+                presenter.restore()
+            } else if playerListViewModel.currentPlayer == nil {
                 container.ui.gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
             } else {
-                showForm.toggle()
+                presenter.present()
             }
         } label: {
-            Label("game.form.title".localized(), systemImage: "plus")
+            if presenter.showsDownloadIcon {
+                Label("game.form.title".localized(), systemImage: "arrow.down.circle")
+            } else {
+                Label("game.form.title".localized(), systemImage: "plus")
+            }
         }
         .help("game.form.title".localized())
-        .sheet(isPresented: $showForm) {
-            GameFormView()
-                .presentationBackgroundInteraction(.automatic)
-        }
+        .sheet(
+            isPresented: Binding(
+                get: { presenter.isPresented },
+                set: { isPresented in
+                    if !isPresented {
+                        presenter.handleSheetDismissRequest()
+                    }
+                },
+            ),
+            onDismiss: {
+                presenter.sheetDidDisappear()
+            },
+            content: {
+                if let session = presenter.session {
+                    GameFormView(session: session)
+                        .presentationBackgroundInteraction(.automatic)
+                }
+            },
+        )
     }
 }
 

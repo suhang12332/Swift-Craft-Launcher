@@ -65,7 +65,11 @@ private struct GameFormLifecycleModifier<
                 onAppear?()
             }
             .onDisappear {
+                guard !state.isMinimized else { return }
                 viewModel.cleanupOnDisappear()
+                if state.contentViewModel === viewModel {
+                    state.contentViewModel = nil
+                }
             }
     }
 }

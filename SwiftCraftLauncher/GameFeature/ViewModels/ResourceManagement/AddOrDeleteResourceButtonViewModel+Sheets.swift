@@ -56,11 +56,6 @@ extension AddOrDeleteResourceButtonViewModel {
         preloadedCompatibleGames = .init()
     }
 
-    func onModPackInstallSheetDismiss() {
-        addButtonState = .idle
-        preloadedDetail = nil
-    }
-
     func onGameResourceInstallSheetDismiss() {
         isUpdateButtonLoading = false
 
@@ -104,8 +99,9 @@ extension AddOrDeleteResourceButtonViewModel {
         defer { addButtonState = .idle }
 
         guard let detail = await ResourceDetailLoader.loadModPackDetail(projectId: project.projectId) else { return }
-        preloadedDetail = detail
-        showModPackInstallSheet = true
+        DIContainer.shared.ui.addGameFormPresenter.present(
+            initialMode: .modPack(.project(projectId: project.projectId, preloadedDetail: detail)),
+        )
     }
 
     func loadGameResourceInstallDetailBeforeOpeningSheet() async {

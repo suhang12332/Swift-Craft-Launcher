@@ -27,6 +27,11 @@ final class GameFormState {
     var isFormValid = false
     /// Whether the content is loading loader versions.
     var isLoadingLoaderVersions = false
+    /// Whether the form sheet is hidden while its installation continues.
+    var isMinimized = false
+
+    /// Retains the content view model while the form sheet is hidden.
+    @ObservationIgnored var contentViewModel: AnyObject?
 
     /// Incremented whenever the user requests confirmation.
     private(set) var confirmRequestID = 0
