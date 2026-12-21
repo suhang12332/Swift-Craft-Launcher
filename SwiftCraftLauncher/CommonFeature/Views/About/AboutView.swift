@@ -46,9 +46,7 @@ public struct AboutView: View {
     }
 
     private var appIconView: some View {
-        Image(nsImage: NSImage(named: "AppIcon") ?? NSImage())
-            .resizable()
-            .frame(width: 64, height: 64)
+        AppIconView()
     }
 
     private var titleSection: some View {

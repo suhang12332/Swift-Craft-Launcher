@@ -7,13 +7,9 @@
 
 import Foundation
 
-/// Presents a mod pack import sheet when the app opens a supported file URL.
+/// Opens a mod pack import form when the app opens a supported file URL.
 @MainActor
-@Observable
 final class OpenURLModPackImportPresenter {
-    var showImportSheet = false
-    private(set) var preselectedTempFile: URL?
-
     private let importViewModel = GameFormImportViewModel()
 
     init() { }
@@ -28,15 +24,9 @@ final class OpenURLModPackImportPresenter {
 
         Task {
             guard let file = await importViewModel.prepareModPackFile(from: .success([url])) else { return }
-            preselectedTempFile = file
-            showImportSheet = true
+            DIContainer.shared.ui.addGameFormPresenter.present(
+                initialMode: .modPack(.local(file)),
+            )
         }
-    }
-
-    func clear() {
-        if let file = preselectedTempFile, TemporaryFile.isTemporary(file) {
-            try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
-        }
-        preselectedTempFile = nil
     }
 }

@@ -21,10 +21,15 @@ struct ModPackInstallView: View {
 
         _lazyViewModel = State(
             wrappedValue: LazyViewModel {
-                ModPackInstallViewModel(
+                if let existing = configuration.state.contentViewModel as? ModPackInstallViewModel {
+                    return existing
+                }
+                let viewModel = ModPackInstallViewModel(
                     source: source,
                     configuration: configuration,
                 )
+                configuration.state.contentViewModel = viewModel
+                return viewModel
             },
         )
     }

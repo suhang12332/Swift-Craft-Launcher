@@ -33,7 +33,12 @@ struct GameCreationView: View {
         self.onSetImagePickerHandler = onSetImagePickerHandler
         _lazyViewModel = State(
             wrappedValue: LazyViewModel {
-                GameCreationViewModel(configuration: configuration)
+                if let existing = configuration.state.contentViewModel as? GameCreationViewModel {
+                    return existing
+                }
+                let viewModel = GameCreationViewModel(configuration: configuration)
+                configuration.state.contentViewModel = viewModel
+                return viewModel
             },
         )
     }

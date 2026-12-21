@@ -51,7 +51,7 @@ struct FailedResourceInstallSection: View {
             )
         }
         .padding()
-        .padding(.horizontal)
+        .padding(.horizontal, 6)
         .onDisappear {
             viewModel.cleanup()
         }

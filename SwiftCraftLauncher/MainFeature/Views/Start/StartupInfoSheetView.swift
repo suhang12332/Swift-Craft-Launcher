@@ -29,12 +29,7 @@ struct StartupInfoSheetView: View {
                     VStack(alignment: .leading, spacing: 24) {
                         HStack {
                             Spacer()
-                            if let appIcon = NSApplication.shared.applicationIconImage {
-                                Image(nsImage: appIcon)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 64, height: 64)
-                            }
+                            AppIconView()
                             Spacer()
                         }
 

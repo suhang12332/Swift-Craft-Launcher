@@ -19,14 +19,12 @@ struct JavaDownloadProgressWindow: View {
         VStack(spacing: 16) {
             if downloadState.hasError {
                 DownloadItemView(
-                    icon: "xmark.circle",
                     title: downloadState.version,
                     status: .error,
                     downloadState: downloadState,
                 )
             } else if downloadState.isDownloading {
                 DownloadItemView(
-                    icon: "arrowshape.down.circle",
                     title: downloadState.version,
                     status: .downloading(progress: downloadState.progress),
                     downloadState: downloadState,
@@ -44,7 +42,7 @@ struct JavaDownloadProgressWindow: View {
             )
         }
         .padding()
-        .padding(.horizontal)
+        .padding(.horizontal, 6)
         .frame(width: AuxiliaryWindowID.javaDownload.configuration.size.width)
         .onAppear {
             container.system.javaDownloadManager.setDismissCallback {
@@ -54,22 +52,15 @@ struct JavaDownloadProgressWindow: View {
     }
 }
 
-/// A single download item row with icon and progress.
+/// A single download item row with app icon and progress.
 private struct DownloadItemView: View {
-    let icon: String
     let title: String
     let status: DownloadStatus
     let downloadState: JavaDownloadState?
 
     var body: some View {
         HStack(spacing: 16) {
-            ZStack {
-                Image(systemName: icon)
-                    .resizable()
-                    .foregroundStyle(Color.accentColor)
-                    .scaledToFit()
-                    .frame(width: 42, height: 42)
-            }
+            AppIconView()
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {

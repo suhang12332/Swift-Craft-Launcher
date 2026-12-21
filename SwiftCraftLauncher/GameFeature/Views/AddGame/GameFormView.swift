@@ -15,18 +15,14 @@ enum GameFormMode {
 }
 
 struct GameFormView: View {
-    @Environment(\.dismiss)
-    private var dismiss
-
     enum FilePickerType {
         case modPack
         case gameIcon
     }
 
-    @State private var formState = GameFormState()
+    @State private var session: GameFormSession
     @State private var showFilePicker = false
     @State private var filePickerType: FilePickerType = .modPack
-    @State private var mode: GameFormMode
     @State private var imagePickerHandler: ((Result<[URL], Error>) -> Void)?
     @State private var importViewModel = GameFormImportViewModel()
     @Environment(\.modPackInstallViewBuilder)
@@ -38,13 +34,22 @@ struct GameFormView: View {
         case download
     }
 
-    init(initialMode: GameFormMode = .creation) {
-        _mode = State(initialValue: initialMode)
+    init(session: GameFormSession) {
+        _session = State(initialValue: session)
+    }
+
+    private var formState: GameFormState {
+        session.state
+    }
+
+    private var mode: GameFormMode {
+        get { session.mode }
+        nonmutating set { session.mode = newValue }
     }
 
     /// The configuration handed to whichever content view is showing.
     private var configuration: GameFormConfiguration {
-        GameFormConfiguration(state: formState) { dismiss() }
+        GameFormConfiguration(state: formState, close: session.onClose)
     }
 
     var body: some View {
@@ -179,6 +184,9 @@ struct GameFormView: View {
     private var footerView: some View {
         HStack {
             cancelButton
+            if formState.isDownloading {
+                hideButton
+            }
             Spacer()
             confirmButton
         }
@@ -191,6 +199,15 @@ struct GameFormView: View {
             Text(formState.isDownloading ? "common.stop".localized() : "common.cancel".localized())
         }
         .keyboardShortcut(.cancelAction)
+    }
+
+    private var hideButton: some View {
+        Button {
+            session.onHide()
+        } label: {
+            Text("game.form.hide".localized())
+        }
+        .help("game.form.hide".localized())
     }
 
     private var confirmButton: some View {
