@@ -60,12 +60,7 @@ private struct DownloadItemView: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            if let appIcon = NSApplication.shared.applicationIconImage {
-                Image(nsImage: appIcon)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 42, height: 42)
-            }
+            AppIconView()
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
