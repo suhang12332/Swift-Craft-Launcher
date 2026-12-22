@@ -177,6 +177,18 @@ extension AppPaths {
     }
 }
 
+extension AppPaths {
+    /// The standard `overrides` directory inside an extracted modpack archive.
+    static func overridesDirectory(in extractedRoot: URL) -> URL {
+        extractedRoot.appendingPathComponent(AppConstants.OverrideDirectoryNames.overrides, isDirectory: true)
+    }
+
+    /// The `client-overrides` directory inside an extracted modpack archive.
+    static func clientOverridesDirectory(in extractedRoot: URL) -> URL {
+        extractedRoot.appendingPathComponent(AppConstants.OverrideDirectoryNames.clientOverrides, isDirectory: true)
+    }
+}
+
 extension URL {
     var javaPath: String {
         pathExtension == "bundle" ? AppPaths.javaExecutablePath(url: self) : path

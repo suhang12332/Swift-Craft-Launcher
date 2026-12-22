@@ -126,6 +126,14 @@ enum AppConstants {
         FileNames.option,
     ]
 
+    /// Override folder names found inside an extracted modpack archive.
+    enum OverrideDirectoryNames {
+        /// Standard CurseForge / Modrinth overrides.
+        static let overrides = "overrides"
+        /// Client-only overrides, applied after `overrides`.
+        static let clientOverrides = "client-overrides"
+    }
+
     /// Folder names created under the system temporary directory.
     enum TemporaryDirectoryNames {
         static let modpackDownload = "modpack_download"
