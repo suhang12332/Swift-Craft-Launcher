@@ -74,7 +74,7 @@ struct ResourceToolbarItems: View {
                     return
                 }
                 guard !result.compatibleGames.isEmpty else {
-                    container.ui.mainAlertPresenter.presentResourcePrecondition(.noCompatibleGame)
+                    container.core.errorHandler.presentResourcePrecondition(.noCompatibleGame)
                     return
                 }
                 applyProjectDetail(
@@ -148,7 +148,7 @@ struct ResourceToolbarItems: View {
             Button {
                 if detailState.gameResourcesType == ResourceType.modpack.rawValue,
                    playerListViewModel.currentPlayer == nil {
-                    container.ui.mainAlertPresenter.presentResourcePrecondition(.noPlayer)
+                    container.core.errorHandler.presentResourcePrecondition(.noPlayer)
                 } else {
                     isPreparingInstall = true
                     let task = openInstallSheet()

@@ -6,32 +6,30 @@
 //
 
 // Alert types presented by resource action buttons.
-import Foundation
-
 enum ResourceButtonAlertType {
     case noGame
     case noCompatibleGame
     case noPlayer
 
-    var title: String {
+    fileprivate var keys: (title: String, message: String) {
         switch self {
         case .noGame:
-            return "no_local_game.title".localized()
+            return ("no_local_game.title", "no_local_game.message")
         case .noCompatibleGame:
-            return "global_resource.no_game_list".localized()
+            return ("global_resource.no_game_list", "global_resource.no_game_list.message")
         case .noPlayer:
-            return "sidebar.alert.no_player.title".localized()
+            return ("sidebar.alert.no_player.title", "sidebar.alert.no_player.message")
         }
     }
+}
 
-    var message: String {
-        switch self {
-        case .noGame:
-            return "no_local_game.message".localized()
-        case .noCompatibleGame:
-            return "global_resource.no_game_list.message".localized()
-        case .noPlayer:
-            return "sidebar.alert.no_player.message".localized()
-        }
+extension GlobalErrorHandler {
+    /// Presents a resource action precondition warning as a popup.
+    func presentResourcePrecondition(_ type: ResourceButtonAlertType) {
+        let keys = type.keys
+        handle(
+            GlobalError.resource(i18nKey: keys.message, level: .popup)
+                .withTitleKey(keys.title),
+        )
     }
 }

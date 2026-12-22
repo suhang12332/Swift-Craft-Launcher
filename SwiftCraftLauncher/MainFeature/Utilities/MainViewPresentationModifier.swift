@@ -52,7 +52,7 @@ struct MainViewPresentationModifier: ViewModifier {
             .onOpenURL { url in
                 playerListViewModel.loadPlayersIfNeeded()
                 if playerListViewModel.currentPlayer == nil {
-                    alertPresenter.presentResourcePrecondition(.noPlayer)
+                    container.core.errorHandler.presentResourcePrecondition(.noPlayer)
                 } else {
                     container.ui.openURLModPackImportPresenter.handle(url: url)
                 }

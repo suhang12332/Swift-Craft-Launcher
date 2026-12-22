@@ -33,7 +33,7 @@ struct AddGameToolbarButton: View {
             if presenter.hasMinimizedSession {
                 presenter.restore()
             } else if playerListViewModel.currentPlayer == nil {
-                container.ui.mainAlertPresenter.presentResourcePrecondition(.noPlayer)
+                container.core.errorHandler.presentResourcePrecondition(.noPlayer)
             } else {
                 presenter.present()
             }

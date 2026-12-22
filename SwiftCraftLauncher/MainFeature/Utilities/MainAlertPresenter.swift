@@ -25,19 +25,6 @@ final class MainAlertPresenter {
 
     private var launchConfirmationContinuation: CheckedContinuation<Bool, Never>?
 
-    /// Shows a resource action precondition prompt.
-    func presentResourcePrecondition(_ type: ResourceButtonAlertType) {
-        present(
-            MainAlert(
-                title: type.title,
-                message: type.message,
-                buttons: [
-                    PresenterAlertButton(title: "common.confirm".localized()),
-                ],
-            ),
-        )
-    }
-
     /// Shows an abnormal game exit alert with crash log actions.
     func presentGameCrash(directory: URL) {
         present(
