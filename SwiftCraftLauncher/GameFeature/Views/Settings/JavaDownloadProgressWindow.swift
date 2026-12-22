@@ -17,16 +17,9 @@ struct JavaDownloadProgressWindow: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            if downloadState.hasError {
+            if downloadState.isDownloading {
                 DownloadItemView(
                     title: downloadState.version,
-                    status: .error,
-                    downloadState: downloadState,
-                )
-            } else if downloadState.isDownloading {
-                DownloadItemView(
-                    title: downloadState.version,
-                    status: .downloading(progress: downloadState.progress),
                     downloadState: downloadState,
                 )
             }
@@ -47,7 +40,6 @@ private struct DownloadItemView: View {
     @Environment(DIContainer.self)
     private var container
     let title: String
-    let status: DownloadStatus
     let downloadState: JavaDownloadState
 
     var body: some View {
@@ -58,20 +50,13 @@ private struct DownloadItemView: View {
                 Text(title)
                     .font(.headline)
 
-                if case let .downloading(progress) = status {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ProgressView(value: progress)
-                            .progressViewStyle(LinearProgressViewStyle())
-                    }
-                }
+                ProgressView(value: downloadState.progress)
+                    .progressViewStyle(LinearProgressViewStyle())
 
                 DownloadFooterView(
                     downloadState: downloadState,
                     onCancel: {
                         container.system.javaDownloadManager.cancelDownload()
-                    },
-                    onRetry: {
-                        container.system.javaDownloadManager.retryDownload()
                     },
                 )
             }
@@ -80,11 +65,10 @@ private struct DownloadItemView: View {
     }
 }
 
-/// The bottom action bar with cancel and download/retry buttons.
+/// The bottom action bar with progress and the cancel button.
 private struct DownloadFooterView: View {
     let downloadState: JavaDownloadState
     let onCancel: () -> Void
-    let onRetry: () -> Void
 
     var body: some View {
         HStack {
@@ -95,26 +79,10 @@ private struct DownloadFooterView: View {
 
             Spacer()
 
-            if !downloadState.isDownloading {
-                Button {
-                    onRetry()
-                } label: {
-                    Text(downloadState.hasError ? "addplayer.auth.retry".localized() : "global_resource.download".localized())
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(downloadState.version.isEmpty)
-            }
-
             Button("common.cancel".localized()) {
                 onCancel()
             }
             .keyboardShortcut(.cancelAction)
         }
     }
-}
-
-/// Represents the current state of a download operation.
-enum DownloadStatus {
-    case downloading(progress: Double)
-    case error
 }
