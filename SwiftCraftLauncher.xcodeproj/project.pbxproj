@@ -566,22 +566,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		90C0A0030000000000000001 /* XCRemoteSwiftPackageReference "CrashReportKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/suhang12332/CrashReportKit.git";
-			requirement = {
-				branch = release;
-				kind = branch;
-			};
-		};
-		90F7B0030000000000000003 /* XCRemoteSwiftPackageReference "MinecraftServerKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/suhang12332/MinecraftServerKit.git";
-			requirement = {
-				branch = release;
-				kind = branch;
-			};
-		};
 		033870FA2E6059570056BDB2 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
@@ -646,6 +630,14 @@
 				kind = branch;
 			};
 		};
+		90C0A0030000000000000001 /* XCRemoteSwiftPackageReference "CrashReportKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/suhang12332/CrashReportKit.git";
+			requirement = {
+				branch = release;
+				kind = branch;
+			};
+		};
 		90E123456789ABCD0003 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sparkle-project/Sparkle.git";
@@ -657,6 +649,14 @@
 		90F7A0030000000000000003 /* XCRemoteSwiftPackageReference "FileTreeKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/suhang12332/FileTreeKit.git";
+			requirement = {
+				branch = release;
+				kind = branch;
+			};
+		};
+		90F7B0030000000000000003 /* XCRemoteSwiftPackageReference "MinecraftServerKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/suhang12332/MinecraftServerKit.git";
 			requirement = {
 				branch = release;
 				kind = branch;
