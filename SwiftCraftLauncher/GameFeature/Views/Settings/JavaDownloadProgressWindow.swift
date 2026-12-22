@@ -30,16 +30,6 @@ struct JavaDownloadProgressWindow: View {
                     downloadState: downloadState,
                 )
             }
-
-            DownloadFooterView(
-                downloadState: downloadState,
-                onCancel: {
-                    container.system.javaDownloadManager.cancelDownload()
-                },
-                onRetry: {
-                    container.system.javaDownloadManager.retryDownload()
-                },
-            )
         }
         .padding()
         .padding(.horizontal, 6)
@@ -54,23 +44,19 @@ struct JavaDownloadProgressWindow: View {
 
 /// A single download item row with app icon and progress.
 private struct DownloadItemView: View {
+    @Environment(DIContainer.self)
+    private var container
     let title: String
     let status: DownloadStatus
-    let downloadState: JavaDownloadState?
+    let downloadState: JavaDownloadState
 
     var body: some View {
         HStack(spacing: 16) {
             AppIconView()
 
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(title)
-                        .font(.headline)
-                    Spacer()
-                    Text("\(Int((downloadState?.progress ?? 0) * 100))%")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+            VStack(alignment: .leading) {
+                Text(title)
+                    .font(.headline)
 
                 if case let .downloading(progress) = status {
                     VStack(alignment: .leading, spacing: 2) {
@@ -78,6 +64,16 @@ private struct DownloadItemView: View {
                             .progressViewStyle(LinearProgressViewStyle())
                     }
                 }
+
+                DownloadFooterView(
+                    downloadState: downloadState,
+                    onCancel: {
+                        container.system.javaDownloadManager.cancelDownload()
+                    },
+                    onRetry: {
+                        container.system.javaDownloadManager.retryDownload()
+                    },
+                )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -92,27 +88,27 @@ private struct DownloadFooterView: View {
 
     var body: some View {
         HStack {
+            Text("\(Int(downloadState.progress * 100))%")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+
+            Spacer()
+
+            if !downloadState.isDownloading {
+                Button {
+                    onRetry()
+                } label: {
+                    Text(downloadState.hasError ? "addplayer.auth.retry".localized() : "global_resource.download".localized())
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(downloadState.version.isEmpty)
+            }
+
             Button("common.cancel".localized()) {
                 onCancel()
             }
             .keyboardShortcut(.cancelAction)
-
-            Spacer()
-
-            Button {
-                onRetry()
-            } label: {
-                HStack {
-                    if downloadState.isDownloading {
-                        ProgressView()
-                            .controlSize(.small)
-                    } else {
-                        Text(downloadState.hasError ? "addplayer.auth.retry".localized() : "global_resource.download".localized())
-                    }
-                }
-            }
-            .keyboardShortcut(.defaultAction)
-            .disabled(downloadState.isDownloading || downloadState.version.isEmpty)
         }
     }
 }
