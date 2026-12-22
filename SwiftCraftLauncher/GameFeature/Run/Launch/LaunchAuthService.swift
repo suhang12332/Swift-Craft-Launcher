@@ -122,16 +122,16 @@ struct LaunchAuthService {
         let jarPath = AppConstants.AuthlibInjector.jarPath
         if !FileManager.default.fileExists(atPath: jarPath) {
             AppLog.game.error("Authlib Injector JAR does not exist, waiting for user selection: \(jarPath)")
-            let choice = await DIContainer.shared.ui.authlibInjectorMissingPresenter.requestUserChoice()
-            switch choice {
-            case .continueWithoutInjector:
-                return .continueWithoutInjector
-            case .cancel:
+            guard await DIContainer.shared.ui.mainAlertPresenter.confirmLaunchWithoutAuthlibInjector() else {
                 throw AuthlibInjectorLaunchCancelled()
             }
+            return .continueWithoutInjector
         }
 
         let serverApiRoot = URLConfig.API.AuthlibInjector.serverApiRoot(for: profile.serverBaseURL)
         return .useAgent(AppConstants.AuthlibInjector.agentArgument(serverApiRoot: serverApiRoot))
     }
 }
+
+/// An error indicating the user cancelled the launch due to a missing authlib-injector.
+struct AuthlibInjectorLaunchCancelled: Error { }

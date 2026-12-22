@@ -6,42 +6,32 @@
 //
 
 // Alert types presented by resource action buttons.
-import SwiftUI
+import Foundation
 
-enum ResourceButtonAlertType: Identifiable {
+enum ResourceButtonAlertType {
     case noGame
     case noCompatibleGame
     case noPlayer
 
-    var id: String {
+    var title: String {
         switch self {
-        case .noGame: return "noGame"
-        case .noCompatibleGame: return "noCompatibleGame"
-        case .noPlayer: return "noPlayer"
+        case .noGame:
+            return "no_local_game.title".localized()
+        case .noCompatibleGame:
+            return "global_resource.no_game_list".localized()
+        case .noPlayer:
+            return "sidebar.alert.no_player.title".localized()
         }
     }
 
-    /// The alert associated with this case.
-    var alert: Alert {
+    var message: String {
         switch self {
         case .noGame:
-            return Alert(
-                title: Text("no_local_game.title".localized()),
-                message: Text("no_local_game.message".localized()),
-                dismissButton: .default(Text("common.confirm".localized())),
-            )
+            return "no_local_game.message".localized()
         case .noCompatibleGame:
-            return Alert(
-                title: Text("global_resource.no_game_list".localized()),
-                message: Text("global_resource.no_game_list.message".localized()),
-                dismissButton: .default(Text("common.confirm".localized())),
-            )
+            return "global_resource.no_game_list.message".localized()
         case .noPlayer:
-            return Alert(
-                title: Text("sidebar.alert.no_player.title".localized()),
-                message: Text("sidebar.alert.no_player.message".localized()),
-                dismissButton: .default(Text("common.confirm".localized())),
-            )
+            return "sidebar.alert.no_player.message".localized()
         }
     }
 }
