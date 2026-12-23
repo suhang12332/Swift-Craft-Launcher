@@ -13,7 +13,6 @@ extension AddOrDeleteResourceButtonViewModel {
         if !type {
             addButtonState = .installed
             updateDisableState()
-            checkForUpdate()
         } else {
             updateButtonState(selectedItem: selectedItem, scannedDetailIds: scannedDetailIds)
         }

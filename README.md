@@ -46,7 +46,7 @@ Swift Craft Launcher isn't being built to strictly compete with the other launch
 
 ## System Requirements
 
-- **macOS**: 14.0 or later
+- **macOS**: 14.4 or later
 
 ## Installation
 

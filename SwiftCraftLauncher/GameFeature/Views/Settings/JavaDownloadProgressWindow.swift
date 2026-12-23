@@ -53,12 +53,9 @@ private struct DownloadItemView: View {
                 ProgressView(value: downloadState.progress)
                     .progressViewStyle(LinearProgressViewStyle())
 
-                DownloadFooterView(
-                    downloadState: downloadState,
-                    onCancel: {
-                        container.system.javaDownloadManager.cancelDownload()
-                    },
-                )
+                DownloadFooterView(downloadState: downloadState) {
+                    container.system.javaDownloadManager.cancelDownload()
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

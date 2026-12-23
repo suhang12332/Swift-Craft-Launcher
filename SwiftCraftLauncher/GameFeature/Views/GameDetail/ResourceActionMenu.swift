@@ -20,13 +20,14 @@ struct ResourceActionMenu: View {
     /// Whether the resource is a server address that can be edited.
     let canEditServer: Bool
 
+    let onMenuOpen: () -> Void
     let onEdit: () -> Void
     let onUpdate: () -> Void
     let onToggleDisabled: () -> Void
     let onDelete: () -> Void
 
     var body: some View {
-        Menu {
+        DynamicMenu(onMenuOpen: onMenuOpen) {
             if canEditServer {
                 Button(action: onEdit) {
                     Label("saveinfo.server.edit".localized(), systemImage: "square.and.pencil")
@@ -37,7 +38,7 @@ struct ResourceActionMenu: View {
                 Button(action: onUpdate) {
                     Label("resource.update".localized(), systemImage: "arrow.triangle.2.circlepath")
                 }
-                .disabled(isBusy || isUpdateLoading)
+                .disabled(isUpdateLoading)
             }
 
             if !canEditServer {
@@ -57,13 +58,7 @@ struct ResourceActionMenu: View {
             }
             .disabled(isBusy)
         } label: {
-            if isBusy || isUpdateLoading {
-                ProgressView()
-                    .controlSize(.mini)
-                    .scaleEffect(1.3)
-            } else {
-                Text("common.action".localized())
-            }
+            Text("common.action".localized())
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.small)

@@ -10,9 +10,13 @@ import Foundation
 /// Checks whether locally installed mods have updates available on Modrinth.
 enum ModUpdateChecker {
     /// The result of an update check.
-    struct UpdateCheckResult {
-        /// Whether a newer version is available.
-        let hasUpdate: Bool
+    enum UpdateCheckResult {
+        /// A newer version is available.
+        case updateAvailable
+        /// The installed file matches the latest version.
+        case upToDate
+        /// The update check could not be completed.
+        case failed
     }
 
     /// Checks whether a locally installed mod has an update available.
@@ -33,7 +37,7 @@ enum ModUpdateChecker {
               let currentHash = try? await SHA1Calculator.sha1InBackground(
                   ofFileAt: resourceDir.appendingPathComponent(installedFileName),
               ) else {
-            return UpdateCheckResult(hasUpdate: false)
+            return .upToDate
         }
 
         let loaderFilters = [gameInfo.modLoader.lowercased()]
@@ -51,15 +55,15 @@ enum ModUpdateChecker {
                   let primaryFile = ModrinthService.filterPrimaryFiles(
                       from: latestVersion.files,
                   ) else {
-                return UpdateCheckResult(hasUpdate: false)
+                return .upToDate
             }
 
             let latestHash = primaryFile.hashes.sha1
 
-            return UpdateCheckResult(hasUpdate: currentHash != latestHash)
+            return currentHash != latestHash ? .updateAvailable : .upToDate
         } catch {
             AppLog.game.error("Failed to check mod updates: \(error.localizedDescription)")
-            return UpdateCheckResult(hasUpdate: false)
+            return .failed
         }
     }
 }

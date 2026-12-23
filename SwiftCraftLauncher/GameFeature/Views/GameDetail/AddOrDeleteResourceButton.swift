@@ -69,6 +69,7 @@ struct AddOrDeleteResourceButton: View {
                     isDisabled: viewModel.isDisabled,
                     isBusy: viewModel.addButtonState == .loading,
                     canEditServer: isServer,
+                    onMenuOpen: viewModel.checkForUpdate,
                     onEdit: { serverToEdit = project.serverAddress },
                     onUpdate: viewModel.handleUpdateTap,
                     onToggleDisabled: viewModel.toggleDisableState,
