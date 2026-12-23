@@ -30,13 +30,13 @@ struct ResourceActionMenu: View {
         DynamicMenu(onMenuOpen: onMenuOpen) {
             if canEditServer {
                 Button(action: onEdit) {
-                    Label("saveinfo.server.edit".localized(), systemImage: "square.and.pencil")
+                    Text("saveinfo.server.edit".localized())
                 }
             }
 
             if isUpdateAvailable {
                 Button(action: onUpdate) {
-                    Label("resource.update".localized(), systemImage: "arrow.triangle.2.circlepath")
+                    Text("resource.update".localized())
                 }
                 .disabled(isUpdateLoading)
             }
@@ -44,9 +44,9 @@ struct ResourceActionMenu: View {
             if !canEditServer {
                 Button(action: onToggleDisabled) {
                     if isDisabled {
-                        Label("resource.enable".localized(), systemImage: "checkmark.circle")
+                        Text("resource.enable".localized())
                     } else {
-                        Label("resource.disable".localized(), systemImage: "minus.circle")
+                        Text("resource.disable".localized())
                     }
                 }
             }
@@ -54,7 +54,7 @@ struct ResourceActionMenu: View {
             Divider()
 
             Button(role: .destructive, action: onDelete) {
-                Label("common.delete".localized(), systemImage: "trash")
+                Text("common.delete".localized())
             }
             .disabled(isBusy)
         } label: {

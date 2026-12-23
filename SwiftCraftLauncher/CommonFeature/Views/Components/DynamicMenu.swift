@@ -66,6 +66,7 @@ private struct DynamicMenuContent<Content: View>: View {
 
     var body: some View {
         content()
+            .labelStyle(.titleOnly)
     }
 }
 
