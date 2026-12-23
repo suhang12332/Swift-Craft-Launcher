@@ -5,7 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-// Alert types presented by resource action buttons.
+/// Alert types presented by resource action buttons.
 enum ResourceButtonAlertType {
     case noGame
     case noCompatibleGame
