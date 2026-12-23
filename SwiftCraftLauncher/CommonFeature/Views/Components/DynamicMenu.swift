@@ -33,7 +33,7 @@ struct DynamicMenu<Label: View, Content: View>: View {
 
     var body: some View {
         Button {
-            controller.showMenu()
+            controller.showMenu(offset: controlSize.menuMetrics.popUpOffset)
         } label: {
             label()
         }
@@ -76,10 +76,10 @@ private final class DynamicMenuController<Content: View> {
     var menu: NSHostingMenu<DynamicMenuContent<Content>>?
     var onMenuOpen: (() -> Void)?
 
-    func showMenu() {
+    func showMenu(offset: CGFloat) {
         guard let menu, let anchorView, anchorView.window != nil else { return }
         onMenuOpen?()
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: anchorView.bounds.height + 10), in: anchorView)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: anchorView.bounds.height + offset), in: anchorView)
     }
 }
 
@@ -102,7 +102,7 @@ private struct DynamicMenuAnchor<Content: View>: NSViewRepresentable {
             rootView: DynamicMenuContent(content: content),
         )
         menu.autoenablesItems = false
-        menu.font = controlSize.menuFont
+        menu.font = controlSize.menuMetrics.font
         controller.menu = menu
         return view
     }
@@ -110,26 +110,25 @@ private struct DynamicMenuAnchor<Content: View>: NSViewRepresentable {
     func updateNSView(_ nsView: DynamicMenuAnchorView, context _: Context) {
         controller.anchorView = nsView
         controller.onMenuOpen = onMenuOpen
-        controller.menu?.font = controlSize.menuFont
+        controller.menu?.font = controlSize.menuMetrics.font
         controller.menu?.rootView = DynamicMenuContent(content: content)
     }
 }
 
 private extension ControlSize {
-    /// AppKit menu metrics are driven by `NSMenu.font`; `NSHostingMenu` does not inherit
-    /// SwiftUI's `controlSize` for menu item sizing.
-    var menuFont: NSFont {
+    /// AppKit menu font and pop-up offset (calibrated to SwiftUI's `Menu`).
+    var menuMetrics: (font: NSFont, popUpOffset: CGFloat) {
         switch self {
         case .mini:
-            .systemFont(ofSize: NSFont.systemFontSize(for: NSControl.ControlSize.mini))
+            (.systemFont(ofSize: NSFont.systemFontSize(for: .mini)), 5 + 6)
         case .small:
-            .systemFont(ofSize: NSFont.systemFontSize(for: NSControl.ControlSize.small))
+            (.systemFont(ofSize: NSFont.systemFontSize(for: .small)), 5 + 5)
         case .regular:
-            .systemFont(ofSize: NSFont.systemFontSize(for: NSControl.ControlSize.regular))
+            (.systemFont(ofSize: NSFont.systemFontSize(for: .regular)), 5 + 5)
         case .large, .extraLarge:
-            .systemFont(ofSize: NSFont.systemFontSize(for: NSControl.ControlSize.large))
+            (.systemFont(ofSize: NSFont.systemFontSize(for: .large)), 5 + 7)
         @unknown default:
-            .systemFont(ofSize: NSFont.systemFontSize)
+            (.systemFont(ofSize: NSFont.systemFontSize(for: .regular)), 5 + 5)
         }
     }
 }
