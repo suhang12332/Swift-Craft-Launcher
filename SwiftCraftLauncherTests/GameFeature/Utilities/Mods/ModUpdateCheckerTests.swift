@@ -9,15 +9,19 @@
 import XCTest
 
 final class ModUpdateCheckerTests: XCTestCase {
-    func testUpdateCheckResult_hasUpdate() {
-        let result = ModUpdateChecker.UpdateCheckResult(hasUpdate: true)
+    func testUpdateCheckResult_cases() {
+        let updateAvailable = ModUpdateChecker.UpdateCheckResult.updateAvailable
+        let upToDate = ModUpdateChecker.UpdateCheckResult.upToDate
+        let failed = ModUpdateChecker.UpdateCheckResult.failed
 
-        XCTAssertTrue(result.hasUpdate)
-    }
-
-    func testUpdateCheckResult_noUpdate() {
-        let result = ModUpdateChecker.UpdateCheckResult(hasUpdate: false)
-
-        XCTAssertFalse(result.hasUpdate)
+        guard case .updateAvailable = updateAvailable else {
+            return XCTFail("Expected updateAvailable")
+        }
+        guard case .upToDate = upToDate else {
+            return XCTFail("Expected upToDate")
+        }
+        guard case .failed = failed else {
+            return XCTFail("Expected failed")
+        }
     }
 }
