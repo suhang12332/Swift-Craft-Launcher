@@ -102,9 +102,8 @@ struct SwiftCraftLauncherApp: App {
             },
             label: {
                 HStack {
-                    Image(.menuPng)
+                    Image(.menuIcon)
                         .renderingMode(.template)
-                        .scaledToFit()
                     if !gameRepository.games.isEmpty {
                         Text(" \(gameRepository.games.count)")
                     }
