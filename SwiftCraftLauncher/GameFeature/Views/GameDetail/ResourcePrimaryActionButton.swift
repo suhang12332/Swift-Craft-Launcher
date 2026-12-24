@@ -10,8 +10,6 @@ import SwiftUI
 
 struct ResourcePrimaryActionButton: View {
     let addButtonState: ModrinthDetailCardView.AddButtonState
-    /// When true the resource targets a server; when false, local.
-    let type: Bool
     /// Whether the button is disabled.
     let isDisabled: Bool
     /// Called when the button is tapped.
@@ -33,21 +31,15 @@ struct ResourcePrimaryActionButton: View {
         case .idle:
             Text(
                 query == ResourceType.minecraftJavaServer.rawValue
-                    ? (!type ? "saveinfo.server.edit".localized() : "addplayer.auth.add".localized())
+                    ? "addplayer.auth.add".localized()
                     : "resource.add".localized(),
             )
         case .loading:
             ProgressView()
                 .controlSize(.mini)
                 .scaleEffect(1.3)
-        case .installed:
-            Text(
-                !type
-                    ? "common.delete".localized()
-                    : "resource.installed".localized(),
-            )
-        case .update:
-            Text("common.delete".localized())
+        case .installed, .update:
+            Text("resource.installed".localized())
         }
     }
 }

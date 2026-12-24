@@ -68,7 +68,7 @@ enum CurseForgeManifestBuilder {
             version: modPackVersion,
             author: "",
             files: files,
-            overrides: "overrides",
+            overrides: AppConstants.OverrideDirectoryNames.overrides,
         )
 
         let data = try JSONEncoder.prettySorted.encode(manifest)

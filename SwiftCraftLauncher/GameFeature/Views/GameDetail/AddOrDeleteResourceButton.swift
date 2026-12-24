@@ -61,14 +61,19 @@ struct AddOrDeleteResourceButton: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            if isServer, !type {
-                ResourcePrimaryActionButton(
-                    addButtonState: .idle,
-                    type: false,
-                    isDisabled: false,
-                    onTap: { serverToEdit = project.serverAddress },
-                    query: ResourceType.minecraftJavaServer.rawValue,
+        Group {
+            if !type {
+                ResourceActionMenu(
+                    isUpdateAvailable: !isServer && viewModel.addButtonState == .update && !isResourceDisabled,
+                    isUpdateLoading: viewModel.isUpdateButtonLoading,
+                    isDisabled: viewModel.isDisabled,
+                    isBusy: viewModel.addButtonState == .loading,
+                    canEditServer: isServer,
+                    onMenuOpen: viewModel.checkForUpdate,
+                    onEdit: { serverToEdit = project.serverAddress },
+                    onUpdate: viewModel.handleUpdateTap,
+                    onToggleDisabled: viewModel.toggleDisableState,
+                    onDelete: viewModel.requestDeletion,
                 )
                 .sheet(item: $serverToEdit) { server in
                     ServerAddressEditView(
@@ -77,43 +82,29 @@ struct AddOrDeleteResourceButton: View {
                         serverInfo: project.serverInfo,
                     )
                 }
-            }
-
-            if !isServer {
-                LocalResourceUpdateButton(
-                    isVisible: !type && viewModel.addButtonState == .update && !isResourceDisabled,
-                    isUpdateButtonLoading: viewModel.isUpdateButtonLoading,
+            } else {
+                ResourcePrimaryActionButton(
                     addButtonState: viewModel.addButtonState,
-                    onTap: viewModel.handleUpdateTap,
-                )
-                LocalResourceToggle(
-                    isVisible: !type,
-                    isDisabled: viewModel.isDisabled,
-                    onToggle: viewModel.toggleDisableState,
+                    isDisabled: viewModel.addButtonState == .loading
+                        || viewModel.addButtonState == .installed,
+                    onTap: { viewModel.handlePrimaryTap(selectedItem: selectedItem) },
+                    query: query,
                 )
             }
-            ResourcePrimaryActionButton(
-                addButtonState: viewModel.addButtonState,
-                type: type,
-                isDisabled: viewModel.addButtonState == .loading
-                    || (viewModel.addButtonState == .installed && type),
-                onTap: { viewModel.handlePrimaryTap(selectedItem: selectedItem) },
-                query: query,
+        }
+        .onAppear {
+            viewModel.setDependencies(
+                gameRepository: gameRepository,
+                playerListViewModel: playerListViewModel,
             )
-            .onAppear {
-                viewModel.setDependencies(
-                    gameRepository: gameRepository,
-                    playerListViewModel: playerListViewModel,
-                )
-                viewModel.onAppear(selectedItem: selectedItem, scannedDetailIds: scannedDetailIds)
-            }
-            .onChange(of: scannedDetailIds) { _, hashes in
-                guard type else { return }
-                viewModel.updateButtonState(selectedItem: selectedItem, scannedDetailIds: hashes)
-            }
-            .onDisappear {
-                viewModel.cancelInstallationCheck()
-            }
+            viewModel.onAppear(selectedItem: selectedItem, scannedDetailIds: scannedDetailIds)
+        }
+        .onChange(of: scannedDetailIds) { _, hashes in
+            guard type else { return }
+            viewModel.updateButtonState(selectedItem: selectedItem, scannedDetailIds: hashes)
+        }
+        .onDisappear {
+            viewModel.cancelInstallationCheck()
         }
         .modifier(
             AddOrDeleteResourceButtonOverlays(

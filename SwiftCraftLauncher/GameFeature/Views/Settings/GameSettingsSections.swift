@@ -212,6 +212,7 @@ struct GameSettingsJavaRuntimeRow: View {
                     Task {
                         await container.system.javaDownloadManager.downloadJavaRuntime(
                             version: viewModel.selectedRuntimeComponent,
+                            source: .settings,
                         )
                     }
                 }

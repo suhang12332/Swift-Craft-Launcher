@@ -5,43 +5,31 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-// Alert types presented by resource action buttons.
-import SwiftUI
-
-enum ResourceButtonAlertType: Identifiable {
+/// Alert types presented by resource action buttons.
+enum ResourceButtonAlertType {
     case noGame
     case noCompatibleGame
     case noPlayer
 
-    var id: String {
-        switch self {
-        case .noGame: return "noGame"
-        case .noCompatibleGame: return "noCompatibleGame"
-        case .noPlayer: return "noPlayer"
-        }
-    }
-
-    /// The alert associated with this case.
-    var alert: Alert {
+    fileprivate var keys: (title: String, message: String) {
         switch self {
         case .noGame:
-            return Alert(
-                title: Text("no_local_game.title".localized()),
-                message: Text("no_local_game.message".localized()),
-                dismissButton: .default(Text("common.confirm".localized())),
-            )
+            return ("no_local_game.title", "no_local_game.message")
         case .noCompatibleGame:
-            return Alert(
-                title: Text("global_resource.no_game_list".localized()),
-                message: Text("global_resource.no_game_list.message".localized()),
-                dismissButton: .default(Text("common.confirm".localized())),
-            )
+            return ("global_resource.no_game_list", "global_resource.no_game_list.message")
         case .noPlayer:
-            return Alert(
-                title: Text("sidebar.alert.no_player.title".localized()),
-                message: Text("sidebar.alert.no_player.message".localized()),
-                dismissButton: .default(Text("common.confirm".localized())),
-            )
+            return ("sidebar.alert.no_player.title", "sidebar.alert.no_player.message")
         }
+    }
+}
+
+extension GlobalErrorHandler {
+    /// Presents a resource action precondition warning as a popup.
+    func presentResourcePrecondition(_ type: ResourceButtonAlertType) {
+        let keys = type.keys
+        handle(
+            GlobalError.resource(i18nKey: keys.message, level: .popup)
+                .withTitleKey(keys.title),
+        )
     }
 }

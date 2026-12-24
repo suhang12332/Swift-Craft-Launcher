@@ -39,7 +39,10 @@ class JavaDownloadManager {
     }
 
     /// Downloads a specific Java runtime version.
-    func downloadJavaRuntime(version: String) async {
+    /// - Parameters:
+    ///   - version: The Java version component to download.
+    ///   - source: The window scope that should present download errors.
+    func downloadJavaRuntime(version: String, source: ErrorSource = .main) async {
         defer {
             currentDownloadTask = nil
             setCancelRequested(false)
@@ -85,7 +88,16 @@ class JavaDownloadManager {
                 return
             }
             if !downloadState.isCancelled {
-                downloadState.setError()
+                let i18nKey = (error as? GlobalError)?.i18nKey
+                    ?? GlobalError.from(error, source: source).i18nKey
+                let popupError = GlobalError.download(
+                    i18nKey: i18nKey,
+                    level: .popup,
+                    source: source,
+                )
+                AppLog.game.error("Java download failed: \(error.localizedDescription)")
+                closeWindow()
+                DIContainer.shared.core.errorHandler.handle(popupError)
             }
         }
     }
@@ -100,14 +112,6 @@ class JavaDownloadManager {
         setCancelRequested(true)
         downloadState.cancel()
         currentDownloadTask?.cancel()
-    }
-
-    /// Retries the previously attempted download.
-    func retryDownload() {
-        guard !downloadState.version.isEmpty else { return }
-        Task {
-            await downloadJavaRuntime(version: downloadState.version)
-        }
     }
 
     @MainActor

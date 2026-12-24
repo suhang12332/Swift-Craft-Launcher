@@ -26,7 +26,7 @@ extension ModPackExporter {
     /// - Returns: A tuple of the temp directory and overrides directory.
     static func prepareDirectories() throws -> (tempDir: URL, overridesDir: URL) {
         let tempDir = try createTempDirectory()
-        let overridesDir = tempDir.appendingPathComponent("overrides")
+        let overridesDir = AppPaths.overridesDirectory(in: tempDir)
         try FileManager.default.createDirectory(at: overridesDir, withIntermediateDirectories: true)
         return (tempDir, overridesDir)
     }

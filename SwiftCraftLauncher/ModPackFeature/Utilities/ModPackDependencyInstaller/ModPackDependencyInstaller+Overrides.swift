@@ -59,21 +59,15 @@ extension ModPackDependencyInstaller {
     }
 
     /// Locates the override directories inside an extracted modpack, in application order.
-    ///
-    /// `minecraft` covers MultiMC / Prism packs, whose game files live in that subdirectory.
     private static func resolveOverridesDirectories(extractedPath: URL) -> [URL] {
         var paths: [URL] = []
 
-        let possiblePaths = ["overrides", "minecraft"]
-        for pathName in possiblePaths {
-            let testPath = extractedPath.appendingPathComponent(pathName)
-            if FileManager.default.fileExists(atPath: testPath.path) {
-                paths.append(testPath)
-                break
-            }
+        let overridesPath = AppPaths.overridesDirectory(in: extractedPath)
+        if FileManager.default.fileExists(atPath: overridesPath.path) {
+            paths.append(overridesPath)
         }
 
-        let clientOverridesPath = extractedPath.appendingPathComponent("client-overrides")
+        let clientOverridesPath = AppPaths.clientOverridesDirectory(in: extractedPath)
         if FileManager.default.fileExists(atPath: clientOverridesPath.path) {
             paths.append(clientOverridesPath)
         }

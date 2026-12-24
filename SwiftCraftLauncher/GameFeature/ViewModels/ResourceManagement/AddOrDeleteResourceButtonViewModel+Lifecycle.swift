@@ -13,17 +13,19 @@ extension AddOrDeleteResourceButtonViewModel {
         if !type {
             addButtonState = .installed
             updateDisableState()
-            checkForUpdate()
         } else {
             updateButtonState(selectedItem: selectedItem, scannedDetailIds: scannedDetailIds)
         }
     }
 
     func handleUpdateTap() {
-        guard !type else { return }
         oldFileNameForUpdate = effectiveFileName
         isUpdateButtonLoading = true
         Task { await loadGameResourceInstallDetailBeforeOpeningSheet() }
+    }
+
+    func requestDeletion() {
+        projectPendingDeletion = project
     }
 
     func handlePrimaryTap(selectedItem: SidebarItem) {
@@ -35,27 +37,19 @@ extension AddOrDeleteResourceButtonViewModel {
     }
 
     func handlePrimaryTapInGame() {
-        switch addButtonState {
-        case .idle:
-            if query == ResourceType.modpack.rawValue {
-                addButtonState = .loading
-                Task { await loadModPackDetailBeforeOpeningSheet() }
-                return
-            }
-            if query == ResourceType.minecraftJavaServer.rawValue {
-                addButtonState = .loading
-                Task { await addServerToGame() }
-                return
-            }
+        guard addButtonState == .idle else { return }
+        if query == ResourceType.modpack.rawValue {
             addButtonState = .loading
-            Task { await loadGameResourceInstallDetailBeforeOpeningSheet() }
-        case .installed, .update:
-            if !type {
-                projectPendingDeletion = project
-            }
-        default:
-            break
+            Task { await loadModPackDetailBeforeOpeningSheet() }
+            return
         }
+        if query == ResourceType.minecraftJavaServer.rawValue {
+            addButtonState = .loading
+            Task { await addServerToGame() }
+            return
+        }
+        addButtonState = .loading
+        Task { await loadGameResourceInstallDetailBeforeOpeningSheet() }
     }
 
     func addServerToGame() async {
@@ -107,39 +101,21 @@ extension AddOrDeleteResourceButtonViewModel {
     }
 
     func handlePrimaryTapInResource() {
-        switch addButtonState {
-        case .idle:
-            if type {
-                if query == ResourceType.modpack.rawValue {
-                    if playerListViewModel?.currentPlayer == nil {
-                        DIContainer.shared.ui.gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
-                        return
-                    }
-                    addButtonState = .loading
-                    Task { await loadModPackDetailBeforeOpeningSheet() }
-                    return
-                }
-
-                if gameRepository?.games.isEmpty ?? true {
-                    DIContainer.shared.ui.gameDialogsPresenter.resourcePreconditionAlert = .noGame
-                    return
-                }
-            } else {
-                if query == ResourceType.modpack.rawValue {
-                    addButtonState = .loading
-                    Task { await loadModPackDetailBeforeOpeningSheet() }
-                    return
-                }
+        guard addButtonState == .idle else { return }
+        if query == ResourceType.modpack.rawValue {
+            if playerListViewModel?.currentPlayer == nil {
+                DIContainer.shared.core.errorHandler.presentResourcePrecondition(.noPlayer)
+                return
             }
-
             addButtonState = .loading
-            Task { await loadProjectDetailBeforeOpeningSheet() }
-        case .installed, .update:
-            if !type {
-                projectPendingDeletion = project
-            }
-        default:
-            break
+            Task { await loadModPackDetailBeforeOpeningSheet() }
+            return
         }
+        if gameRepository?.games.isEmpty ?? true {
+            DIContainer.shared.core.errorHandler.presentResourcePrecondition(.noGame)
+            return
+        }
+        addButtonState = .loading
+        Task { await loadProjectDetailBeforeOpeningSheet() }
     }
 }

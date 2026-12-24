@@ -117,30 +117,9 @@ struct ModrinthDetailCardView: View {
 
     @ViewBuilder private var iconView: some View {
         if project.projectId.hasPrefix("local_") || project.projectId.hasPrefix("file_") {
-            ModrinthDetailCardPlaceholderIcon(sfSymbol: "questionmark.circle")
-        } else if let iconURL = CommonUtil.iconURL(from: project.iconUrl) {
-            AsyncImage(url: iconURL) { phase in
-                switch phase {
-                case let .success(image):
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .transition(.opacity)
-                case .failure:
-                    ModrinthDetailCardPlaceholderIcon(sfSymbol: "questionmark.circle")
-                default:
-                    ModrinthDetailCardPlaceholderIcon()
-                }
-            }
-            .removeURLCacheOnDisappear(for: iconURL)
-            .frame(
-                width: ModrinthConstants.UIConstants.iconSize,
-                height: ModrinthConstants.UIConstants.iconSize,
-            )
-            .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
-            .clipped()
+            ModrinthProjectIconView(url: nil, missingSymbol: "questionmark.circle")
         } else {
-            ModrinthDetailCardPlaceholderIcon()
+            ModrinthProjectIconView(url: CommonUtil.iconURL(from: project.iconUrl))
         }
     }
 

@@ -22,16 +22,12 @@ class JavaDownloadState {
     /// The Java version being downloaded.
     var version: String = ""
 
-    /// Indicates whether an error has occurred during the download.
-    var hasError = false
-
     /// Resets all properties to their initial values.
     func reset() {
         isDownloading = false
         progress = 0
         isCancelled = false
         version = ""
-        hasError = false
     }
 
     /// Begins tracking a new download for the specified version.
@@ -41,7 +37,6 @@ class JavaDownloadState {
         isDownloading = true
         progress = 0
         isCancelled = false
-        hasError = false
     }
 
     /// Cancels the current download.
@@ -53,11 +48,5 @@ class JavaDownloadState {
     /// - Parameter progress: The current progress as a value between 0 and 1.
     func updateProgress(progress: Double) {
         self.progress = progress
-    }
-
-    /// Records an error and stops the download.
-    func setError() {
-        hasError = true
-        isDownloading = false
     }
 }

@@ -22,9 +22,6 @@ final class GameSessionStore {
 
     private var sessions: [String: Session] = [:]
 
-    /// The game directory of the most recent abnormal exit waiting to be presented.
-    var pendingCrashDirectory: URL?
-
     init() { }
 
     private static func processKey(gameId: String, userId: String) -> String {
@@ -190,7 +187,7 @@ final class GameSessionStore {
         let reason = Self.terminationDescription(for: process)
         AppLog.game.info("Game exited abnormally (\(reason)): \(gameId)")
 
-        pendingCrashDirectory = gameDirectory
+        DIContainer.shared.ui.mainAlertPresenter.presentGameCrash(directory: gameDirectory)
     }
 
     /// Determines whether a terminated process ended abnormally.

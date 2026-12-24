@@ -106,11 +106,11 @@ extension GameOverviewItem.Kind {
         case .litematica:
             return "square.stack.3d.up"
         case .world:
-            return "folder.fill"
+            return "folder"
         case .screenshot:
-            return "photo.fill"
+            return "photo"
         case .log:
-            return "doc.text.fill"
+            return "doc.text"
         case .mod, .datapack, .resourcepack, .shader, .server:
             return GameOverviewItem.fallbackSystemImage
         }

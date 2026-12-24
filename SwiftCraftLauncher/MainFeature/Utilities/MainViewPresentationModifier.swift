@@ -5,10 +5,9 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-import CrashReportKit
 import SwiftUI
 
-/// Attaches main-window presentation layers including export sheets, deletion confirmation, and startup announcement.
+/// Attaches main-window presentation layers including export sheets, deletion confirmation, startup announcement, and alerts.
 struct MainViewPresentationModifier: ViewModifier {
     @State private var gameDialogsPresenter: GameDialogsPresenter
     let container: DIContainer
@@ -20,8 +19,10 @@ struct MainViewPresentationModifier: ViewModifier {
     @Environment(PlayerListViewModel.self)
     private var playerListViewModel
 
-    @State private var memoryPressureAlertPresenter: MemoryPressureAlertPresenter
-    @State private var authlibInjectorMissingPresenter: AuthlibInjectorMissingPresenter
+    private var alertPresenter: MainAlertPresenter {
+        container.ui.mainAlertPresenter
+    }
+
     @State private var startupAnnouncementViewModel = StartupAnnouncementViewModel()
     @State private var showStartupInfo = false
     @State private var hasPresentedStartupInfo = false
@@ -34,15 +35,11 @@ struct MainViewPresentationModifier: ViewModifier {
         self.detailState = detailState
         self.gameDialogsPresenter = gameDialogsPresenter
         self.container = container
-        _memoryPressureAlertPresenter = State(wrappedValue: container.ui.memoryPressureAlertPresenter)
-        _authlibInjectorMissingPresenter = State(wrappedValue: container.ui.authlibInjectorMissingPresenter)
     }
 
     func body(content: Content) -> some View {
         @Bindable var gameDialogsPresenter = gameDialogsPresenter
         @Bindable var detailState = detailState
-        let gameSessionStore = container.core.gameSessionStore
-        let pendingCrashDirectory = gameSessionStore.pendingCrashDirectory
 
         content
             .sheet(item: $gameDialogsPresenter.gameForExport) { game in
@@ -55,7 +52,7 @@ struct MainViewPresentationModifier: ViewModifier {
             .onOpenURL { url in
                 playerListViewModel.loadPlayersIfNeeded()
                 if playerListViewModel.currentPlayer == nil {
-                    gameDialogsPresenter.resourcePreconditionAlert = .noPlayer
+                    container.core.errorHandler.presentResourcePrecondition(.noPlayer)
                 } else {
                     container.ui.openURLModPackImportPresenter.handle(url: url)
                 }
@@ -75,7 +72,7 @@ struct MainViewPresentationModifier: ViewModifier {
             .sheet(isPresented: $showStartupInfo) {
                 StartupInfoSheetView(announcementData: startupAnnouncementViewModel.announcementData)
             }
-            .alert(item: $gameDialogsPresenter.resourcePreconditionAlert) { $0.alert }
+            .mainAlert(alertPresenter)
             .deleteConfirmationDialog(
                 pendingDeletion: $gameDialogsPresenter.gamePendingDeletion,
                 title: "delete.title".localized(),
@@ -90,56 +87,6 @@ struct MainViewPresentationModifier: ViewModifier {
                         gameType: $detailState.gameType,
                     )
                 },
-            )
-            .presenterAlert(
-                isPresented: Binding(
-                    get: { pendingCrashDirectory != nil },
-                    set: { isPresented in
-                        if !isPresented, gameSessionStore.pendingCrashDirectory != nil {
-                            gameSessionStore.pendingCrashDirectory = nil
-                        }
-                    },
-                ),
-                title: "error.game_launch.game_crashed".localized(),
-                message: "error.game_launch.game_crashed.description".localized(),
-                buttons: [
-                    PresenterAlertButton(title: "menu.open.log".localized()) {
-                        if let pendingCrashDirectory {
-                            NSWorkspace.shared.open(pendingCrashDirectory)
-                        }
-                    },
-                    PresenterAlertButton(title: "menu.export.log".localized()) {
-                        guard let pendingCrashDirectory else { return }
-                        CrashReportSavePanel.present(gameDirectory: pendingCrashDirectory) { errorDescription in
-                            AppLog.game.error(
-                                "Failed to export crash report for \(pendingCrashDirectory.lastPathComponent): \(errorDescription)",
-                            )
-                        }
-                    },
-                    PresenterAlertButton(title: "common.close".localized(), role: .cancel),
-                ],
-            )
-            .presenterAlert(
-                isPresented: memoryPressureAlertPresenter.asBinding(),
-                title: "game_launch.memory_pressure.title".localized(),
-                message: memoryPressureAlertPresenter.pressureLevel.localizedMessage,
-                buttons: [
-                    PresenterAlertButton(title: "common.continue".localized()) {
-                        memoryPressureAlertPresenter.resolve(.continueAnyway)
-                    },
-                    PresenterAlertButton(title: "common.close".localized(), role: .cancel),
-                ],
-            )
-            .presenterAlert(
-                isPresented: authlibInjectorMissingPresenter.asBinding(),
-                title: "game_launch.authlib_injector_missing.title".localized(),
-                message: "game_launch.authlib_injector_missing.message".localized(),
-                buttons: [
-                    PresenterAlertButton(title: "common.continue".localized()) {
-                        authlibInjectorMissingPresenter.resolve(.continueWithoutInjector)
-                    },
-                    PresenterAlertButton(title: "common.close".localized(), role: .cancel),
-                ],
             )
     }
 }

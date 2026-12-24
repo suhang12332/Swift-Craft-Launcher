@@ -178,7 +178,7 @@ struct GameFormView: View {
             Text(currentModeTitle)
         }
         .fixedSize(horizontal: true, vertical: false)
-        .help("modpack.import.title".localized())
+        .help(currentModeTitle)
     }
 
     private var footerView: some View {

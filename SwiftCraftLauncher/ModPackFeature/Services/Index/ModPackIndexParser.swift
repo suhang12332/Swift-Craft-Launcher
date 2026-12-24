@@ -24,6 +24,5 @@ enum ModPackIndexParser {
     private static let adapters: [any ModPackIndexAdapter] = [
         ModrinthIndexAdapter(),
         CurseForgeZipIndexAdapter(),
-        MMCIndexAdapter(),
     ]
 }

@@ -106,8 +106,7 @@ final class GameLaunchUseCase {
         }
 
         AppLog.game.warning("Memory pressure is \(String(describing: level)) before launching \(game.gameName)")
-        let choice = await DIContainer.shared.ui.memoryPressureAlertPresenter.requestUserChoice(for: level)
-        return choice == .continueAnyway
+        return await DIContainer.shared.ui.mainAlertPresenter.confirmLaunchUnderMemoryPressure(for: level)
     }
 
     private func presentMissingPlayerError() {

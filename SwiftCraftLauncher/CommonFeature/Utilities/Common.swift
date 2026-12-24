@@ -303,7 +303,6 @@ enum CommonUtil {
         let languageMap: [String: String] = [
             "zh-hans": "zh_cn",
             "zh-hant": "zh_tw",
-            "ar": "ar_sa",
             "da": "da_dk",
             "en": "en_us",
             "de": "de_de",

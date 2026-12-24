@@ -55,7 +55,7 @@ enum ModPackArchiver {
             }
         }
 
-        let overridesDir = tempDir.appendingPathComponent("overrides")
+        let overridesDir = AppPaths.overridesDirectory(in: tempDir)
         if FileManager.default.fileExists(atPath: overridesDir.path) {
             let overridesEnumerator = FileManager.default.enumerator(
                 at: overridesDir,
@@ -82,7 +82,7 @@ enum ModPackArchiver {
                     }
 
                     let relativeToOverrides = String(filePath.dropFirst(overridesDirPathWithSlash.count))
-                    let relativePath = "overrides/\(relativeToOverrides)"
+                    let relativePath = "\(AppConstants.OverrideDirectoryNames.overrides)/\(relativeToOverrides)"
 
                     try autoreleasepool {
                         try archive.addEntry(

@@ -70,12 +70,8 @@ extension AddOrDeleteResourceButtonViewModel {
             currentFileName = newFileName
         }
 
-        if !type {
-            checkForUpdate()
-        } else {
-            cancelInstallationCheck()
-            addButtonState = .installed
-        }
+        cancelInstallationCheck()
+        addButtonState = .installed
 
         preloadedDetail = nil
     }
@@ -102,8 +98,6 @@ extension AddOrDeleteResourceButtonViewModel {
             currentFileName = newFileName
             syncDisableState(using: newFileName)
             onToggleDisableState?(fileName, newFileName)
-
-            checkForUpdate()
         } catch {
             AppLog.game.error("Failed to toggle resource enabled state: \(error.localizedDescription)")
         }
@@ -117,6 +111,7 @@ extension AddOrDeleteResourceButtonViewModel {
         guard let gameInfo,
               !type,
               !isDisabled,
+              query.lowercased() != ResourceType.minecraftJavaServer.rawValue,
               !project.projectId.hasPrefix("local_"), !project.projectId.hasPrefix("file_")
         else { return }
 
@@ -127,10 +122,14 @@ extension AddOrDeleteResourceButtonViewModel {
                 resourceType: query,
                 installedFileName: effectiveFileName,
             )
-            if result.hasUpdate {
+
+            switch result {
+            case .updateAvailable:
                 addButtonState = .update
-            } else {
+            case .upToDate:
                 addButtonState = .installed
+            case .failed:
+                break
             }
         }
     }
