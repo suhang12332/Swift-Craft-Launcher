@@ -69,34 +69,11 @@ struct ModrinthProjectTitleView: View {
     @ViewBuilder private var iconView: some View {
         switch icon {
         case let .asyncImage(url):
-            if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case let .success(image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                            .transition(.opacity)
-                    case .failure:
-                        ModrinthDetailCardPlaceholderIcon(
-                            sfSymbol: "questionmark.circle",
-                            size: iconSize,
-                        )
-                    default:
-                        ModrinthDetailCardPlaceholderIcon(size: iconSize)
-                    }
-                }
-                .removeURLCacheOnDisappear(for: url)
-                .frame(width: iconSize, height: iconSize)
-                .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
-                .clipped()
-            } else {
-                ModrinthDetailCardPlaceholderIcon(
-                    sfSymbol: "tv.badge.wifi",
-                    size: iconSize,
-                )
-            }
-
+            ModrinthProjectIconView(
+                url: url,
+                size: iconSize,
+                missingSymbol: "tv.badge.wifi",
+            )
         case let .systemImage(name):
             ModrinthDetailCardPlaceholderIcon(sfSymbol: name, size: iconSize)
         }
