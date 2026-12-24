@@ -189,7 +189,6 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				ar,
 				Base,
 				da,
 				de,
