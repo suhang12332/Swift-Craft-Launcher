@@ -29,7 +29,7 @@ struct AddGameToolbarButton: View {
     }
 
     var body: some View {
-        Button {
+        ToolbarButton {
             if presenter.hasMinimizedSession {
                 presenter.restore()
             } else if playerListViewModel.currentPlayer == nil {
@@ -76,7 +76,7 @@ struct AddPlayerToolbarButton: View {
     @State private var showSheet = false
 
     var body: some View {
-        Button {
+        ToolbarButton {
             showSheet = true
         } label: {
             Label("player.add".localized(), systemImage: "person.badge.plus")
@@ -117,7 +117,7 @@ struct SkinToolbarButton: View {
     @State private var showSheet = false
 
     var body: some View {
-        Button {
+        ToolbarButton {
             Task {
                 await viewModel.preloadSkinDataForManager(player: currentPlayer)
                 if currentPlayer != nil, !Task.isCancelled {
@@ -160,7 +160,7 @@ struct MinecraftFriendsToolbarButton: View {
     @State private var host: MinecraftFriendsSheetHostAdapter?
 
     var body: some View {
-        Button {
+        ToolbarButton {
             guard let p = currentPlayer else { return }
             let host = MinecraftFriendsSheetHostAdapter(player: p)
             self.host = host

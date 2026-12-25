@@ -26,7 +26,7 @@ struct GameActionButtons: View {
         let gameActions = actions
 
         Group {
-            Button(action: gameActions.toggleGameState) {
+            ToolbarButton(action: gameActions.toggleGameState) {
                 if gameActions.status == .launching {
                     ProgressView()
                         .controlSize(.small)
@@ -47,7 +47,7 @@ struct GameActionButtons: View {
                 )
             }
 
-            Button(action: gameActions.showInFinder) {
+            ToolbarButton(action: gameActions.showInFinder) {
                 Label("game.path".localized(), systemImage: "folder")
             }
             .help("game.path".localized())

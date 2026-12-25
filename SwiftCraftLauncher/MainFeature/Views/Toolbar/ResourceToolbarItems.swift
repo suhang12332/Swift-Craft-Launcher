@@ -130,7 +130,7 @@ struct ResourceToolbarItems: View {
     var body: some View {
         @Bindable var detailState = detailState
         if detailState.selectedProjectId != nil {
-            Button {
+            ToolbarButton {
                 if let id = detailState.gameId {
                     detailState.selectedItem = .game(id)
                 } else {
@@ -142,7 +142,7 @@ struct ResourceToolbarItems: View {
             }
             .help("return".localized())
             Spacer()
-            Button {
+            ToolbarButton {
                 if detailState.gameResourcesType == ResourceType.modpack.rawValue,
                    playerListViewModel.currentPlayer == nil {
                     container.core.errorHandler.presentResourcePrecondition(.noPlayer)
@@ -181,7 +181,7 @@ struct ResourceToolbarItems: View {
                     detailState.compatibleGames = .init()
                 }
             }
-            Button {
+            ToolbarButton {
                 openCurrentResourceInBrowser()
             } label: {
                 Label("common.browser".localized(), systemImage: "safari")

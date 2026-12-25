@@ -43,7 +43,7 @@ struct ResourceImportButton: View {
 
     var body: some View {
         if isServer {
-            Button {
+            ToolbarButton {
                 showAddServerSheet = true
             } label: {
                 Label("saveinfo.server.add".localized(), systemImage: "server.rack")
@@ -53,7 +53,7 @@ struct ResourceImportButton: View {
                 ServerAddressEditView(gameName: game.gameName)
             }
         } else {
-            Button {
+            ToolbarButton {
                 showImporter = true
             } label: {
                 Label("common.import".localized(), systemImage: "document.badge.plus")

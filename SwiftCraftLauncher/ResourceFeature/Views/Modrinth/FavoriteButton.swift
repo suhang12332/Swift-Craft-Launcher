@@ -22,7 +22,7 @@ struct FavoriteButton: View {
         Button(action: toggleFavorite) {
             Image(systemName: isFavorited ? "heart.fill" : "heart")
                 .font(.subheadline)
-                .foregroundStyle(isFavorited ? Color.red : Color.secondary)
+                .foregroundStyle(isFavorited ? Color.accentColor : Color.secondary)
                 .frame(width: 16, height: 16)
         }
         .buttonStyle(.plain)
