@@ -86,7 +86,6 @@ enum ResourceFilterMenus {
                 systemImage: filterState.showFavoritesOnly ? "heart.fill" : "heart",
             )
             .applyReplaceTransition()
-            .foregroundStyle(filterState.showFavoritesOnly ? .red : .secondary)
         }
         .help("favorites.filter".localized())
     }
@@ -111,8 +110,6 @@ enum ResourceFilterMenus {
 ///
 /// Both the game toolbar and the resource toolbar show the same pair, disabled for servers.
 struct GameTypeFilterMenus: View {
-    @Environment(\.controlActiveState)
-    private var controlActiveState
     @Environment(ResourceFilterState.self)
     private var filterState
     @Environment(ResourceDetailState.self)
@@ -123,8 +120,6 @@ struct GameTypeFilterMenus: View {
             .disabled(
                 detailState.gameResourcesType == ResourceType.minecraftJavaServer.rawValue,
             )
-            .id(controlActiveState)
         ResourceFilterMenus.favoritesFilterButton(filterState: filterState)
-            .id(controlActiveState)
     }
 }

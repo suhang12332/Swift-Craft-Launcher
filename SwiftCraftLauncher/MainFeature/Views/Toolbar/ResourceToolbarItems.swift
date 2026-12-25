@@ -13,8 +13,6 @@
 import SwiftUI
 
 struct ResourceToolbarItems: View {
-    @Environment(\.controlActiveState)
-    private var controlActiveState
     @Environment(\.openURL)
     private var openURL
     @Environment(ResourceFilterState.self)
@@ -143,7 +141,6 @@ struct ResourceToolbarItems: View {
                 Label("return".localized(), systemImage: "chevron.backward")
             }
             .help("return".localized())
-            .id(controlActiveState)
             Spacer()
             Button {
                 if detailState.gameResourcesType == ResourceType.modpack.rawValue,
@@ -189,7 +186,6 @@ struct ResourceToolbarItems: View {
             } label: {
                 Label("common.browser".localized(), systemImage: "safari")
             }
-            .id(controlActiveState)
             .help("resource.open_in_browser".localized())
         } else {
             if detailState.gameType {
