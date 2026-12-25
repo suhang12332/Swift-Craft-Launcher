@@ -77,6 +77,7 @@ struct SwiftCraftLauncherApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .defaultSize(width: 1200, height: 800)
         .windowResizability(.contentMinSize)
+        .applyRestorationBehaviorDisabled()
         .commands {
             SwiftCraftLauncherAppCommands(gameRepository: gameRepository)
         }
@@ -95,10 +96,12 @@ struct SwiftCraftLauncherApp: App {
         MenuBarExtra(
             isInserted: .constant(container.ui.generalSettingsManager.showMenuBarIcon),
             content: {
-                MenuBarExtraContentView {
-                    openSettings()
+                if container.ui.generalSettingsManager.showMenuBarIcon {
+                    MenuBarExtraContentView {
+                        openSettings()
+                    }
+                    .appDependencies(dependencies)
                 }
-                .appDependencies(dependencies)
             },
             label: {
                 HStack {
