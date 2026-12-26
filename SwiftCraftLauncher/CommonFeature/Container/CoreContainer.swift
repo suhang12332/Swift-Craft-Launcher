@@ -21,7 +21,7 @@ final class CoreContainer: @unchecked Sendable {
 
     // Profile storage
 
-    @Lazy var profileStorageManager: ProfileStorageManager = .init()
+    @MainActorLazy var profileStorageManager: ProfileStorageManager = .init()
 
     // Mods
 
