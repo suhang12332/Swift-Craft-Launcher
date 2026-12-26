@@ -22,7 +22,7 @@ final class GameSettingsJavaRuntimeViewModel {
         }
         Task { [weak self] in
             guard let self else { return }
-            let list = DIContainer.shared.system.javaManager.listInstalledRuntimeComponents()
+            let list = await DIContainer.shared.system.javaManager.listInstalledRuntimeComponents()
             installedRuntimeComponents = list
             if list.isEmpty {
                 selectedRuntimeComponent = ""

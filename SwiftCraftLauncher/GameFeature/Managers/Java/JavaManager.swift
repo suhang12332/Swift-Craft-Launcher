@@ -32,7 +32,7 @@ class JavaManager {
     }
 
     /// Lists installed runtime component names in the runtime directory, excluding legacy and pre-release versions.
-    func listInstalledRuntimeComponents() -> [String] {
+    func listInstalledRuntimeComponents() async -> [String] {
         let base = AppPaths.runtimeDirectory
         guard let names = try? fileManager.contentsOfDirectory(atPath: base.path) else {
             return []

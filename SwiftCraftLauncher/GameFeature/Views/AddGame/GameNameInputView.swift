@@ -33,16 +33,23 @@ struct GameNameInputView: View {
                 }
             }
             .onChange(of: gameName) { _, newName in
-                // Trim first: the installation creates profiles/<trimmed name>, so checking
-                // the raw input would miss an existing instance and let it be overwritten.
-                let isDuplicate = GameInstaller.isGameNameTaken(
-                    newName.trimmingCharacters(in: .whitespacesAndNewlines),
-                )
-                if isDuplicate != isGameNameDuplicate {
-                    isGameNameDuplicate = isDuplicate
+                Task {
+                    await checkDuplicateName(newName)
                 }
-                showErrorPopover = isDuplicate
             }
         }
+    }
+
+    private func checkDuplicateName(_ newName: String) async {
+        // Trim first: the installation creates profiles/<trimmed name>, so checking
+        // the raw input would miss an existing instance and let it be overwritten.
+        let isDuplicate = await GameInstaller.isGameNameTaken(
+            newName.trimmingCharacters(in: .whitespacesAndNewlines),
+        )
+        guard newName == gameName else { return }
+        if isDuplicate != isGameNameDuplicate {
+            isGameNameDuplicate = isDuplicate
+        }
+        showErrorPopover = isDuplicate
     }
 }

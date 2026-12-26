@@ -19,7 +19,7 @@ enum GameIconStore {
     }
 
     /// Whether the instance already has an icon file on disk.
-    static func hasIcon(gameName: String) -> Bool {
+    static func hasIcon(gameName: String) async -> Bool {
         var isDirectory: ObjCBool = false
         let path = iconURL(gameName: gameName).path
         return FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory)
@@ -31,7 +31,7 @@ enum GameIconStore {
     ///   - data: The encoded image data.
     ///   - gameName: The name of the game instance.
     /// - Throws: A file system error when the data cannot be written.
-    static func write(_ data: Data, gameName: String) throws {
+    static func write(_ data: Data, gameName: String) async throws {
         guard !gameName.isEmpty else { return }
 
         let url = iconURL(gameName: gameName)
@@ -51,7 +51,7 @@ enum GameIconStore {
     @discardableResult
     static func downloadIfMissing(from remoteURL: URL, gameName: String) async throws -> Bool {
         guard !gameName.isEmpty else { return false }
-        if hasIcon(gameName: gameName) {
+        if await hasIcon(gameName: gameName) {
             return true
         }
 
@@ -65,6 +65,6 @@ enum GameIconStore {
             destinationURL: url,
             expectedSha1: nil,
         )
-        return hasIcon(gameName: gameName)
+        return await hasIcon(gameName: gameName)
     }
 }

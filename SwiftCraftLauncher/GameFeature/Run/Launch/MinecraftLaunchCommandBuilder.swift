@@ -13,7 +13,7 @@ enum MinecraftLaunchCommandBuilder {
         manifest: MinecraftVersionManifest,
         gameInfo: GameVersionInfo,
         launcherVersion: String,
-    ) throws -> [String] {
+    ) async throws -> [String] {
         let paths = try validateAndGetPaths(manifest: manifest)
 
         let classpath = buildClasspath(

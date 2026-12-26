@@ -15,15 +15,18 @@ final class GameHeaderViewModel {
 
     init() { }
 
-    func isNameValid(newName: String, currentName: String, gameId: String) -> Bool {
+    func isNameValid(
+        newName: String,
+        currentName: String,
+        gameId: String,
+        existingGameNames: Set<String>,
+    ) -> Bool {
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed != currentName, GameNameValidator.isValidName(trimmed) else { return false }
         if DIContainer.shared.core.gameSessionStore.isGameActiveForAnyUser(gameId: gameId) {
             return false
         }
-        return !FileManager.default.fileExists(
-            atPath: AppPaths.profileDirectory(gameName: trimmed).path,
-        )
+        return !existingGameNames.contains(trimmed)
     }
 
     func performRename(gameId: String, currentName _: String, gameRepository: GameRepository) async {

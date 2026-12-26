@@ -151,7 +151,12 @@ struct GameHeaderListRow: View {
                     showRenamePopover = false
                 }
             }
-            .disabled(!viewModel.isNameValid(newName: viewModel.newName, currentName: game.gameName, gameId: game.id))
+            .disabled(!viewModel.isNameValid(
+                newName: viewModel.newName,
+                currentName: game.gameName,
+                gameId: game.id,
+                existingGameNames: Set(gameRepository.games.map(\.gameName)),
+            ))
             .keyboardShortcut(.defaultAction)
         }
         .padding()
