@@ -110,13 +110,12 @@ public struct AcknowledgementsView: View {
     @ViewBuilder
     private func libraryAvatar(_ library: OpenSourceLibrary) -> some View {
         if let url = URL(string: library.avatar) {
-            AsyncImage(url: url) { phase in
+            DownsampledAsyncImage(url: url, size: avatarSize) { phase in
                 avatarImage(for: phase)
             }
             .frame(width: avatarSize, height: avatarSize)
             .clipShape(.rect(cornerRadius: avatarCornerRadius))
             .clipped()
-            .removeURLCacheOnDisappear(for: url)
         } else {
             AvatarPlaceholderView()
                 .frame(width: avatarSize, height: avatarSize)

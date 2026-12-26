@@ -21,7 +21,7 @@ struct ModrinthProjectIconView: View {
 
     var body: some View {
         if let url {
-            AsyncImage(url: url) { phase in
+            DownsampledAsyncImage(url: url, size: size) { phase in
                 switch phase {
                 case let .success(image):
                     image
@@ -34,7 +34,6 @@ struct ModrinthProjectIconView: View {
                     ModrinthDetailCardPlaceholderIcon(size: size)
                 }
             }
-            .removeURLCacheOnDisappear(for: url)
             .frame(width: size, height: size)
             .clipShape(.rect(cornerRadius: ModrinthConstants.UIConstants.cornerRadius))
             .clipped()

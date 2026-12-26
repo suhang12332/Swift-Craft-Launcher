@@ -14,7 +14,7 @@ struct CapeTextureView: View {
     private var url: URL? { URL(string: imageURL.httpToHttps()) }
 
     var body: some View {
-        AsyncImage(url: url) { phase in
+        DownsampledAsyncImage(url: url, targetSize: CGSize(width: 42, height: 62)) { phase in
             switch phase {
             case .empty:
                 ProgressView().controlSize(.small)
@@ -30,7 +30,6 @@ struct CapeTextureView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .removeURLCacheOnDisappear(for: url)
     }
 
     private func capeImageContent(image: Image) -> some View {

@@ -22,7 +22,7 @@ struct GameIconView: View {
     var body: some View {
         Group {
             if game.iconFileURL != nil {
-                AsyncImage(url: iconURL) { phase in
+                DownsampledAsyncImage(url: iconURL, size: 16) { phase in
                     switch phase {
                     case .empty:
                         ProgressView().controlSize(.mini)
@@ -39,7 +39,6 @@ struct GameIconView: View {
                         EmptyView()
                     }
                 }
-                .removeURLCacheOnDisappear(for: iconURL)
             } else {
                 iconPlaceholder
             }

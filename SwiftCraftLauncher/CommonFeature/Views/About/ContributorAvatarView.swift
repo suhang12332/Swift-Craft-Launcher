@@ -53,7 +53,7 @@ private struct AvatarRemoteImageView: View {
     var body: some View {
         Group {
             if let url = optimizedAvatarURL(from: rawValue, size: size) {
-                AsyncImage(url: url) { phase in
+                DownsampledAsyncImage(url: url, size: size) { phase in
                     switch phase {
                     case let .success(image):
                         image
@@ -67,7 +67,6 @@ private struct AvatarRemoteImageView: View {
                         AvatarPlaceholderView()
                     }
                 }
-                .removeURLCacheOnDisappear(for: url)
             } else {
                 AvatarPlaceholderView()
             }
