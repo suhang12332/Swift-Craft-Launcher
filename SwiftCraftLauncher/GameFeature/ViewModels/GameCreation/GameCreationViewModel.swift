@@ -73,7 +73,9 @@ class GameCreationViewModel: BaseGameFormViewModel, GameFormContentViewModel {
     /// Clears loaded version data when the add-game window closes.
     func clearLoadedVersionsOnClose() {
         if let pendingIconURL, TemporaryFile.isTemporary(pendingIconURL) {
-            try? FileManager.default.removeItem(at: pendingIconURL)
+            Task.detached(priority: .utility) {
+                try? FileManager.default.removeItem(at: pendingIconURL)
+            }
         }
         pendingIconData = nil
         pendingIconURL = nil

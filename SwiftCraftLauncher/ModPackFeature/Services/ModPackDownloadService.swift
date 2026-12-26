@@ -61,15 +61,19 @@ final class ModPackDownloadService {
         purpose: TemporaryDirectoryPurpose,
     ) async -> URL? {
         do {
-            let temporary = try TemporaryDirectory(purpose: purpose)
+            let temporaryURL = try await Task.detached(priority: .utility) {
+                try TemporaryDirectory(purpose: purpose).url
+            }.value
             var keepDirectory = false
             defer {
                 if !keepDirectory {
-                    temporary.remove()
+                    Task.detached(priority: .utility) {
+                        try? FileManager.default.removeItem(at: temporaryURL)
+                    }
                 }
             }
 
-            let savePath = temporary.url.appendingPathComponent(filename)
+            let savePath = temporaryURL.appendingPathComponent(filename)
 
             do {
                 _ = try await downloadFileWithProgress(
@@ -127,12 +131,12 @@ final class ModPackDownloadService {
     /// Extracts a modpack archive to a temporary directory.
     /// - Parameter modPackPath: The path to the modpack archive.
     /// - Returns: The extraction directory, or nil on failure.
-    func extractModPack(modPackPath: URL) -> URL? {
+    nonisolated func extractModPack(modPackPath: URL) async -> URL? {
         do {
             let fileExtension = modPackPath.pathExtension.lowercased()
 
             guard fileExtension == AppConstants.FileExtensions.zip || fileExtension == AppConstants.FileExtensions.mrpack else {
-                onError?(
+                await reportError(
                     "Unsupported modpack format: \(fileExtension)",
                     "error.resource.unsupported_modpack_format",
                 )
@@ -141,7 +145,7 @@ final class ModPackDownloadService {
 
             let modPackPathString = modPackPath.path
             guard FileManager.default.fileExists(atPath: modPackPathString) else {
-                onError?(
+                await reportError(
                     "Modpack file does not exist: \(modPackPathString)",
                     "error.filesystem.file_not_found",
                 )
@@ -153,7 +157,7 @@ final class ModPackDownloadService {
             )
             let sourceSize = sourceAttributes[.size] as? Int64 ?? 0
             guard sourceSize > 0 else {
-                onError?("Modpack file is empty", "error.resource.modpack_empty")
+                await reportError("Modpack file is empty", "error.resource.modpack_empty")
                 return nil
             }
 
@@ -169,12 +173,16 @@ final class ModPackDownloadService {
             keepDirectory = true
             return temporary.url
         } catch {
-            onError?(
+            await reportError(
                 "Failed to extract modpack: \(error.localizedDescription)",
                 "error.filesystem.extraction_failed",
             )
             return nil
         }
+    }
+
+    private func reportError(_ message: String, _ i18nKey: String) {
+        onError?(message, i18nKey)
     }
 
     private func downloadFileWithProgress(

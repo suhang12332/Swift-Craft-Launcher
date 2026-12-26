@@ -58,7 +58,7 @@ class GameActionManager {
 
                 sessionStore.removeGameState(gameId: gameId)
 
-                try MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
+                try await MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
 
                 try await gameRepository.deleteGame(id: gameId)
 
@@ -93,7 +93,7 @@ class GameActionManager {
     ) {
         Task {
             do {
-                try MinecraftFileManager.cleanupGameDirectories(gameName: name)
+                try await MinecraftFileManager.cleanupGameDirectories(gameName: name)
 
                 try await gameRepository.deleteGamesByName(name)
 
