@@ -24,13 +24,17 @@ final class GeneralSettingsViewModel {
 
     /// Resets the working directory to the default application support path.
     func resetWorkingDirectorySafely() {
-        do {
-            let supportDir = AppPaths.launcherSupportDirectory
-            try FileManager.default.createDirectory(at: supportDir, withIntermediateDirectories: true)
-            DIContainer.shared.ui.generalSettingsManager.launcherWorkingDirectory = supportDir.path
-            AppLog.common.info("Working directory reset to: \(supportDir.path)")
-        } catch {
-            present(GlobalError.from(error))
+        let supportDir = AppPaths.launcherSupportDirectory
+        Task {
+            do {
+                try await Task.detached(priority: .utility) {
+                    try FileManager.default.createDirectory(at: supportDir, withIntermediateDirectories: true)
+                }.value
+                DIContainer.shared.ui.generalSettingsManager.launcherWorkingDirectory = supportDir.path
+                AppLog.common.info("Working directory reset to: \(supportDir.path)")
+            } catch {
+                present(GlobalError.from(error))
+            }
         }
     }
 
@@ -39,20 +43,25 @@ final class GeneralSettingsViewModel {
         switch result {
         case let .success(urls):
             guard let url = urls.first else { return }
-            do {
-                let resourceValues = try url.resourceValues(forKeys: [.isDirectoryKey, .isReadableKey])
-                guard resourceValues.isDirectory == true, resourceValues.isReadable == true else {
-                    throw GlobalError.fileSystem(
-                        i18nKey: "error.filesystem.invalid_directory_selected",
-                        level: .notification,
-                        message: "Selected path is not a readable directory: \(url.path)",
-                    )
-                }
+            Task {
+                do {
+                    let isValid = try await Task.detached(priority: .utility) {
+                        let resourceValues = try url.resourceValues(forKeys: [.isDirectoryKey, .isReadableKey])
+                        return resourceValues.isDirectory == true && resourceValues.isReadable == true
+                    }.value
+                    guard isValid else {
+                        throw GlobalError.fileSystem(
+                            i18nKey: "error.filesystem.invalid_directory_selected",
+                            level: .notification,
+                            message: "Selected path is not a readable directory: \(url.path)",
+                        )
+                    }
 
-                DIContainer.shared.ui.generalSettingsManager.launcherWorkingDirectory = url.path
-                AppLog.common.info("Working directory set to: \(url.path)")
-            } catch {
-                present(GlobalError.from(error))
+                    DIContainer.shared.ui.generalSettingsManager.launcherWorkingDirectory = url.path
+                    AppLog.common.info("Working directory set to: \(url.path)")
+                } catch {
+                    present(GlobalError.from(error))
+                }
             }
         case let .failure(error):
             present(

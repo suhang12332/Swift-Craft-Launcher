@@ -24,36 +24,29 @@ final class StartupAnnouncementViewModel {
         guard !hasCheckedAnnouncement else { return }
         hasCheckedAnnouncement = true
 
-        await Task(priority: .utility) { [weak self] in
-            guard let self else { return }
-            await checkAnnouncement()
-        }.value
+        await checkAnnouncement()
     }
 
     private func checkAnnouncement() async {
-        if DIContainer.shared.ui.announcementStateManager.isAnnouncementAcknowledgedForCurrentVersion() {
-            hasAnnouncement = false
-            announcementData = nil
-            return
-        }
-
+        let container = DIContainer.shared
         let version = Bundle.main.appVersion
-        let language = DIContainer.shared.ui.languageManager.selectedLanguage
+        let language = container.ui.languageManager.selectedLanguage
 
-        do {
-            let data = try await DIContainer.shared.system.gitHubService.fetchAnnouncement(
+        let data = await Task.detached(priority: .utility) { () async -> AnnouncementData? in
+            if container.ui.announcementStateManager.isAnnouncementAcknowledgedForCurrentVersion() {
+                return nil
+            }
+
+            return try? await container.system.gitHubService.fetchAnnouncement(
                 version: version,
                 language: language,
             )
+        }.value
 
-            if let data {
-                hasAnnouncement = true
-                announcementData = data
-            } else {
-                hasAnnouncement = false
-                announcementData = nil
-            }
-        } catch {
+        if let data {
+            hasAnnouncement = true
+            announcementData = data
+        } else {
             hasAnnouncement = false
             announcementData = nil
         }
