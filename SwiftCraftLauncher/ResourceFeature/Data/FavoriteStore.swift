@@ -11,13 +11,76 @@ import SQLite3
 
 /// Manages a local SQLite-backed collection of favorited Modrinth projects.
 ///
-/// Maintains an in-memory map `[type: Set<id>]` that is kept in sync with the
-/// database. Database thread safety is handled by `SQLiteDatabase`'s internal
-/// serial queue; the in-memory map is main-actor isolated so SwiftUI
-/// observations remain responsive.
+/// Maintains an in-memory map `[type: Set<id>]` on the main actor for SwiftUI
+/// observations; all SQLite access runs on a private actor.
 @MainActor
 @Observable
 final class FavoriteStore {
+    private let database = FavoriteDatabase()
+    private var isLoaded = false
+
+    /// All favorite project IDs grouped by type, kept in sync with the database.
+    var favoriteIds: [String: Set<String>] = [:]
+
+    init() { }
+
+    /// Loads all favorite IDs from the database into memory once.
+    func loadIfNeeded() async {
+        guard !isLoaded else { return }
+        isLoaded = true
+        guard let ids = try? await database.loadAllIds() else { return }
+        favoriteIds = ids
+    }
+
+    /// Adds a favorite entry and updates the in-memory map.
+    func addFavorite(id: String, type: String) async throws {
+        try await database.addFavorite(id: id, type: type)
+        favoriteIds[type, default: []].insert(id)
+    }
+
+    /// Removes a favorite entry for a specific type and updates the in-memory map.
+    func removeFavorite(id: String, type: String) async throws {
+        try await database.removeFavorite(id: id, type: type)
+        favoriteIds[type]?.remove(id)
+        if favoriteIds[type]?.isEmpty == true {
+            favoriteIds.removeValue(forKey: type)
+        }
+    }
+
+    /// Checks whether a project is favorited for a given type using the in-memory map.
+    func isFavorite(id: String, type: String) -> Bool {
+        favoriteIds[type]?.contains(id) ?? false
+    }
+
+    /// Returns one page of favorite IDs for a type and data source.
+    ///
+    /// IDs are ordered ascending and paged with a keyset cursor (`after`), so
+    /// removing a favorite cannot shift the next page and cause skipped or
+    /// duplicated entries.
+    /// - Parameters:
+    ///   - type: The resource type (for example `mod`).
+    ///   - dataSource: The provider whose project IDs should be returned.
+    ///   - after: The last ID of the previously loaded page, or `nil` for the
+    ///     first page.
+    ///   - limit: The maximum number of IDs to return. Must be greater than zero.
+    /// - Returns: The next page of favorite IDs, ordered ascending, and whether more IDs follow.
+    func favoriteIdsPage(
+        type: String,
+        dataSource: DataSource,
+        after: String?,
+        limit: Int,
+    ) async -> (ids: [String], hasMore: Bool) {
+        await database.favoriteIdsPage(
+            type: type,
+            dataSource: dataSource,
+            after: after,
+            limit: limit,
+        )
+    }
+}
+
+/// Serializes SQLite access for ``FavoriteStore`` off the main actor.
+private actor FavoriteDatabase {
     private let db: SQLiteDatabase
     private let tableName = AppConstants.DatabaseTables.favorites
     private var isInitialized = false
@@ -26,9 +89,6 @@ final class FavoriteStore {
     private let insertSQL: String
     private let deleteSQL: String
     private let selectAllIdsSQL: String
-
-    /// All favorite project IDs grouped by type, kept in sync with the database.
-    var favoriteIds: [String: Set<String>] = [:]
 
     init() {
         db = SQLiteDatabase.database(at: AppPaths.gameVersionDatabase.path)
@@ -52,7 +112,6 @@ final class FavoriteStore {
         selectAllIdsSQL = "SELECT id, type FROM \(tableName)"
     }
 
-    /// Adds a favorite entry and updates the in-memory map.
     func addFavorite(id: String, type: String) throws {
         try ensureInitialized()
         let now = Date()
@@ -67,10 +126,8 @@ final class FavoriteStore {
                 try db.stepDone(statement)
             }
         }
-        favoriteIds[type, default: []].insert(id)
     }
 
-    /// Removes a favorite entry for a specific type and updates the in-memory map.
     func removeFavorite(id: String, type: String) throws {
         try ensureInitialized()
         try db.transaction {
@@ -80,30 +137,32 @@ final class FavoriteStore {
                 try db.stepDone(statement)
             }
         }
-        favoriteIds[type]?.remove(id)
-        if favoriteIds[type]?.isEmpty == true {
-            favoriteIds.removeValue(forKey: type)
+    }
+
+    func loadAllIds() throws -> [String: Set<String>] {
+        try ensureInitialized()
+        let pairs: [(id: String, type: String)]
+        do {
+            pairs = try db.withStatement(selectAllIdsSQL) { statement -> [(String, String)] in
+                var result: [(String, String)] = []
+                while sqlite3_step(statement) == SQLITE_ROW {
+                    if let id = SQLiteDatabase.stringColumn(statement, index: 0),
+                       let type = SQLiteDatabase.stringColumn(statement, index: 1) {
+                        result.append((id, type))
+                    }
+                }
+                return result
+            }
+        } catch {
+            return [:]
         }
+        var map: [String: Set<String>] = [:]
+        for (id, type) in pairs {
+            map[type, default: []].insert(id)
+        }
+        return map
     }
 
-    /// Checks whether a project is favorited for a given type using the in-memory map.
-    func isFavorite(id: String, type: String) -> Bool {
-        try? ensureInitialized()
-        return favoriteIds[type]?.contains(id) ?? false
-    }
-
-    /// Returns one page of favorite IDs for a type and data source.
-    ///
-    /// IDs are ordered ascending and paged with a keyset cursor (`after`), so
-    /// removing a favorite cannot shift the next page and cause skipped or
-    /// duplicated entries.
-    /// - Parameters:
-    ///   - type: The resource type (for example `mod`).
-    ///   - dataSource: The provider whose project IDs should be returned.
-    ///   - after: The last ID of the previously loaded page, or `nil` for the
-    ///     first page.
-    ///   - limit: The maximum number of IDs to return. Must be greater than zero.
-    /// - Returns: The next page of favorite IDs, ordered ascending, and whether more IDs follow.
     func favoriteIdsPage(
         type: String,
         dataSource: DataSource,
@@ -153,30 +212,6 @@ final class FavoriteStore {
         }
     }
 
-    private func loadAllIds() {
-        guard isInitialized else { return }
-        let pairs: [(id: String, type: String)]
-        do {
-            pairs = try db.withStatement(selectAllIdsSQL) { statement -> [(String, String)] in
-                var result: [(String, String)] = []
-                while sqlite3_step(statement) == SQLITE_ROW {
-                    if let id = SQLiteDatabase.stringColumn(statement, index: 0),
-                       let type = SQLiteDatabase.stringColumn(statement, index: 1) {
-                        result.append((id, type))
-                    }
-                }
-                return result
-            }
-        } catch {
-            return
-        }
-        var map: [String: Set<String>] = [:]
-        for (id, type) in pairs {
-            map[type, default: []].insert(id)
-        }
-        favoriteIds = map
-    }
-
     private func ensureInitialized() throws {
         guard !isInitialized else { return }
         try FileManager.default.createDirectory(
@@ -192,6 +227,5 @@ final class FavoriteStore {
             "CREATE INDEX IF NOT EXISTS idx_favorites_type_id ON \(tableName)(type, id);",
         )
         isInitialized = true
-        loadAllIds()
     }
 }

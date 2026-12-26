@@ -30,10 +30,12 @@ struct FavoriteButton: View {
     }
 
     private func toggleFavorite() {
-        if isFavorited {
-            try? favoriteStore.removeFavorite(id: projectId, type: query)
-        } else {
-            try? favoriteStore.addFavorite(id: projectId, type: query)
+        Task {
+            if isFavorited {
+                try? await favoriteStore.removeFavorite(id: projectId, type: query)
+            } else {
+                try? await favoriteStore.addFavorite(id: projectId, type: query)
+            }
         }
     }
 }
