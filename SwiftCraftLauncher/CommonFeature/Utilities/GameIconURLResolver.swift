@@ -9,7 +9,7 @@ import Foundation
 
 /// Resolves game icon file URLs inside a game profile directory.
 enum GameIconURLResolver {
-    /// Returns the icon file URL when `iconPath` points to an existing regular file.
+    /// Returns the icon file URL when `iconPath` is non-empty.
     static func fileURL(
         iconPath: String,
         profileDirectory: URL,
@@ -17,12 +17,7 @@ enum GameIconURLResolver {
         let trimmed = iconPath.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
-        let url = profileDirectory.appendingPathComponent(trimmed)
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue
-        else { return nil }
-        return url
+        return profileDirectory.appendingPathComponent(trimmed)
     }
 
     /// Appends a cache-busting query parameter derived from `refreshTrigger`.

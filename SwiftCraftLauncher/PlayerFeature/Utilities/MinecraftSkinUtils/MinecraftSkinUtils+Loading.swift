@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import ImageIO
 
 extension MinecraftSkinUtils {
     /// Loads skin data from the appropriate source based on the skin type.
@@ -31,7 +32,36 @@ extension MinecraftSkinUtils {
             return try await APIClient.get(url: url)
         case .local:
             let fileURL = URL(fileURLWithPath: src)
-            return try Data(contentsOf: fileURL)
+            return try await Task.detached(priority: .utility) {
+                try Data(contentsOf: fileURL)
+            }.value
         }
+    }
+
+    /// Decodes and renders skin data off the main actor.
+    nonisolated static func decodeAndRenderSkin(
+        _ data: Data,
+        source: String,
+        cacheKey: String,
+    ) async throws -> RenderedImageCache? {
+        guard let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
+              let cgImage = CGImageSourceCreateImageAtIndex(imageSource, 0, nil) else {
+            throw GlobalError.validation(
+                i18nKey: "error.validation.invalid_image_data",
+                level: .silent,
+                message: "Failed to decode skin image (size: \(data.count) bytes), source: \(source)",
+            )
+        }
+
+        guard cgImage.width == 64, cgImage.height == 64 else {
+            throw GlobalError.validation(
+                i18nKey: "error.validation.unsupported_skin_format",
+                level: .silent,
+                message: "Skin dimensions are \(cgImage.width)x\(cgImage.height), expected 64x64, source: \(source)",
+            )
+        }
+
+        try Task.checkCancellation()
+        return renderAndCacheImage(cgImage, for: cacheKey)
     }
 }
