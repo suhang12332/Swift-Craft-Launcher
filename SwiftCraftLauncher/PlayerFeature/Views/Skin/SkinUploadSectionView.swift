@@ -26,6 +26,7 @@ struct SkinUploadSectionView: View {
     @State private var skinLibraryItems: [SkinLibraryItem] = []
     @State private var skinLibraryCursor: SkinLibraryItem?
     @State private var skinLibraryHasMore = false
+    @State private var isLoadingSkinLibraryPage = false
     @State private var pendingDeletion: SkinLibraryItem?
 
     let onSkinDropped: (NSImage) -> Void
@@ -201,21 +202,30 @@ struct SkinUploadSectionView: View {
     /// need no de-duplication. The store returns a non-empty page while
     /// `hasMore` is `true`, so the cursor always advances.
     private func loadNextSkinLibraryPage() {
-        guard skinLibraryHasMore else { return }
+        guard skinLibraryHasMore, !isLoadingSkinLibraryPage else { return }
+        isLoadingSkinLibraryPage = true
 
-        guard let page = try? skinLibraryStore.loadPage(
-            after: skinLibraryCursor,
-            limit: SkinLibraryStore.pageSize,
-        ) else {
-            skinLibraryHasMore = false
-            return
-        }
+        let cursor = skinLibraryCursor
+        let store = skinLibraryStore
+        Task.detached(priority: .userInitiated) {
+            let page = try? store.loadPage(
+                after: cursor,
+                limit: SkinLibraryStore.pageSize,
+            )
+            await MainActor.run {
+                defer { isLoadingSkinLibraryPage = false }
+                guard let page else {
+                    skinLibraryHasMore = false
+                    return
+                }
 
-        skinLibraryItems.append(contentsOf: page.items)
-        if let lastItem = page.items.last {
-            skinLibraryCursor = lastItem
+                skinLibraryItems.append(contentsOf: page.items)
+                if let lastItem = page.items.last {
+                    skinLibraryCursor = lastItem
+                }
+                skinLibraryHasMore = page.hasMore
+            }
         }
-        skinLibraryHasMore = page.hasMore
     }
 }
 

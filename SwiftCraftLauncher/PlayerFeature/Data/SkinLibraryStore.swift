@@ -22,13 +22,14 @@ struct SkinLibraryPage {
 /// The library stores metadata about imported skin files and tracks their
 /// usage history. Skin image files are cached on disk, and the database
 /// records are automatically cleaned up when the corresponding file is missing.
-final class SkinLibraryStore {
+final class SkinLibraryStore: @unchecked Sendable {
     /// The number of items fetched per page by the library UI.
     static let pageSize = 24
 
     private let fileManager: FileManager
     private let db: SQLiteDatabase
     private let tableName = AppConstants.DatabaseTables.skinLibrary
+    private let initLock = NSLock()
     private var isInitialized = false
 
     private let selectColumns = "original_file_name, sha1, model, last_used_at"
@@ -198,13 +199,15 @@ final class SkinLibraryStore {
     }
 
     private func initializeIfNeeded() throws {
-        guard !isInitialized else { return }
-        try ensureDirectoriesIfNeeded()
-        try db.open()
-        try migrateTableIfNeeded()
-        try createTableIfNeeded()
-        createIndexesIfNeeded()
-        isInitialized = true
+        try initLock.withLock {
+            guard !isInitialized else { return }
+            try ensureDirectoriesIfNeeded()
+            try db.open()
+            try migrateTableIfNeeded()
+            try createTableIfNeeded()
+            createIndexesIfNeeded()
+            isInitialized = true
+        }
     }
 
     private func ensureDirectoriesIfNeeded() throws {
