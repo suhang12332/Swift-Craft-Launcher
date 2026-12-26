@@ -120,9 +120,11 @@ struct SkinUploadSectionView: View {
                 String(format: "skin.library.delete.history.message".localized(), item.displayName)
             },
             delete: { item in
-                try? skinLibraryStore.deleteItem(item)
-                skinLibraryItems.removeAll { $0.sha1 == item.sha1 }
-                loadNextSkinLibraryPage()
+                Task {
+                    try? await skinLibraryStore.deleteItem(item)
+                    skinLibraryItems.removeAll { $0.sha1 == item.sha1 }
+                    loadNextSkinLibraryPage()
+                }
             },
         )
     }
@@ -208,7 +210,7 @@ struct SkinUploadSectionView: View {
         let cursor = skinLibraryCursor
         let store = skinLibraryStore
         Task.detached(priority: .userInitiated) {
-            let page = try? store.loadPage(
+            let page = try? await store.loadPage(
                 after: cursor,
                 limit: SkinLibraryStore.pageSize,
             )
