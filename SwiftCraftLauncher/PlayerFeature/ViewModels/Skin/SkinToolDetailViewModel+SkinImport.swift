@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -21,7 +22,7 @@ extension SkinToolDetailViewModel {
         loadSkinImageTask?.cancel()
         loadSkinImageTask = Task {
             do {
-                let p = self.playerWithCredentialIfNeeded(resolvedPlayer)
+                let p = await self.playerWithCredentialIfNeeded(resolvedPlayer)
                 var headers: [String: String]?
                 if let t = p?.authAccessToken, !t.isEmpty {
                     headers = [APIClient.Header.authorization: APIClient.bearer(t)]
@@ -29,9 +30,9 @@ extension SkinToolDetailViewModel {
                     headers = nil
                 }
                 let data = try await APIClient.get(url: url, headers: headers)
-                guard !data.isEmpty, let image = NSImage(data: data) else { return }
+                guard !data.isEmpty, let cgImage = await Self.decodeCGImage(from: data) else { return }
                 try Task.checkCancellation()
-                self.currentSkinRenderImage = image
+                self.currentSkinRenderImage = NSImage(cgImage: cgImage, size: .zero)
             } catch is CancellationError {
             } catch {
                 AppLog.player.error("Failed to load current skin image for renderer: \(error)")
@@ -43,31 +44,35 @@ extension SkinToolDetailViewModel {
     ///
     /// - Parameter image: The dropped `NSImage`.
     func handleSkinDroppedImage(_ image: NSImage) {
-        guard let tiff = image.tiffRepresentation,
-              let bitmap = NSBitmapImageRep(data: tiff),
-              let data = bitmap.representation(using: .png, properties: [:])
-        else {
-            AppLog.player.error("Failed to convert dropped image to PNG data")
-            return
-        }
-
-        guard data.isPNG else {
-            AppLog.player.error("Converted data is not valid PNG format")
-            return
-        }
-
-        selectedSkinData = data
-        selectedSkinImage = image
-        let model = currentModel.rawValue
+        nonisolated(unsafe) let sourceImage = image
         Task {
+            let data = await Task.detached(priority: .userInitiated) { () -> Data? in
+                guard let tiff = sourceImage.tiffRepresentation,
+                      let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
+                return bitmap.representation(using: .png, properties: [:])
+            }.value
+
+            guard let data else {
+                AppLog.player.error("Failed to convert dropped image to PNG data")
+                return
+            }
+
+            guard data.isPNG else {
+                AppLog.player.error("Converted data is not valid PNG format")
+                return
+            }
+
+            selectedSkinData = data
+            selectedSkinImage = image
+            let model = currentModel.rawValue
             let path = await Task.detached(priority: .userInitiated) {
                 Self.saveTempSkinFile(data: data)?.path
             }.value
-            self.selectedSkinPath = path
-            self.updateHasChanges()
-        }
+            selectedSkinPath = path
+            updateHasChanges()
 
-        AppLog.player.info("Skin image dropped and processed successfully. Model: \(model)")
+            AppLog.player.info("Skin image dropped and processed successfully. Model: \(model)")
+        }
     }
 
     /// Handles the result of a file importer selection.
@@ -84,7 +89,7 @@ extension SkinToolDetailViewModel {
                 }.value
                 urlForBackground.stopAccessingSecurityScopedResource()
                 if let data {
-                    self.processSkinData(data, filePath: urlForBackground.path)
+                    await self.processSkinData(data, filePath: urlForBackground.path)
                 } else {
                     AppLog.player.error("Failed to read skin file")
                 }
@@ -108,19 +113,32 @@ extension SkinToolDetailViewModel {
                 let tempURL = await Task.detached(priority: .userInitiated) { () -> URL? in
                     Self.saveTempSkinFile(data: data)
                 }.value
-                self.processSkinData(data, filePath: tempURL?.path)
+                await self.processSkinData(data, filePath: tempURL?.path)
             }
         }
         return true
     }
 
     /// Processes raw skin data and updates the UI state.
-    func processSkinData(_ data: Data, filePath: String? = nil) {
+    func processSkinData(_ data: Data, filePath: String? = nil) async {
         guard data.isPNG else { return }
+        let cgImage = await Self.decodeCGImage(from: data)
         selectedSkinData = data
-        selectedSkinImage = NSImage(data: data)
+        selectedSkinImage = cgImage.map { NSImage(cgImage: $0, size: .zero) }
         selectedSkinPath = filePath
         updateHasChanges()
+    }
+
+    /// Decodes image data off the main actor.
+    nonisolated static func decodeCGImage(from data: Data) async -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
+
+    /// Decodes an image file off the main actor.
+    nonisolated static func decodeCGImage(at url: URL) async -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 
     /// Saves skin data to a temporary file and returns the file URL.

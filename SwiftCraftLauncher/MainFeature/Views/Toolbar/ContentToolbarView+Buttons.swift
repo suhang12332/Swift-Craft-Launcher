@@ -91,18 +91,22 @@ struct AddPlayerToolbarButton: View {
                 },
                 onLogin: { profile in
                     AppLog.main.debug("Premium login successful, user: \(profile.name)")
-                    _ = playerListViewModel.addOnlinePlayer(profile: profile)
-                    container.system.premiumAccountFlagManager.setPremiumAccountAdded()
-                    delayedDismiss($showSheet) {
-                        container.system.minecraftAuthService.clearAuthenticationData()
+                    Task {
+                        _ = await playerListViewModel.addOnlinePlayer(profile: profile)
+                        container.system.premiumAccountFlagManager.setPremiumAccountAdded()
+                        delayedDismiss($showSheet) {
+                            container.system.minecraftAuthService.clearAuthenticationData()
+                        }
                     }
                 },
                 onYggdrasilLogin: { profile in
                     AppLog.main.debug("Yggdrasil login successful, user: \(profile.name)")
-                    OfflineUserServerMap.setServer(profile)
-                    _ = playerListViewModel.addOnlinePlayer(profile: profile)
-                    delayedDismiss($showSheet) {
-                        container.system.yggdrasilAuthService.logout()
+                    Task {
+                        await OfflineUserServerMap.setServer(profile)
+                        _ = await playerListViewModel.addOnlinePlayer(profile: profile)
+                        delayedDismiss($showSheet) {
+                            container.system.yggdrasilAuthService.logout()
+                        }
                     }
                 },
             )

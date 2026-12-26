@@ -25,16 +25,16 @@ class PlayerListViewModel {
     @ObservationIgnored private var hasLoadedPlayers = false
 
     /// Loads the player list on first invocation; subsequent calls are ignored.
-    func loadPlayersIfNeeded() {
+    func loadPlayersIfNeeded() async {
         guard !hasLoadedPlayers else { return }
-        loadPlayersSafely()
+        await loadPlayersSafely()
     }
 
     /// Loads the player list, throwing on failure.
     ///
     /// - Throws: A `GlobalError` if loading fails.
-    func loadPlayersThrowing() throws {
-        try store.reload()
+    func loadPlayersThrowing() async throws {
+        try await store.reload()
 
         let count = players.count
         let playerName = currentPlayer?.name ?? "none"
@@ -42,9 +42,9 @@ class PlayerListViewModel {
         AppLog.player.debug("Current player (after loading): \(playerName)")
     }
 
-    private func loadPlayersSafely() {
+    private func loadPlayersSafely() async {
         do {
-            try loadPlayersThrowing()
+            try await loadPlayersThrowing()
             hasLoadedPlayers = true
         } catch {
             let globalError = GlobalError.from(error)
@@ -54,9 +54,9 @@ class PlayerListViewModel {
     }
 
     /// Runs a throwing operation, reporting any failure through the shared error handler.
-    private func performReportingFailure(operation: String, _ action: () throws -> Void) -> Bool {
+    private func performReportingFailure(operation: String, _ action: () async throws -> Void) async -> Bool {
         do {
-            try action()
+            try await action()
             return true
         } catch {
             let globalError = GlobalError.from(error)
@@ -70,8 +70,8 @@ class PlayerListViewModel {
     ///
     /// - Parameter name: The player's display name.
     /// - Throws: A `GlobalError` if adding the player fails.
-    func addPlayerThrowing(name: String) throws {
-        try store.addPlayer(name: name, isOnline: false, avatarName: "")
+    func addPlayerThrowing(name: String) async throws {
+        try await store.addPlayer(name: name, isOnline: false, avatarName: "")
         let playerName = currentPlayer?.name ?? "none"
         AppLog.player.debug("Current player (after adding): \(playerName)")
     }
@@ -80,9 +80,9 @@ class PlayerListViewModel {
     ///
     /// - Parameter name: The player's display name.
     /// - Returns: `true` if the player was added successfully.
-    func addPlayer(name: String) -> Bool {
-        performReportingFailure(operation: "add player") {
-            try addPlayerThrowing(name: name)
+    func addPlayer(name: String) async -> Bool {
+        await performReportingFailure(operation: "add player") {
+            try await self.addPlayerThrowing(name: name)
         }
     }
 
@@ -90,10 +90,10 @@ class PlayerListViewModel {
     ///
     /// - Parameter profile: The Minecraft profile response.
     /// - Throws: A `GlobalError` if adding the player fails.
-    func addOnlinePlayerThrowing(profile: MinecraftProfileResponse) throws {
+    func addOnlinePlayerThrowing(profile: MinecraftProfileResponse) async throws {
         let avatarUrl =
             profile.skins.isEmpty ? "" : profile.skins[0].url.httpToHttps()
-        try store.addPlayer(
+        try await store.addPlayer(
             name: profile.name,
             uuid: profile.id,
             isOnline: true,
@@ -110,9 +110,9 @@ class PlayerListViewModel {
     ///
     /// - Parameter profile: The Minecraft profile response.
     /// - Returns: `true` if the player was added successfully.
-    func addOnlinePlayer(profile: MinecraftProfileResponse) -> Bool {
-        performReportingFailure(operation: "add online player") {
-            try addOnlinePlayerThrowing(profile: profile)
+    func addOnlinePlayer(profile: MinecraftProfileResponse) async -> Bool {
+        await performReportingFailure(operation: "add online player") {
+            try await self.addOnlinePlayerThrowing(profile: profile)
         }
     }
 
@@ -120,9 +120,9 @@ class PlayerListViewModel {
     ///
     /// - Parameter profile: The Yggdrasil player profile.
     /// - Throws: A `GlobalError` if adding the player fails.
-    func addOnlinePlayerThrowing(profile: YggdrasilProfile) throws {
+    func addOnlinePlayerThrowing(profile: YggdrasilProfile) async throws {
         let avatarUrl = profile.skins.isEmpty ? "" : profile.skins[0].url.httpToHttps()
-        try store.addPlayer(
+        try await store.addPlayer(
             name: profile.name,
             uuid: profile.id,
             isOnline: false,
@@ -137,9 +137,9 @@ class PlayerListViewModel {
     ///
     /// - Parameter profile: The Yggdrasil player profile.
     /// - Returns: `true` if the player was added successfully.
-    func addOnlinePlayer(profile: YggdrasilProfile) -> Bool {
-        performReportingFailure(operation: "add Yggdrasil player") {
-            try addOnlinePlayerThrowing(profile: profile)
+    func addOnlinePlayer(profile: YggdrasilProfile) async -> Bool {
+        await performReportingFailure(operation: "add Yggdrasil player") {
+            try await self.addOnlinePlayerThrowing(profile: profile)
         }
     }
 
@@ -147,17 +147,17 @@ class PlayerListViewModel {
     ///
     /// - Parameter id: The identifier of the player to delete.
     /// - Throws: A `GlobalError` if deletion fails.
-    func deletePlayerThrowing(byID id: String) throws {
-        try store.deletePlayer(byID: id)
+    func deletePlayerThrowing(byID id: String) async throws {
+        try await store.deletePlayer(byID: id)
     }
 
     /// Deletes a player by identifier.
     ///
     /// - Parameter id: The identifier of the player to delete.
     /// - Returns: `true` if the player was deleted successfully.
-    func deletePlayer(byID id: String) -> Bool {
-        performReportingFailure(operation: "delete player") {
-            try deletePlayerThrowing(byID: id)
+    func deletePlayer(byID id: String) async -> Bool {
+        await performReportingFailure(operation: "delete player") {
+            try await self.deletePlayerThrowing(byID: id)
         }
     }
 
@@ -165,8 +165,8 @@ class PlayerListViewModel {
     ///
     /// - Parameter playerId: The identifier of the player to set as current.
     /// - Throws: A `GlobalError` if the player is not found.
-    func setCurrentPlayerThrowing(byID playerId: String) throws {
-        try store.select(id: playerId)
+    func setCurrentPlayerThrowing(byID playerId: String) async throws {
+        try await store.select(id: playerId)
 
         let playerName = currentPlayer?.name ?? "unknown"
         AppLog.player.debug(
@@ -177,10 +177,10 @@ class PlayerListViewModel {
     /// Sets the current player by identifier.
     ///
     /// - Parameter playerId: The identifier of the player to set as current.
-    func setCurrentPlayer(byID playerId: String) {
+    func setCurrentPlayer(byID playerId: String) async {
         if playerId != currentPlayer?.id {
             do {
-                try setCurrentPlayerThrowing(byID: playerId)
+                try await setCurrentPlayerThrowing(byID: playerId)
             } catch {
                 let globalError = GlobalError.from(error)
                 AppLog.player.error("Failed to set current player: \(globalError.localizedDescription)")
@@ -193,7 +193,7 @@ class PlayerListViewModel {
     ///
     /// - Parameter name: The name to check.
     /// - Returns: `true` if a matching player exists.
-    func playerExists(name: String) -> Bool {
-        (try? DIContainer.shared.ui.playerDataManager.playerExistsThrowing(name: name)) ?? false
+    func playerExists(name: String) async -> Bool {
+        (try? await DIContainer.shared.ui.playerDataManager.playerExistsThrowing(name: name)) ?? false
     }
 }

@@ -35,7 +35,9 @@ struct PlayerListView: View {
                 String(format: "player.remove.confirm".localized(), player.name)
             },
             delete: { player in
-                _ = playerListViewModel.deletePlayer(byID: player.id)
+                Task {
+                    _ = await playerListViewModel.deletePlayer(byID: player.id)
+                }
             },
         )
     }
@@ -65,8 +67,10 @@ private struct PlayerListItemView: View {
     var body: some View {
         HStack {
             Button {
-                playerListViewModel.setCurrentPlayer(byID: player.id)
-                showingPlayerListPopover = false
+                Task {
+                    await playerListViewModel.setCurrentPlayer(byID: player.id)
+                    showingPlayerListPopover = false
+                }
             } label: {
                 PlayerAvatarView(player: player, size: 36)
                 Text(player.name)

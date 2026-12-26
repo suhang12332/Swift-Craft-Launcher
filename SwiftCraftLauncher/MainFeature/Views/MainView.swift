@@ -80,7 +80,8 @@ struct MainView: View {
 
     @MainActor
     private func loadInitialAppData() async {
-        playerListViewModel.loadPlayersIfNeeded()
+        await container.core.favoriteStore.loadIfNeeded()
+        await playerListViewModel.loadPlayersIfNeeded()
         await gameRepository.loadInitialDataIfNeeded()
 
         if let firstGame = gameRepository.games.first {

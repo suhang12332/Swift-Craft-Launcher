@@ -197,7 +197,7 @@ extension YggdrasilAuthService {
             DIContainer.shared.core.errorHandler.handle(error)
         }
 
-        OfflineUserServerMap.setServer(updatedProfile)
+        await OfflineUserServerMap.setServer(updatedProfile)
     }
 
     func getMinecraftToken(profile: YggdrasilProfile, server: YggdrasilServerConfig) async throws -> String {

@@ -153,8 +153,10 @@ struct AddPlayerSheetView: View {
                         Button(
                             "addplayer.create".localized(),
                         ) {
-                            _ = playerListViewModel.addPlayer(name: playerName)
-                            dismiss()
+                            Task {
+                                _ = await playerListViewModel.addPlayer(name: playerName)
+                                dismiss()
+                            }
                         }
                         .disabled(!isPlayerNameValid)
                         .keyboardShortcut(.defaultAction)

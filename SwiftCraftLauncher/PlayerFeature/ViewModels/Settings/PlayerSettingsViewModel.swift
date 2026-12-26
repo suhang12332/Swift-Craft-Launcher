@@ -25,8 +25,11 @@ final class PlayerSettingsViewModel {
     }
 
     /// Updates whether the authlib-injector JAR file exists on disk.
-    func refreshAuthlibInjectorExists() {
-        authlibInjectorExists = FileManager.default.fileExists(atPath: AppConstants.AuthlibInjector.jarPath)
+    func refreshAuthlibInjectorExists() async {
+        let jarPath = AppConstants.AuthlibInjector.jarPath
+        authlibInjectorExists = await Task.detached(priority: .utility) {
+            FileManager.default.fileExists(atPath: jarPath)
+        }.value
     }
 
     /// Fetches the latest authlib-injector version info from GitHub.
@@ -58,11 +61,13 @@ final class PlayerSettingsViewModel {
             let authDir = AppPaths.authDirectory
 
             // Remove all existing files in the auth directory
-            if let files = try? FileManager.default.contentsOfDirectory(atPath: authDir.path) {
-                for file in files {
-                    try? FileManager.default.removeItem(at: authDir.appendingPathComponent(file))
+            await Task.detached(priority: .utility) {
+                if let files = try? FileManager.default.contentsOfDirectory(atPath: authDir.path) {
+                    for file in files {
+                        try? FileManager.default.removeItem(at: authDir.appendingPathComponent(file))
+                    }
                 }
-            }
+            }.value
 
             let destinationURL = authDir.appendingPathComponent(latest.downloadURL.lastPathComponent)
 
@@ -73,7 +78,10 @@ final class PlayerSettingsViewModel {
             )
 
             authlibInjectorExists = true
-            Defaults.save(latest.version, forKey: AppConstants.UserDefaultsKeys.authlibInjectorVersion)
+            let version = latest.version
+            await Task.detached(priority: .utility) {
+                Defaults.save(version, forKey: AppConstants.UserDefaultsKeys.authlibInjectorVersion)
+            }.value
         } catch {
             let globalError = GlobalError.download(
                 i18nKey: "error.download.authlib_injector_failed",

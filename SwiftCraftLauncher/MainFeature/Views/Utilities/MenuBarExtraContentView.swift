@@ -79,7 +79,9 @@ struct MenuBarExtraContentView: View {
                     if !otherPlayers.isEmpty {
                         ForEach(otherPlayers) { player in
                             Button {
-                                playerListViewModel.setCurrentPlayer(byID: player.id)
+                                Task {
+                                    await playerListViewModel.setCurrentPlayer(byID: player.id)
+                                }
                             } label: {
                                 Label(player.name, systemImage: "person")
                             }

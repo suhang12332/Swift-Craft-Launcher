@@ -50,11 +50,13 @@ struct MainViewPresentationModifier: ViewModifier {
                     .presentationBackgroundInteraction(.automatic)
             }
             .onOpenURL { url in
-                playerListViewModel.loadPlayersIfNeeded()
-                if playerListViewModel.currentPlayer == nil {
-                    container.core.errorHandler.presentResourcePrecondition(.noPlayer)
-                } else {
-                    container.ui.openURLModPackImportPresenter.handle(url: url)
+                Task {
+                    await playerListViewModel.loadPlayersIfNeeded()
+                    if playerListViewModel.currentPlayer == nil {
+                        container.core.errorHandler.presentResourcePrecondition(.noPlayer)
+                    } else {
+                        container.ui.openURLModPackImportPresenter.handle(url: url)
+                    }
                 }
             }
             .task {
