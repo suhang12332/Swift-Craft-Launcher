@@ -124,7 +124,7 @@ private struct ServerInfoSection: View {
         ) { item in
             FilterChipLabel(
                 title: item.id,
-                iconName: "tv.badge.wifi",
+                iconName: "server.rack",
                 iconColor: connectionStatus.statusColor,
             )
             .equatable()
@@ -177,38 +177,16 @@ private struct PlatformSupportSection: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("platform.support".localized())
                 .font(.headline)
-
-            ContentWithOverflow(
-                items: [
-                    IdentifiablePlatformItem(id: "client", icon: "laptopcomputer", text: "platform.client.\(clientSide)".localized()),
-                    IdentifiablePlatformItem(id: "server", icon: "server.rack", text: "platform.server.\(serverSide)".localized()),
-                ],
-                maxHeight: SectionViewConstants.defaultMaxHeight,
-                verticalPadding: SectionViewConstants.defaultVerticalPadding,
-            ) { item in
-                PlatformSupportItem(icon: item.icon, text: item.text)
+            VStack(alignment: .leading, spacing: 8) {
+                ModrinthDetailRow(
+                    label: "client".localized(),
+                    value: "platform.client.\(clientSide)".localized(),
+                )
+                ModrinthDetailRow(
+                    label: "server".localized(),
+                    value: "platform.server.\(serverSide)".localized(),
+                )
             }
         }
-    }
-}
-
-/// An identifiable platform item for the support display.
-private struct IdentifiablePlatformItem: Identifiable {
-    let id: String
-    let icon: String
-    let text: String
-}
-
-/// A platform support item showing an icon and status text.
-private struct PlatformSupportItem: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        FilterChipLabel(
-            title: text,
-            iconName: icon,
-        )
-        .equatable()
     }
 }

@@ -28,7 +28,7 @@ struct ModrinthProjectContentView: View {
     }
 
     var body: some View {
-        VStack {
+        VStack(alignment: .leading, spacing: 12) {
             if let error {
                 errorView(error)
             } else {
