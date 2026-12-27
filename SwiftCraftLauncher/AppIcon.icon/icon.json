@@ -70,7 +70,7 @@
             }
           ],
           "glass" : true,
-          "image-name" : "1.grid.svg",
+          "image-name" : "background.grid.svg",
           "name" : "background.grid",
           "opacity" : 0.5
         }
