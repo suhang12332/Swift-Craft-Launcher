@@ -7,7 +7,7 @@
       "location" : "https://github.com/suhang12332/CFModrinthAdapterKit.git",
       "state" : {
         "branch" : "release",
-        "revision" : "fbdcfe091e6b86900b6e547b0ede1c44e7ba87b7"
+        "revision" : "e6d5014448cb8e5d2e05decc6276bc2d98174bc3"
       }
     },
     {
@@ -34,7 +34,7 @@
       "location" : "https://github.com/suhang12332/MinecraftFriendsKit.git",
       "state" : {
         "branch" : "release",
-        "revision" : "4916efe162eac0afcf30b88e916aec59bc03f7d1"
+        "revision" : "dc690ca099ecd09bfd950e37930dc4ec01f06b6b"
       }
     },
     {
@@ -115,7 +115,7 @@
       "location" : "https://github.com/functy23/TouchBarSupport.git",
       "state" : {
         "branch" : "main",
-        "revision" : "876202c625781e8c29433ecbe469cd6a9f18facb"
+        "revision" : "d7e555884da1ea92fe470b5bafdce69d0d7a631e"
       }
     },
     {
