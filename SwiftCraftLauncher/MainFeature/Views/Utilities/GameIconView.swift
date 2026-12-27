@@ -22,7 +22,7 @@ struct GameIconView: View {
     var body: some View {
         Group {
             if game.iconFileURL != nil {
-                DownsampledAsyncImage(url: iconURL, size: 16) { phase in
+                DownsampledAsyncImage(url: iconURL, size: 14) { phase in
                     switch phase {
                     case .empty:
                         ProgressView().controlSize(.mini)
@@ -31,7 +31,7 @@ struct GameIconView: View {
                             .resizable()
                             .interpolation(.none)
                             .scaledToFit()
-                            .frame(width: 16, height: 16)
+                            .frame(width: 14, height: 14)
                             .clipShape(.rect(cornerRadius: 4))
                     case .failure:
                         iconPlaceholder
@@ -56,6 +56,6 @@ struct GameIconView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            .frame(width: 16, height: 16)
+            .frame(width: 14, height: 14)
     }
 }

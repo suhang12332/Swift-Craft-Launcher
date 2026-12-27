@@ -46,15 +46,16 @@ public struct SidebarView: View {
                 Section(header: Text("sidebar.games.title".localized())) {
                     ForEach(filteredGames) { game in
                         NavigationLink(value: SidebarItem.game(game.id)) {
-                            HStack(spacing: 6) {
+                            Label {
+                                Text(game.gameName)
+                                    .lineLimit(1)
+                            } icon: {
                                 GameIconView(
                                     game: game,
                                     refreshTrigger: viewModel.refreshTrigger(for: game.gameName),
                                 )
-                                Text(game.gameName)
-                                    .lineLimit(1)
-                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            .fixedSize(horizontal: false, vertical: true)
                             .tag(game.id)
                         }
                         .contextMenu {
