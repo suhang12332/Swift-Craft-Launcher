@@ -128,7 +128,7 @@ final class GameFeatureModelsTests: XCTestCase {
         XCTAssertEqual(ResourceType.shader.systemImage, "sparkles")
         XCTAssertEqual(ResourceType.resourcepack.systemImage, "paintpalette")
         XCTAssertEqual(ResourceType.modpack.systemImage, "cube.box")
-        XCTAssertEqual(ResourceType.minecraftJavaServer.systemImage, "tv.badge.wifi")
+        XCTAssertEqual(ResourceType.minecraftJavaServer.systemImage, "server.rack")
     }
 
     func testWorldInfo_init_defaults() {

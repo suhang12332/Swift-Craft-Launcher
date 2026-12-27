@@ -46,7 +46,7 @@ struct ResourceImportButton: View {
             ToolbarButton {
                 showAddServerSheet = true
             } label: {
-                Label("saveinfo.server.add".localized(), systemImage: "server.rack")
+                Label("saveinfo.server.add".localized(), systemImage: "document.badge.plus")
             }
             .help("saveinfo.server.add".localized())
             .sheet(isPresented: $showAddServerSheet) {
