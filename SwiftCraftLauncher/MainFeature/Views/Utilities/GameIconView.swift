@@ -13,6 +13,10 @@ struct GameIconView: View {
     let game: GameVersionInfo
     let refreshTrigger: UUID
 
+    /// Matches the default body font size used by sidebar SF Symbol icons.
+    @ScaledMetric(relativeTo: .body)
+    private var iconSize: CGFloat = 15
+
     /// The icon URL with a cache-busting query parameter derived from `refreshTrigger`.
     private var iconURL: URL {
         guard let baseURL = game.iconFileURL else { return game.profileDirectory }
@@ -22,7 +26,7 @@ struct GameIconView: View {
     var body: some View {
         Group {
             if game.iconFileURL != nil {
-                DownsampledAsyncImage(url: iconURL, size: 14) { phase in
+                DownsampledAsyncImage(url: iconURL, size: iconSize) { phase in
                     switch phase {
                     case .empty:
                         ProgressView().controlSize(.mini)
@@ -31,7 +35,7 @@ struct GameIconView: View {
                             .resizable()
                             .interpolation(.none)
                             .scaledToFit()
-                            .frame(width: 14, height: 14)
+                            .frame(width: iconSize, height: iconSize)
                             .clipShape(.rect(cornerRadius: 4))
                     case .failure:
                         iconPlaceholder
@@ -56,6 +60,6 @@ struct GameIconView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            .frame(width: 14, height: 14)
+            .frame(width: iconSize, height: iconSize)
     }
 }
