@@ -138,19 +138,19 @@ final class PlayerAuthTests: XCTestCase {
         XCTAssertTrue(player.isMicrosoftAccount)
     }
 
-    func testPlayer_offlineAccount_remoteAvatar_withServerMap() {
+    func testPlayer_offlineAccount_remoteAvatar_withServerMap() async {
         let profile = UserProfile(id: "uuid-4", name: "OfflineThirdParty", avatar: "https://example.com/skin.png")
         let player = Player(profile: profile, credential: nil)
 
         // Simulate offline third-party server mapping
-        OfflineUserServerMap.setServer(
+        await OfflineUserServerMap.setServer(
             YggdrasilProfile(id: "uuid-4", name: "OfflineThirdParty", skins: [], capes: nil, accessToken: "token", refreshToken: "refresh", serverBaseURL: "https://yggdrasil-server.com"),
         )
 
         // With server map entry, remote avatar player is NOT considered a Microsoft account
         XCTAssertFalse(player.isMicrosoftAccount)
 
-        OfflineUserServerMap.removeServer(for: "uuid-4")
+        await OfflineUserServerMap.removeServer(for: "uuid-4")
     }
 
     func testPlayer_isRemote_httpPrefix() {
