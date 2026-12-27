@@ -58,7 +58,9 @@ enum OfflineUserServerMap {
         }
 
         private func load() -> [String: YggdrasilProfile] {
-            if let map { return map }
+            if let map {
+                return map
+            }
             let loaded = Self.loadFromDefaults()
             map = loaded
             cache.replace(with: loaded)
