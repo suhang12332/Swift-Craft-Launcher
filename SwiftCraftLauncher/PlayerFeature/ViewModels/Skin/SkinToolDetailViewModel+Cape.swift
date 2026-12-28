@@ -69,10 +69,9 @@ extension SkinToolDetailViewModel {
         if let currentURL = selectedCapeImageURL,
            currentURL == urlString,
            let currentPath = selectedCapeLocalPath,
-           FileManager.default.fileExists(atPath: currentPath),
-           let cachedImage = NSImage(contentsOfFile: currentPath) {
+           let cachedCGImage = await Self.decodeCGImage(at: URL(fileURLWithPath: currentPath)) {
             try? Task.checkCancellation()
-            selectedCapeImage = cachedImage
+            selectedCapeImage = NSImage(cgImage: cachedCGImage, size: .zero)
             return
         }
 
@@ -82,7 +81,7 @@ extension SkinToolDetailViewModel {
         }
 
         do {
-            let p = playerWithCredentialIfNeeded(resolvedPlayer)
+            let p = await playerWithCredentialIfNeeded(resolvedPlayer)
             var headers: [String: String]?
             if let t = p?.authAccessToken, !t.isEmpty {
                 headers = [APIClient.Header.authorization: APIClient.bearer(t)]
@@ -92,10 +91,11 @@ extension SkinToolDetailViewModel {
             let data = try await APIClient.get(url: url, headers: headers)
             try Task.checkCancellation()
 
-            guard !data.isEmpty, let image = NSImage(data: data) else {
+            guard !data.isEmpty, let cgImage = await Self.decodeCGImage(from: data) else {
                 selectedCapeImage = nil
                 return
             }
+            let image = NSImage(cgImage: cgImage, size: .zero)
 
             try Task.checkCancellation()
 
@@ -105,25 +105,30 @@ extension SkinToolDetailViewModel {
 
             try Task.checkCancellation()
 
-            let temporary = try TemporaryFile(
-                purpose: .playerCape,
-                fileName: "cape_\(UUID().uuidString).png",
-            )
-            do {
-                try temporary.write(data)
-                try Task.checkCancellation()
-                if selectedCapeImageURL == urlString {
-                    selectedCapeLocalPath = temporary.url.path
-                }
-            } catch is CancellationError {
-                temporary.remove()
-            } catch {
-                AppLog.player.error("Failed to save cape to temp file: \(error)")
+            let temporaryURL = try await Self.saveTempCapeFile(data)
+            if selectedCapeImageURL == urlString {
+                selectedCapeLocalPath = temporaryURL.path
             }
         } catch is CancellationError {
             // Cancellation is expected when the view disappears.
         } catch {
             AppLog.player.error("Cape download error: \(error.localizedDescription)")
+        }
+    }
+
+    /// Saves cape data to a temporary file off the main actor.
+    nonisolated static func saveTempCapeFile(_ data: Data) async throws -> URL {
+        let temporary = try TemporaryFile(
+            purpose: .playerCape,
+            fileName: "cape_\(UUID().uuidString).png",
+        )
+        do {
+            try temporary.write(data)
+            try Task.checkCancellation()
+            return temporary.url
+        } catch is CancellationError {
+            temporary.remove()
+            throw CancellationError()
         }
     }
 }

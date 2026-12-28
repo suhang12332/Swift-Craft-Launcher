@@ -39,12 +39,12 @@ final class MinecraftFriendsSheetHostAdapter: MinecraftFriendsSheetHost {
             boundPlayerId: { self.player.id },
             copyBoundPlayer: { self.player },
             mergeCredentialFromDiskIfNeeded: { p in
-                self.sideEffects.loadCredentialFromDiskIfMissing(into: &p)
+                await self.sideEffects.loadCredentialFromDiskIfMissing(into: &p)
             },
             minecraftAccessToken: { $0.authAccessToken },
             refreshPlayerToken: { try await DIContainer.shared.system.minecraftAuthService.validateAndRefreshPlayerTokenThrowing(for: $0) },
             persistIfMinecraftAccessTokenChanged: { _, after in
-                self.sideEffects.persistPlayerIfNeeded(after)
+                await self.sideEffects.persistPlayerIfNeeded(after)
             },
             applyRefreshedPlayer: { self.player = $0 },
             onMissingMinecraftAccessToken: { self.sideEffects.reportMissingAccessToken() },

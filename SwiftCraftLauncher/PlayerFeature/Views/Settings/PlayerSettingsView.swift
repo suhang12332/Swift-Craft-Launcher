@@ -38,7 +38,7 @@ public struct PlayerSettingsView: View {
         }
         .environment(playerSettingsManager)
         .task(id: currentPlayer?.id) {
-            viewModel.refreshAuthlibInjectorExists()
+            await viewModel.refreshAuthlibInjectorExists()
             let container = DIContainer.shared.system
             canAddOffline = await container.premiumAccountFlagManager.canAddOfflineAccount(
                 ipLocationService: container.ipLocationService,

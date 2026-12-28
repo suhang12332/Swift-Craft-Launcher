@@ -16,6 +16,7 @@ struct OfflineAuthView: View {
     @Binding var isPlayerNameValid: Bool
 
     @State private var showErrorPopover: Bool = false
+    @State private var playerNameError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -63,16 +64,14 @@ struct OfflineAuthView: View {
                 }
             }
             .onChange(of: playerName) { _, newValue in
-                checkPlayerName(newValue)
+                Task {
+                    await checkPlayerName(newValue)
+                }
             }
         }
     }
 
-    private var playerNameError: String? {
-        errorMessage(for: playerName)
-    }
-
-    private func errorMessage(for name: String) -> String? {
+    private func errorMessage(for name: String) async -> String? {
         guard !name.isEmpty else { return nil }
         if !PlayerUtils.isValidOfflineNameCharacters(name) {
             return "addplayer.name.error.invalid_characters".localized()
@@ -80,14 +79,17 @@ struct OfflineAuthView: View {
         if !PlayerUtils.isValidOfflineNameLength(name) {
             return "addplayer.name.error.invalid_length".localized()
         }
-        if playerListViewModel.playerExists(name: name) {
+        if await playerListViewModel.playerExists(name: name) {
             return "addplayer.name.error.duplicate".localized()
         }
         return nil
     }
 
-    private func checkPlayerName(_ name: String) {
-        let hasError = errorMessage(for: name) != nil
+    private func checkPlayerName(_ name: String) async {
+        let error = await errorMessage(for: name)
+        guard name == playerName else { return }
+        playerNameError = error
+        let hasError = error != nil
         isPlayerNameValid = PlayerUtils.isValidOfflineName(name) && !hasError
         showErrorPopover = hasError
     }

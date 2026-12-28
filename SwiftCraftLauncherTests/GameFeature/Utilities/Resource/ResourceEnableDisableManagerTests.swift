@@ -33,7 +33,7 @@ final class ResourceEnableDisableManagerTests: XCTestCase {
         XCTAssertFalse(ResourceEnableDisableManager.isDisabled(fileName: "mod.disable.jar"))
     }
 
-    func testToggleDisableState_enableToDisable() throws {
+    func testToggleDisableState_enableToDisable() async throws {
         let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tmpDir) }
@@ -42,7 +42,7 @@ final class ResourceEnableDisableManagerTests: XCTestCase {
         let fileURL = tmpDir.appendingPathComponent(testFile)
         try Data("test".utf8).write(to: fileURL)
 
-        let result = try ResourceEnableDisableManager.toggleDisableState(
+        let result = try await ResourceEnableDisableManager.toggleDisableState(
             fileName: testFile,
             resourceDir: tmpDir,
         )
@@ -51,7 +51,7 @@ final class ResourceEnableDisableManagerTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
     }
 
-    func testToggleDisableState_disableToEnable() throws {
+    func testToggleDisableState_disableToEnable() async throws {
         let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tmpDir) }
@@ -60,7 +60,7 @@ final class ResourceEnableDisableManagerTests: XCTestCase {
         let fileURL = tmpDir.appendingPathComponent(testFile)
         try Data("test".utf8).write(to: fileURL)
 
-        let result = try ResourceEnableDisableManager.toggleDisableState(
+        let result = try await ResourceEnableDisableManager.toggleDisableState(
             fileName: testFile,
             resourceDir: tmpDir,
         )

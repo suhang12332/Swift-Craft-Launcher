@@ -23,7 +23,8 @@ extension ModrinthService {
         ]
 
         if let query {
-            queryItems.append(URLQueryItem(name: "query", value: query))
+            let normalizedQuery = SearchRequestBuilder.normalizedKeyword(query, separator: "-") ?? ""
+            queryItems.append(URLQueryItem(name: "query", value: normalizedQuery))
         }
 
         if let facets {

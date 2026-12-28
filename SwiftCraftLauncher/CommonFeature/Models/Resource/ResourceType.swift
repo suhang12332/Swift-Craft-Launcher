@@ -35,7 +35,7 @@ public enum ResourceType: String, CaseIterable {
         case .modpack:
             return "cube.box"
         case .minecraftJavaServer:
-            return "tv.badge.wifi"
+            return "server.rack"
         }
     }
 

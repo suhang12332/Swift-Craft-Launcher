@@ -79,7 +79,7 @@ final class GameInstaller {
             try await gameRepository.addGame(gameInfo)
 
             if DIContainer.shared.ui.gameSettingsManager.syncLanguageForNewGames {
-                finalizer.configureLanguage(gameName: gameInfo.gameName)
+                await finalizer.configureLanguage(gameName: gameInfo.gameName)
             }
 
             if !Task.isCancelled {
@@ -92,12 +92,12 @@ final class GameInstaller {
         } catch {
             if isDownloadCancelled(error) {
                 AppLog.game.info("Game download task cancelled")
-                cleanupGameDirectories(gameName: input.gameName)
+                await cleanupGameDirectories(gameName: input.gameName)
                 progress.reset()
                 onCancelled()
                 return
             }
-            cleanupGameDirectories(gameName: input.gameName)
+            await cleanupGameDirectories(gameName: input.gameName)
             let globalError = GlobalError.from(error)
             onError(globalError, globalError.localizedDescription)
         }
@@ -195,7 +195,7 @@ final class GameInstaller {
             version: manifest.javaVersion.component,
         )
 
-        let fileManager = try setupFileManager()
+        let fileManager = try await setupFileManager()
         try await startDownloadProcess(
             fileManager: fileManager,
             manifest: manifest,
@@ -210,7 +210,7 @@ final class GameInstaller {
             specifiedLoaderVersion: specifiedLoaderVersion,
         )
 
-        var finalizedInfo = try finalizer.finalize(
+        var finalizedInfo = try await finalizer.finalize(
             gameInfo: baseGameInfo,
             manifest: manifest,
             loaderResult: loaderResult,
@@ -219,8 +219,10 @@ final class GameInstaller {
         return finalizedInfo
     }
 
-    private func setupFileManager() throws -> MinecraftFileManager {
-        try FileManager.default.createDirectory(at: AppPaths.nativesDirectory, withIntermediateDirectories: true)
+    private func setupFileManager() async throws -> MinecraftFileManager {
+        try await Task.detached(priority: .utility) {
+            try FileManager.default.createDirectory(at: AppPaths.nativesDirectory, withIntermediateDirectories: true)
+        }.value
         return MinecraftFileManager()
     }
 
@@ -328,12 +330,12 @@ final class GameInstaller {
         return false
     }
 
-    private func cleanupGameDirectories(gameName: String) {
-        try? MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
+    private func cleanupGameDirectories(gameName: String) async {
+        try? await MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
     }
 
     /// Checks whether a game instance with the given name already exists.
-    static func isGameNameTaken(_ name: String) -> Bool {
+    nonisolated static func isGameNameTaken(_ name: String) async -> Bool {
         guard !name.isEmpty else { return false }
         let gameDir = AppPaths.profileRootDirectory.appendingPathComponent(name)
         return FileManager.default.fileExists(atPath: gameDir.path)

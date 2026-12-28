@@ -118,7 +118,7 @@ struct GameCreationView: View {
     private var iconContainer: some View {
         ZStack {
             if let url = viewModel.pendingIconURLForDisplay {
-                AsyncImage(url: url) { phase in
+                DownsampledAsyncImage(url: url, size: Constants.iconSize) { phase in
                     switch phase {
                     case let .success(image):
                         image
@@ -142,7 +142,6 @@ struct GameCreationView: View {
                             .controlSize(.small)
                     }
                 }
-                .removeURLCacheOnDisappear(for: url)
                 .id(url.absoluteString)
             } else {
                 iconPlaceholderView

@@ -39,7 +39,7 @@ struct LaunchAuthService {
 
         AppLog.game.info("Verifying player \(player.name) token before launch")
 
-        let playerWithCredential = DIContainer.shared.ui.playerDataManager
+        let playerWithCredential = await DIContainer.shared.ui.playerDataManager
             .playerWithCredentialLoaded(player)
 
         let validatedPlayer = try await DIContainer.shared.system.minecraftAuthService
@@ -48,7 +48,7 @@ struct LaunchAuthService {
         var nonFatalErrors: [Error] = []
         if validatedPlayer.authAccessToken != player.authAccessToken {
             AppLog.game.info("Player \(player.name) token updated, saved to data manager")
-            if let error = persistPlayer(validatedPlayer) {
+            if let error = await persistPlayer(validatedPlayer) {
                 nonFatalErrors.append(error)
             }
         }
@@ -83,9 +83,9 @@ struct LaunchAuthService {
         }
     }
 
-    private func persistPlayer(_ player: Player) -> Error? {
+    private func persistPlayer(_ player: Player) async -> Error? {
         do {
-            try DIContainer.shared.ui.playerStore.update(player)
+            try await DIContainer.shared.ui.playerStore.update(player)
             AppLog.game.debug("Updated token info in player data manager")
             return nil
         } catch {

@@ -72,7 +72,7 @@ struct ModrinthProjectTitleView: View {
             ModrinthProjectIconView(
                 url: url,
                 size: iconSize,
-                missingSymbol: "tv.badge.wifi",
+                missingSymbol: "server.rack",
             )
         case let .systemImage(name):
             ModrinthDetailCardPlaceholderIcon(sfSymbol: name, size: iconSize)

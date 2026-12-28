@@ -46,7 +46,7 @@ class MinecraftFileManager: @unchecked Sendable {
     init() { }
 
     /// Creates the profile directory structure for a game.
-    static func createProfileDirectories(for gameName: String) -> Bool {
+    static func createProfileDirectories(for gameName: String) async -> Bool {
         let profileDirectory = AppPaths.profileDirectory(gameName: gameName)
         let subdirs = AppPaths.profileSubdirectories.map {
             profileDirectory.appendingPathComponent($0)
@@ -68,7 +68,7 @@ class MinecraftFileManager: @unchecked Sendable {
     /// Removes a game instance's profile directory from disk.
     /// - Parameter gameName: The name of the game instance.
     /// - Throws: A ``GlobalError`` when the directory cannot be removed.
-    static func cleanupGameDirectories(gameName: String) throws {
+    static func cleanupGameDirectories(gameName: String) async throws {
         let profileDirectory = AppPaths.profileDirectory(gameName: gameName)
         let fileManager = FileManager.default
 

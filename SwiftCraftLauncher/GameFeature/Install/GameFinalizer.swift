@@ -22,7 +22,7 @@ struct GameFinalizer {
 
         do {
             if let pendingIconData {
-                try GameIconStore.write(pendingIconData, gameName: gameName)
+                try await GameIconStore.write(pendingIconData, gameName: gameName)
             } else {
                 try await GameIconStore.downloadIfMissing(
                     from: URLConfig.API.GitHub.gameIcon(modLoader),
@@ -42,13 +42,13 @@ struct GameFinalizer {
             )
         }
 
-        return GameIconStore.hasIcon(gameName: gameName)
+        return await GameIconStore.hasIcon(gameName: gameName)
     }
 
     @MainActor
-    func configureLanguage(gameName: String) {
+    func configureLanguage(gameName: String) async {
         let mcLang = CommonUtil.minecraftLanguageCode(from: DIContainer.shared.ui.languageManager.selectedLanguage)
-        CommonUtil.upsertOptionsEntry(gameName: gameName, key: "lang", value: mcLang)
+        await CommonUtil.upsertOptionsEntry(gameName: gameName, key: "lang", value: mcLang)
     }
 
     /// Applies the loader result and version manifest, then builds the launch command.
@@ -57,7 +57,7 @@ struct GameFinalizer {
         gameInfo: GameVersionInfo,
         manifest: MinecraftVersionManifest,
         loaderResult: LoaderResult?,
-    ) throws -> GameVersionInfo {
+    ) async throws -> GameVersionInfo {
         var updated = gameInfo
         updated.assetIndex = manifest.assetIndex.id
         updated.javaVersion = manifest.javaVersion.majorVersion
@@ -79,7 +79,7 @@ struct GameFinalizer {
         try Task.checkCancellation()
 
         do {
-            updated.launchCommand = try MinecraftLaunchCommandBuilder.buildThrowing(
+            updated.launchCommand = try await MinecraftLaunchCommandBuilder.buildThrowing(
                 manifest: manifest,
                 gameInfo: updated,
                 launcherVersion: Bundle.main.fullVersion,

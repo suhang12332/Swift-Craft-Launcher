@@ -24,8 +24,8 @@ struct MinecraftFriendsMicrosoftPlayerSideEffects {
     /// Loads a credential from disk into the given player if one is not already present.
     ///
     /// - Parameter player: The player to modify in place.
-    func loadCredentialFromDiskIfMissing(into player: inout Player) {
-        player = dataManager.playerWithCredentialLoaded(player)
+    func loadCredentialFromDiskIfMissing(into player: inout Player) async {
+        player = await dataManager.playerWithCredentialLoaded(player)
     }
 
     /// Reports a missing Minecraft access token to the error handler.
@@ -43,9 +43,9 @@ struct MinecraftFriendsMicrosoftPlayerSideEffects {
     /// in-memory list that every view observes.
     ///
     /// - Parameter updated: The player to persist.
-    func persistPlayerIfNeeded(_ updated: Player) {
+    func persistPlayerIfNeeded(_ updated: Player) async {
         do {
-            try DIContainer.shared.ui.playerStore.update(updated)
+            try await DIContainer.shared.ui.playerStore.update(updated)
         } catch {
             reportGlobalError(error)
         }

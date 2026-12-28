@@ -31,7 +31,7 @@ enum ResourceFilterMenus {
 
     /// Toggles the resource content location between local and remote.
     static func resourcesTypeMenu(detailState: ResourceDetailState) -> some View {
-        Button {
+        ToolbarButton {
             detailState.gameType.toggle()
         } label: {
             Label(
@@ -74,9 +74,10 @@ enum ResourceFilterMenus {
         .help(filterState.dataSource.displayName)
     }
 
-    /// A toggle button for filtering between all resources and favorites only.
     static func favoritesFilterButton(filterState: ResourceFilterState) -> some View {
-        Button {
+        ToolbarButton(
+            activeColor: filterState.showFavoritesOnly ? Color.accentColor : .secondary,
+        ) {
             filterState.showFavoritesOnly.toggle()
         } label: {
             Label(
@@ -86,7 +87,6 @@ enum ResourceFilterMenus {
                 systemImage: filterState.showFavoritesOnly ? "heart.fill" : "heart",
             )
             .applyReplaceTransition()
-            .foregroundStyle(filterState.showFavoritesOnly ? .red : .secondary)
         }
         .help("favorites.filter".localized())
     }
@@ -111,8 +111,6 @@ enum ResourceFilterMenus {
 ///
 /// Both the game toolbar and the resource toolbar show the same pair, disabled for servers.
 struct GameTypeFilterMenus: View {
-    @Environment(\.controlActiveState)
-    private var controlActiveState
     @Environment(ResourceFilterState.self)
     private var filterState
     @Environment(ResourceDetailState.self)
@@ -123,8 +121,6 @@ struct GameTypeFilterMenus: View {
             .disabled(
                 detailState.gameResourcesType == ResourceType.minecraftJavaServer.rawValue,
             )
-            .id(controlActiveState)
         ResourceFilterMenus.favoritesFilterButton(filterState: filterState)
-            .id(controlActiveState)
     }
 }

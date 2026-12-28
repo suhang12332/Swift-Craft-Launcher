@@ -103,9 +103,9 @@ final class SkinToolDetailViewModel {
     }
 
     /// Returns a player with credentials loaded from the Keychain when needed.
-    func playerWithCredentialIfNeeded(_ player: Player?) -> Player? {
+    func playerWithCredentialIfNeeded(_ player: Player?) async -> Player? {
         guard let p = player, p.isMicrosoftAccount else { return player }
-        return DIContainer.shared.ui.playerDataManager.playerWithCredentialLoaded(p)
+        return await DIContainer.shared.ui.playerDataManager.playerWithCredentialLoaded(p)
     }
 
     /// Re-evaluates whether there are unsaved skin or cape changes.
@@ -162,20 +162,19 @@ final class SkinToolDetailViewModel {
     /// Selects a skin from the library and updates the preview.
     func selectSkinLibraryItem(_ item: SkinLibraryItem) {
         let fileURL = item.fileURL
+        Task {
+            guard let cgImage = await Self.decodeCGImage(at: fileURL) else {
+                AppLog.player.error("Failed to decode selected skin library image at path: \(fileURL.path)")
+                return
+            }
 
-        guard let image = NSImage(contentsOf: fileURL) else {
-            AppLog.player.error("Failed to decode selected skin library image at path: \(fileURL.path)")
-            return
-        }
+            currentSkinRenderImage = nil
+            currentModel = item.model
+            selectedSkinImage = nil
+            selectedSkinPath = nil
 
-        currentSkinRenderImage = nil
-        currentModel = item.model
-        selectedSkinImage = nil
-        selectedSkinPath = nil
-
-        Task { @MainActor in
             await Task.yield()
-            self.handleSkinDroppedImage(image)
+            handleSkinDroppedImage(NSImage(cgImage: cgImage, size: .zero))
         }
     }
 }

@@ -13,7 +13,7 @@ extension GameVersionInfo {
         AppPaths.profileDirectory(gameName: gameName)
     }
 
-    /// The URL of the game icon inside the profile directory, if it exists.
+    /// The URL of the game icon inside the profile directory, if configured.
     var iconFileURL: URL? {
         GameIconURLResolver.fileURL(iconPath: gameIcon, profileDirectory: profileDirectory)
     }

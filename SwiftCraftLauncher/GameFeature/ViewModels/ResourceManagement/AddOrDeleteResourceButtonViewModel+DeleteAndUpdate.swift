@@ -51,12 +51,14 @@ extension AddOrDeleteResourceButtonViewModel {
             return
         }
 
-        do {
-            try performDeleteThrowing(fileURL: resourceDir.appendingPathComponent(fileName))
-        } catch {
-            let globalError = GlobalError.from(error)
-            AppLog.game.error("Failed to delete file: \(globalError.localizedDescription)")
-            DIContainer.shared.core.errorHandler.handle(globalError)
+        Task {
+            do {
+                try await performDeleteThrowing(fileURL: resourceDir.appendingPathComponent(fileName))
+            } catch {
+                let globalError = GlobalError.from(error)
+                AppLog.game.error("Failed to delete file: \(globalError.localizedDescription)")
+                DIContainer.shared.core.errorHandler.handle(globalError)
+            }
         }
     }
 
@@ -90,16 +92,18 @@ extension AddOrDeleteResourceButtonViewModel {
             return
         }
 
-        do {
-            let newFileName = try ResourceEnableDisableManager.toggleDisableState(
-                fileName: fileName,
-                resourceDir: resourceDir,
-            )
-            currentFileName = newFileName
-            syncDisableState(using: newFileName)
-            onToggleDisableState?(fileName, newFileName)
-        } catch {
-            AppLog.game.error("Failed to toggle resource enabled state: \(error.localizedDescription)")
+        Task {
+            do {
+                let newFileName = try await ResourceEnableDisableManager.toggleDisableState(
+                    fileName: fileName,
+                    resourceDir: resourceDir,
+                )
+                currentFileName = newFileName
+                syncDisableState(using: newFileName)
+                onToggleDisableState?(fileName, newFileName)
+            } catch {
+                AppLog.game.error("Failed to toggle resource enabled state: \(error.localizedDescription)")
+            }
         }
     }
 
@@ -134,7 +138,7 @@ extension AddOrDeleteResourceButtonViewModel {
         }
     }
 
-    private func performDeleteThrowing(fileURL: URL) throws {
+    nonisolated private func performDeleteThrowing(fileURL: URL) async throws {
         guard FileManager.default.fileExists(atPath: fileURL.path) else {
             throw GlobalError.resource(
                 i18nKey: "error.filesystem.file_not_found",

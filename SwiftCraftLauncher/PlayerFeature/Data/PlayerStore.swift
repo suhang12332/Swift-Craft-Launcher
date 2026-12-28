@@ -31,8 +31,8 @@ final class PlayerStore {
     /// Reloads the list from disk, promoting the first player when none is marked current.
     ///
     /// - Throws: A `GlobalError` if loading fails, or if the promotion cannot be persisted.
-    func reload() throws {
-        var loaded = try persistence.loadPlayersThrowing()
+    func reload() async throws {
+        var loaded = try await persistence.loadPlayersThrowing()
 
         guard loaded.contains(where: \.isCurrent) else {
             guard !loaded.isEmpty else {
@@ -41,7 +41,7 @@ final class PlayerStore {
             }
 
             loaded[0].isCurrent = true
-            try persistence.saveProfilesThrowing(loaded)
+            try await persistence.saveProfilesThrowing(loaded)
             players = loaded
             AppLog.player.debug("No current player found, selected first player: \(loaded[0].name)")
             return
@@ -62,8 +62,8 @@ final class PlayerStore {
         accToken: String = "",
         refreshToken: String = "",
         xuid: String = "",
-    ) throws {
-        try persistence.addPlayer(
+    ) async throws {
+        try await persistence.addPlayer(
             name: name,
             uuid: uuid,
             isOnline: isOnline,
@@ -72,24 +72,24 @@ final class PlayerStore {
             refreshToken: refreshToken,
             xuid: xuid,
         )
-        try reload()
+        try await reload()
     }
 
     /// Deletes a player and reloads the list from disk.
     ///
     /// The reload promotes the first remaining player when the current one was
     /// deleted, keeping the selection rule in one place.
-    func deletePlayer(byID id: String) throws {
-        try persistence.deletePlayer(byID: id)
-        try reload()
+    func deletePlayer(byID id: String) async throws {
+        try await persistence.deletePlayer(byID: id)
+        try await reload()
     }
 
     /// Persists `player`, then replaces its in-memory copy.
     ///
     /// - Parameter player: The updated player, matched to the list by `id`.
     /// - Throws: A `GlobalError` if the write fails; the in-memory list stays untouched.
-    func update(_ player: Player) throws {
-        try persistence.updatePlayer(player)
+    func update(_ player: Player) async throws {
+        try await persistence.updatePlayer(player)
 
         guard let index = players.firstIndex(where: { $0.id == player.id }) else {
             AppLog.player.debug("Persisted update for player not in the store: \(player.id)")
@@ -106,7 +106,7 @@ final class PlayerStore {
     ///
     /// - Parameter id: The identifier of the player to select.
     /// - Throws: A `GlobalError` if the player is unknown or the selection cannot be persisted.
-    func select(id: String) throws {
+    func select(id: String) async throws {
         guard let index = players.firstIndex(where: { $0.id == id }) else {
             throw GlobalError.player(
                 i18nKey: "error.player.not_found",
@@ -120,7 +120,7 @@ final class PlayerStore {
             next[i].isCurrent = (i == index)
         }
 
-        try persistence.saveProfilesThrowing(next)
+        try await persistence.saveProfilesThrowing(next)
 
         players = next
     }

@@ -10,7 +10,8 @@ import Foundation
 /// Coordinates player data across ``UserProfileStore`` and ``AuthCredentialStore``.
 ///
 /// Profiles are persisted to `UserDefaults` (plist) and credentials are stored in the system Keychain.
-class PlayerDataManager {
+/// Runs off the main actor so Keychain and UserDefaults I/O never blocks the UI.
+actor PlayerDataManager {
     private let profileStore: UserProfileStore
     private let credentialStore = AuthCredentialStore()
 
@@ -37,8 +38,8 @@ class PlayerDataManager {
         accToken: String = "",
         refreshToken: String = "",
         xuid: String = "",
-    ) throws {
-        if try playerExistsThrowing(name: name) {
+    ) async throws {
+        if try await playerExistsThrowing(name: name) {
             throw GlobalError.player(
                 i18nKey: "error.player.already_exists",
                 level: .notification,
@@ -99,7 +100,8 @@ class PlayerDataManager {
     ///
     /// - Returns: An array of players.
     /// - Throws: A `GlobalError` if loading fails.
-    func loadPlayersThrowing() throws -> [Player] {
+    func loadPlayersThrowing() async throws -> [Player] {
+        await OfflineUserServerMap.loadIfNeeded()
         let profiles = try profileStore.loadProfilesThrowing()
 
         return profiles.map { profile in
@@ -132,8 +134,8 @@ class PlayerDataManager {
     /// - Parameter name: The name to check.
     /// - Returns: `true` if a matching player exists.
     /// - Throws: A `GlobalError` if the player list cannot be loaded.
-    func playerExistsThrowing(name: String) throws -> Bool {
-        let players = try loadPlayersThrowing()
+    func playerExistsThrowing(name: String) async throws -> Bool {
+        let players = try await loadPlayersThrowing()
         return players.contains { $0.name.lowercased() == name.lowercased() }
     }
 
@@ -144,10 +146,10 @@ class PlayerDataManager {
     ///
     /// - Parameter id: The identifier of the player to delete.
     /// - Throws: A `GlobalError` if the player cannot be found or deletion fails.
-    func deletePlayer(byID id: String) throws {
+    func deletePlayer(byID id: String) async throws {
         try profileStore.deleteProfile(byID: id)
         _ = credentialStore.deleteCredential(userId: id)
-        OfflineUserServerMap.removeServer(for: id)
+        await OfflineUserServerMap.removeServer(for: id)
 
         AppLog.player.debug("Player deleted (ID: \(id))")
     }

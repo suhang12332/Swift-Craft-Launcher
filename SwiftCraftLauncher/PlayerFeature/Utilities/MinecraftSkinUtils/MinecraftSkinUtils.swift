@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import ImageIO
 import SwiftUI
 
 /// Renders a Minecraft player skin as a head avatar.
@@ -116,29 +115,12 @@ struct MinecraftSkinUtils: View {
 
                 try Task.checkCancellation()
 
-                guard let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
-                      let cgImage = CGImageSourceCreateImageAtIndex(imageSource, 0, nil) else {
-                    throw GlobalError.validation(
-                        i18nKey: "error.validation.invalid_image_data",
-                        level: .silent,
-                        message: "Failed to decode skin image (size: \(data.count) bytes), source: \(src)",
-                    )
-                }
-
-                guard cgImage.width == 64, cgImage.height == 64 else {
-                    throw GlobalError.validation(
-                        i18nKey: "error.validation.unsupported_skin_format",
-                        level: .silent,
-                        message: "Skin dimensions are \(cgImage.width)x\(cgImage.height), expected 64x64, source: \(src)",
-                    )
-                }
-
-                try Task.checkCancellation()
-
                 let cacheKeyValue = cacheKey
-                let renderedCache = await Task.detached {
-                    Self.renderAndCacheImage(cgImage, for: cacheKeyValue)
-                }.value
+                let renderedCache = try await Self.decodeAndRenderSkin(
+                    data,
+                    source: src,
+                    cacheKey: cacheKeyValue,
+                )
 
                 await MainActor.run {
                     self.renderedCache = renderedCache

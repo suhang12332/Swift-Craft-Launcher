@@ -22,7 +22,7 @@ struct SkinLibraryPage {
 /// The library stores metadata about imported skin files and tracks their
 /// usage history. Skin image files are cached on disk, and the database
 /// records are automatically cleaned up when the corresponding file is missing.
-final class SkinLibraryStore {
+actor SkinLibraryStore {
     /// The number of items fetched per page by the library UI.
     static let pageSize = 24
 

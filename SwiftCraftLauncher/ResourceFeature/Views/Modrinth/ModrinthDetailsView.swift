@@ -56,7 +56,7 @@ struct ModrinthDetailsSection: View, Equatable {
 }
 
 /// A single detail row showing a label and value.
-private struct ModrinthDetailRow: View, Equatable {
+struct ModrinthDetailRow: View, Equatable {
     let label: String
     let value: String
 

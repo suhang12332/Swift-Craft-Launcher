@@ -42,11 +42,8 @@ extension TouchBarSupportConfiguration {
             currentGameName: {
                 selectedGame()?.gameName
             },
-            gameIconImage: {
-                selectedGame().flatMap { game in
-                    NSImage(contentsOf: AppPaths.profileDirectory(gameName: game.gameName)
-                        .appendingPathComponent(game.gameIcon))
-                }
+            gameIconURL: {
+                selectedGame()?.iconFileURL
             },
             isRunning: {
                 selectedActions()?.isRunning ?? false

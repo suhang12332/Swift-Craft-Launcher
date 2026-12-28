@@ -35,7 +35,7 @@ final class ContentToolbarViewModel {
 
         AppLog.main.info("Validating token for player \(player.name) before opening skin manager")
 
-        let playerWithCredential = DIContainer.shared.ui.playerDataManager
+        let playerWithCredential = await DIContainer.shared.ui.playerDataManager
             .playerWithCredentialLoaded(player)
 
         let validatedPlayer: Player
@@ -45,7 +45,7 @@ final class ContentToolbarViewModel {
             if validatedPlayer.authAccessToken != player.authAccessToken {
                 AppLog.main.info("Token updated for player \(player.name), saving to data manager")
                 do {
-                    try DIContainer.shared.ui.playerStore.update(validatedPlayer)
+                    try await DIContainer.shared.ui.playerStore.update(validatedPlayer)
                     AppLog.main.debug("Token info updated in player data manager")
                 } catch {
                     AppLog.main.error("Failed to save updated token: \(error.localizedDescription)")

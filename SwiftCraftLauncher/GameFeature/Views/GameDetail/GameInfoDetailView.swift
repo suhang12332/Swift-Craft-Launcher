@@ -88,7 +88,7 @@ struct GameInfoDetailView: View {
             refreshInstalledResources()
         }
         .onChange(of: game.gameName, initial: true) { _, name in
-            container.core.profileStorageManager.calculateGameStorageInfo(name)
+            refreshStorageInfo(for: name)
             updateHeaders()
         }
         .onChange(of: game.modLoader) { _, _ in
@@ -99,7 +99,7 @@ struct GameInfoDetailView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
             if notification.userInfo?["gameName"] as? String == game.gameName, notification.userInfo?["folder"] != nil {
-                container.core.profileStorageManager.calculateGameStorageInfo(game.gameName)
+                refreshStorageInfo(for: game.gameName, debounce: true)
             }
             guard notification.matchesResource(gameName: game.gameName, query: query) else { return }
             refreshInstalledResources()
@@ -112,6 +112,8 @@ struct GameInfoDetailView: View {
             scanTask = nil
             iconSaveTask?.cancel()
             iconSaveTask = nil
+            storageTask?.cancel()
+            storageTask = nil
             container.core.profileStorageManager.storageInfo = ProfileStorageInfo(archiveCount: 0, totalSize: 0)
         }
         .fileImporter(
@@ -125,6 +127,18 @@ struct GameInfoDetailView: View {
 
     @State private var scanTask: Task<Void, Never>?
     @State private var iconSaveTask: Task<Void, Never>?
+    @State private var storageTask: Task<Void, Never>?
+
+    private func refreshStorageInfo(for gameName: String, debounce: Bool = false) {
+        storageTask?.cancel()
+        storageTask = Task {
+            if debounce {
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+            }
+            await container.core.profileStorageManager.calculateGameStorageInfo(gameName)
+        }
+    }
 
     private func updateHeaders() {
         let currentGame = gameRepository.games.first { $0.id == game.id } ?? game

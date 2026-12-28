@@ -26,7 +26,7 @@ enum ResourceEnableDisableManager {
     static func toggleDisableState(
         fileName: String,
         resourceDir: URL,
-    ) throws -> String {
+    ) async throws -> String {
         let fileManager = FileManager.default
         let currentURL = resourceDir.appendingPathComponent(fileName)
         let targetFileName: String

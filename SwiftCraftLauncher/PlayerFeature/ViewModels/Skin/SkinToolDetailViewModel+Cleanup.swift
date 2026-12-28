@@ -60,11 +60,13 @@ extension SkinToolDetailViewModel {
         let skinURL = URL(fileURLWithPath: skinPath)
         guard TemporaryFile.isTemporary(skinURL) else { return }
 
-        do {
-            try FileManager.default.removeItem(at: skinURL)
-            AppLog.player.info("Deleted temporary skin file: \(skinPath)")
-        } catch {
-            AppLog.player.error("Failed to delete temporary skin file: \(error.localizedDescription)")
+        Task.detached(priority: .utility) {
+            do {
+                try FileManager.default.removeItem(at: skinURL)
+                AppLog.player.info("Deleted temporary skin file: \(skinPath)")
+            } catch {
+                AppLog.player.error("Failed to delete temporary skin file: \(error.localizedDescription)")
+            }
         }
     }
 
@@ -74,10 +76,12 @@ extension SkinToolDetailViewModel {
         let capeURL = URL(fileURLWithPath: capePath)
         guard TemporaryFile.isTemporary(capeURL) else { return }
 
-        do {
-            try FileManager.default.removeItem(at: capeURL)
-        } catch {
-            AppLog.player.error("Failed to delete temporary cape file: \(error.localizedDescription)")
+        Task.detached(priority: .utility) {
+            do {
+                try FileManager.default.removeItem(at: capeURL)
+            } catch {
+                AppLog.player.error("Failed to delete temporary cape file: \(error.localizedDescription)")
+            }
         }
     }
 }

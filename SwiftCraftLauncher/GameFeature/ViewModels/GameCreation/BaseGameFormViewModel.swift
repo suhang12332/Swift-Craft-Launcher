@@ -104,14 +104,12 @@ class BaseGameFormViewModel {
         guard !gameName.isEmpty else { return }
         try? await gameRepository?.deleteGamesByName(gameName)
 
-        await Task.detached(priority: .utility) {
-            do {
-                try MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
-                AppLog.game.info("Deleted cancelled game folder: \(AppPaths.profileDirectory(gameName: gameName).path)")
-            } catch {
-                AppLog.game.error("Failed to delete game folder: \(error.localizedDescription)")
-            }
-        }.value
+        do {
+            try await MinecraftFileManager.cleanupGameDirectories(gameName: gameName)
+            AppLog.game.info("Deleted cancelled game folder: \(AppPaths.profileDirectory(gameName: gameName).path)")
+        } catch {
+            AppLog.game.error("Failed to delete game folder: \(error.localizedDescription)")
+        }
     }
 
     func computeIsDownloading() -> Bool {

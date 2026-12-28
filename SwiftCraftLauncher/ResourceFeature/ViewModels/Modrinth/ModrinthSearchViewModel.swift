@@ -156,7 +156,7 @@ final class ModrinthSearchViewModel {
             try Task.checkCancellation()
 
             let remaining = pageSize - hits.count
-            let batch = store.favoriteIdsPage(
+            let batch = await store.favoriteIdsPage(
                 type: projectType,
                 dataSource: dataSource,
                 after: cursor,

@@ -327,7 +327,7 @@ enum CommonUtil {
     }
 
     /// Inserts or updates a key-value entry in a game instance's `options.txt` file.
-    static func upsertOptionsEntry(gameName: String, key: String, value: String) {
+    static func upsertOptionsEntry(gameName: String, key: String, value: String) async {
         let optionsURL = AppPaths.optionsFile(gameName: gameName)
         let gameDirectory = optionsURL.deletingLastPathComponent()
 

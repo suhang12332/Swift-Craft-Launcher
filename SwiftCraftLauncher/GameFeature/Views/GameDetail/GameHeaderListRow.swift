@@ -104,7 +104,7 @@ struct GameHeaderListRow: View {
     private var gameIcon: some View {
         Group {
             if let iconURL = iconDisplayURL {
-                AsyncImage(url: iconURL) { phase in
+                DownsampledAsyncImage(url: iconURL, size: Self.iconSize) { phase in
                     switch phase {
                     case .empty:
                         ProgressView()
@@ -119,7 +119,6 @@ struct GameHeaderListRow: View {
                     }
                 }
                 .id(refreshTrigger)
-                .removeURLCacheOnDisappear(for: iconURL)
             } else {
                 defaultIcon
             }
@@ -151,7 +150,12 @@ struct GameHeaderListRow: View {
                     showRenamePopover = false
                 }
             }
-            .disabled(!viewModel.isNameValid(newName: viewModel.newName, currentName: game.gameName, gameId: game.id))
+            .disabled(!viewModel.isNameValid(
+                newName: viewModel.newName,
+                currentName: game.gameName,
+                gameId: game.id,
+                existingGameNames: Set(gameRepository.games.map(\.gameName)),
+            ))
             .keyboardShortcut(.defaultAction)
         }
         .padding()

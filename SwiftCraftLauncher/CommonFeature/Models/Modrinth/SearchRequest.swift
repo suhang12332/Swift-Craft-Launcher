@@ -51,6 +51,17 @@ enum SearchRequestBuilder {
         return url
     }
 
+    /// Normalizes a search keyword to lowercase words joined by the provider's separator.
+    /// Whitespace, `+`, and `-` are treated as word separators.
+    /// - Parameters:
+    ///   - query: The raw search text.
+    ///   - separator: The word separator the provider expects (`+` for CurseForge, `-` for Modrinth).
+    /// - Returns: The normalized keyword, or `nil` when the query has no words.
+    static func normalizedKeyword(_ query: String, separator: String) -> String? {
+        let tokens = query.lowercased().split { $0.isWhitespace || $0 == "+" || $0 == "-" }
+        return tokens.isEmpty ? nil : tokens.joined(separator: separator)
+    }
+
     /// Encodes an encodable value as a JSON string query item.
     /// - Parameters:
     ///   - name: The query item name.

@@ -30,7 +30,7 @@ struct ProfileStorageInfo: Equatable {
 }
 
 /// Measures the storage usage of game profile directories.
-class ProfileStorageCalculator {
+actor ProfileStorageCalculator {
     init() { }
 
     /// Returns the number of `.zip`/`.jar` files and the total size of a directory.
@@ -57,6 +57,7 @@ class ProfileStorageCalculator {
         }
 
         for case let fileURL as URL in enumerator {
+            try Task.checkCancellation()
             if fileURL.lastPathComponent == ".DS_Store" {
                 continue
             }

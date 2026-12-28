@@ -22,7 +22,7 @@ struct FavoriteButton: View {
         Button(action: toggleFavorite) {
             Image(systemName: isFavorited ? "heart.fill" : "heart")
                 .font(.subheadline)
-                .foregroundStyle(isFavorited ? Color.red : Color.secondary)
+                .foregroundStyle(isFavorited ? Color.accentColor : Color.secondary)
                 .frame(width: 16, height: 16)
         }
         .buttonStyle(.plain)
@@ -30,10 +30,12 @@ struct FavoriteButton: View {
     }
 
     private func toggleFavorite() {
-        if isFavorited {
-            try? favoriteStore.removeFavorite(id: projectId, type: query)
-        } else {
-            try? favoriteStore.addFavorite(id: projectId, type: query)
+        Task {
+            if isFavorited {
+                try? await favoriteStore.removeFavorite(id: projectId, type: query)
+            } else {
+                try? await favoriteStore.addFavorite(id: projectId, type: query)
+            }
         }
     }
 }

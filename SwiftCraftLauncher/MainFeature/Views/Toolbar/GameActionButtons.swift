@@ -10,8 +10,6 @@ import SwiftUI
 /// Provides action buttons for the selected game: launch/stop, show in Finder, import, and crash alert handling.
 struct GameActionButtons: View {
     let game: GameVersionInfo
-    @Environment(\.controlActiveState)
-    private var controlActiveState
 
     @Environment(ResourceDetailState.self)
     private var detailState
@@ -28,7 +26,7 @@ struct GameActionButtons: View {
         let gameActions = actions
 
         Group {
-            Button(action: gameActions.toggleGameState) {
+            ToolbarButton(action: gameActions.toggleGameState) {
                 if gameActions.status == .launching {
                     ProgressView()
                         .controlSize(.small)
@@ -37,7 +35,6 @@ struct GameActionButtons: View {
                         .applyReplaceTransition()
                 }
             }
-            .id(controlActiveState)
             .help(gameActions.status.actionTitle)
             .disabled(gameActions.isLaunching)
 
@@ -50,7 +47,7 @@ struct GameActionButtons: View {
                 )
             }
 
-            Button(action: gameActions.showInFinder) {
+            ToolbarButton(action: gameActions.showInFinder) {
                 Label("game.path".localized(), systemImage: "folder")
             }
             .help("game.path".localized())

@@ -11,8 +11,6 @@ import SwiftUI
 struct GameToolbarItems: View {
     let game: GameVersionInfo
 
-    @Environment(\.controlActiveState)
-    private var controlActiveState
     @Environment(ResourceFilterState.self)
     private var filterState
     @Environment(ResourceDetailState.self)
@@ -20,15 +18,12 @@ struct GameToolbarItems: View {
 
     var body: some View {
         ResourceFilterMenus.resourcesTypeMenu(detailState: detailState)
-            .id(controlActiveState)
         ResourceFilterMenus.resourcesMenu(currentGame: game, detailState: detailState)
-            .id(controlActiveState)
         if detailState.gameType {
             GameTypeFilterMenus()
         } else {
             if !game.isVanilla {
                 ResourceFilterMenus.localResourceFilterMenu(filterState: filterState)
-                    .id(controlActiveState)
             }
         }
 

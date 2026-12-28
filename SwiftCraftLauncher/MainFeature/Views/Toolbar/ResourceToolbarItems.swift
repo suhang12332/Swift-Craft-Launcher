@@ -13,8 +13,6 @@
 import SwiftUI
 
 struct ResourceToolbarItems: View {
-    @Environment(\.controlActiveState)
-    private var controlActiveState
     @Environment(\.openURL)
     private var openURL
     @Environment(ResourceFilterState.self)
@@ -132,7 +130,7 @@ struct ResourceToolbarItems: View {
     var body: some View {
         @Bindable var detailState = detailState
         if detailState.selectedProjectId != nil {
-            Button {
+            ToolbarButton {
                 if let id = detailState.gameId {
                     detailState.selectedItem = .game(id)
                 } else {
@@ -143,9 +141,8 @@ struct ResourceToolbarItems: View {
                 Label("return".localized(), systemImage: "chevron.backward")
             }
             .help("return".localized())
-            .id(controlActiveState)
             Spacer()
-            Button {
+            ToolbarButton {
                 if detailState.gameResourcesType == ResourceType.modpack.rawValue,
                    playerListViewModel.currentPlayer == nil {
                     container.core.errorHandler.presentResourcePrecondition(.noPlayer)
@@ -184,12 +181,11 @@ struct ResourceToolbarItems: View {
                     detailState.compatibleGames = .init()
                 }
             }
-            Button {
+            ToolbarButton {
                 openCurrentResourceInBrowser()
             } label: {
                 Label("common.browser".localized(), systemImage: "safari")
             }
-            .id(controlActiveState)
             .help("resource.open_in_browser".localized())
         } else {
             if detailState.gameType {
