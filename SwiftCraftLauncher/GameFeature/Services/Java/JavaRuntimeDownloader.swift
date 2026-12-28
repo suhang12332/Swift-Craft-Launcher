@@ -32,21 +32,8 @@ class JavaRuntimeDownloader: @unchecked Sendable {
         }
 
         let manifestURL = try await DIContainer.shared.system.javaRuntimeService.getManifestURL(for: version)
-        let manifestData = try await APIClient.get(urlString: manifestURL)
-        guard let manifest = try JSONSerialization.jsonObject(with: manifestData) as? [String: Any],
-              let files = manifest["files"] as? [String: Any] else {
-            throw GlobalError.validation(
-                i18nKey: "error.validation.manifest_parse_failed",
-                level: .notification,
-                message: "failed to parse Java runtime manifest from URL: \(manifestURL)",
-            )
-        }
-
-        let targetDirectory = AppPaths.runtimeDirectory.appendingPathComponent(version)
-        if FileManager.default.fileExists(atPath: targetDirectory.path) {
-            try FileManager.default.removeItem(at: targetDirectory)
-        }
-        try FileManager.default.createDirectory(at: targetDirectory, withIntermediateDirectories: true)
+        let files = try await loadManifestFiles(from: manifestURL)
+        let targetDirectory = try prepareRuntimeDirectory(for: version)
 
         let totalFiles = files
             .compactMap { _, fileInfo -> Int? in
@@ -114,6 +101,28 @@ class JavaRuntimeDownloader: @unchecked Sendable {
             }
             try await group.waitForAll()
         }
+    }
+
+    private func loadManifestFiles(from manifestURL: String) async throws -> [String: Any] {
+        let manifestData = try await APIClient.get(urlString: manifestURL)
+        guard let manifest = try JSONSerialization.jsonObject(with: manifestData) as? [String: Any],
+              let files = manifest["files"] as? [String: Any] else {
+            throw GlobalError.validation(
+                i18nKey: "error.validation.manifest_parse_failed",
+                level: .notification,
+                message: "failed to parse Java runtime manifest from URL: \(manifestURL)",
+            )
+        }
+        return files
+    }
+
+    private func prepareRuntimeDirectory(for version: String) throws -> URL {
+        let targetDirectory = AppPaths.runtimeDirectory.appendingPathComponent(version)
+        if FileManager.default.fileExists(atPath: targetDirectory.path) {
+            try FileManager.default.removeItem(at: targetDirectory)
+        }
+        try FileManager.default.createDirectory(at: targetDirectory, withIntermediateDirectories: true)
+        return targetDirectory
     }
 
     private func setExecutablePermission(for filePath: URL) throws {
@@ -195,25 +204,11 @@ class JavaRuntimeDownloader: @unchecked Sendable {
         var targetFolderPrefix: String?
 
         for entry in archive {
-            let path = entry.path
-
-            let pathComponents = path.split(separator: "/")
-
-            for (index, component) in pathComponents.enumerated() {
-                let componentStr = String(component)
-                if componentStr.hasPrefix("zulu-"), componentStr.contains(".jre") {
-                    if targetFolderPrefix == nil {
-                        let prefixComponents = pathComponents[0 ... index]
-                        targetFolderPrefix = prefixComponents.joined(separator: "/")
-                        if let prefix = targetFolderPrefix, !prefix.isEmpty {
-                            targetFolderPrefix = prefix + "/"
-                        }
-                    }
-                    break
-                }
+            if targetFolderPrefix == nil {
+                targetFolderPrefix = Self.zuluPrefix(in: entry.path)
             }
 
-            if let prefix = targetFolderPrefix, path.hasPrefix(prefix) {
+            if let prefix = targetFolderPrefix, entry.path.hasPrefix(prefix) {
                 targetFolderEntries.append(entry)
             }
         }
@@ -227,35 +222,57 @@ class JavaRuntimeDownloader: @unchecked Sendable {
         }
 
         for entry in targetFolderEntries {
-            let relativePath = String(entry.path.dropFirst(prefix.count))
-            let outputPath = destinationPath.appendingPathComponent(relativePath)
-
-            if entry.type == .symlink {
-                continue
-            }
-
-            do {
-                if entry.type == .directory {
-                    try fileManager.createDirectory(at: outputPath, withIntermediateDirectories: true)
-                } else if entry.type == .file {
-                    let parentDir = outputPath.deletingLastPathComponent()
-                    try fileManager.createDirectory(at: parentDir, withIntermediateDirectories: true)
-
-                    _ = try archive.extract(entry, to: outputPath)
-                } else {
-                    continue
-                }
-            } catch {
-                if let archiveError = error as? Archive.ArchiveError {
-                    if String(describing: archiveError) == "uncontainedSymlink" {
-                        continue
-                    }
-                }
-
-                AppLog.game.error("Extraction failed: \(entry.path) - \(error.localizedDescription)")
-                throw error
-            }
+            try extractEntry(entry, from: archive, prefix: prefix, to: destinationPath, fileManager: fileManager)
         }
+    }
+
+    /// Returns the archive folder prefix for a path containing a Zulu JRE folder component.
+    static func zuluPrefix(in path: String) -> String? {
+        let pathComponents = path.split(separator: "/")
+        for (index, component) in pathComponents.enumerated()
+            where component.hasPrefix("zulu-") && component.contains(".jre") {
+            return pathComponents[0 ... index].joined(separator: "/") + "/"
+        }
+        return nil
+    }
+
+    private func extractEntry(
+        _ entry: Entry,
+        from archive: Archive,
+        prefix: String,
+        to destinationPath: URL,
+        fileManager: FileManager,
+    ) throws {
+        guard entry.type != .symlink else { return }
+
+        let relativePath = String(entry.path.dropFirst(prefix.count))
+        let outputPath = destinationPath.appendingPathComponent(relativePath)
+
+        do {
+            switch entry.type {
+            case .directory:
+                try fileManager.createDirectory(at: outputPath, withIntermediateDirectories: true)
+            case .file:
+                try fileManager.createDirectory(
+                    at: outputPath.deletingLastPathComponent(),
+                    withIntermediateDirectories: true,
+                )
+                _ = try archive.extract(entry, to: outputPath)
+            default:
+                break
+            }
+        } catch {
+            if isUncontainedSymlink(error) {
+                return
+            }
+            AppLog.game.error("Extraction failed: \(entry.path) - \(error.localizedDescription)")
+            throw error
+        }
+    }
+
+    private func isUncontainedSymlink(_ error: Error) -> Bool {
+        guard let archiveError = error as? Archive.ArchiveError else { return false }
+        return String(describing: archiveError) == "uncontainedSymlink"
     }
 
     private func downloadZipWithProgress(from url: URL, to destinationURL: URL, fileName: String) async throws {
