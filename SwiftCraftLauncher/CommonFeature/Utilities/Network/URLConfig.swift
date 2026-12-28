@@ -204,7 +204,7 @@ enum URLConfig {
             }
 
             static func documentation() -> URL {
-                URLConfig.url("https://zread.ai/suhang12332/Swift-Craft-Launcher")
+                URLConfig.url("https://repowise.dev/repo/suhang12332/swift-craft-launcher")
             }
         }
 

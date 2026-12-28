@@ -13,7 +13,7 @@
   [![Discord](https://img.shields.io/badge/Discord-7289DA.svg?logo=discord)](https://discord.gg/gYESVa3CZd)
 
   
-  [Website](https://swift-craft-launcher-web.pages.dev) • [Download](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [Documentation](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Zread Documentation](https://zread.ai/suhang12332/Swift-Craft-Launcher)
+  [Website](https://swift-craft-launcher-web.pages.dev) • [Download](https://github.com/suhang12332/Swift-Craft-Launcher/releases/latest) • [Documentation](https://github.com/suhang12332/Swift-Craft-Launcher/wiki) • [Repowise Documentation](https://repowise.dev/repo/suhang12332/swift-craft-launcher)
   
   **English** | [简体中文](doc/README_zh-CN.md) | [繁體中文](doc/README_zh-TW.md)
 </div>
