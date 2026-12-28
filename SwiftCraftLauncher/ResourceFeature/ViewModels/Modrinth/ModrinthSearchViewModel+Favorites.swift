@@ -126,7 +126,7 @@ extension ModrinthSearchViewModel {
         if let searchFilter = params.searchFilter, !searchFilter.isEmpty {
             let searchableText = ([mod.name, mod.summary] + (mod.authors ?? []).map(\.name))
                 .joined(separator: " ")
-            let tokens = searchFilter.split(whereSeparator: \.isWhitespace)
+            let tokens = searchFilter.split { $0.isWhitespace || $0 == "+" || $0 == "-" }
             if !tokens.allSatisfy({ searchableText.localizedCaseInsensitiveContains($0) }) {
                 return false
             }
