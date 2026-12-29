@@ -12,12 +12,64 @@ import UniformTypeIdentifiers
 enum GameFormMode {
     case creation
     case modPack(ModPackInstallSource)
+
+    var title: String {
+        switch self {
+        case .creation:
+            return "game.form.mode.manual".localized()
+        case let .modPack(source):
+            switch source {
+            case .local:
+                return "modpack.import.title".localized()
+            case .remoteURL:
+                return "global_resource.download".localized()
+            case .project:
+                return "modpack.download.title".localized()
+            }
+        }
+    }
+
+    var confirmButtonTitle: String {
+        switch self {
+        case .creation:
+            return "common.confirm".localized()
+        case let .modPack(source):
+            switch source {
+            case .local:
+                return "modpack.import.button".localized()
+            case .remoteURL:
+                return "common.confirm".localized()
+            case .project:
+                return "global_resource.download".localized()
+            }
+        }
+    }
+
+    var showsImportModePicker: Bool {
+        if case .modPack(.project) = self {
+            return false
+        }
+        return true
+    }
 }
 
 struct GameFormView: View {
     enum FilePickerType {
         case modPack
         case gameIcon
+
+        var allowedContentTypes: [UTType] {
+            switch self {
+            case .modPack:
+                return [
+                    UTType(filenameExtension: AppConstants.FileExtensions.mrpack) ?? UTType.data,
+                    .zip,
+                    UTType(filenameExtension: AppConstants.FileExtensions.zip) ?? UTType.zip,
+                ]
+            case .gameIcon:
+                return [.png, .jpeg, .gif]
+            }
+        }
     }
 
     @State private var session: GameFormSession
@@ -88,18 +140,7 @@ struct GameFormView: View {
         )
         .fileImporter(
             isPresented: $showFilePicker,
-            allowedContentTypes: {
-                switch filePickerType {
-                case .modPack:
-                    return [
-                        UTType(filenameExtension: AppConstants.FileExtensions.mrpack) ?? UTType.data,
-                        .zip,
-                        UTType(filenameExtension: AppConstants.FileExtensions.zip) ?? UTType.zip,
-                    ]
-                case .gameIcon:
-                    return [.png, .jpeg, .gif]
-                }
-            }(),
+            allowedContentTypes: filePickerType.allowedContentTypes,
             allowsMultipleSelection: false,
         ) { result in
             switch filePickerType {
@@ -117,34 +158,11 @@ struct GameFormView: View {
 
     private var headerView: some View {
         HStack {
-            Text(currentModeTitle)
+            Text(mode.title)
                 .font(.headline)
             Spacer()
-            if showsImportModePicker {
+            if mode.showsImportModePicker {
                 importModePicker
-            }
-        }
-    }
-
-    private var showsImportModePicker: Bool {
-        if case .modPack(.project) = mode {
-            return false
-        }
-        return true
-    }
-
-    private var currentModeTitle: String {
-        switch mode {
-        case .creation:
-            return "game.form.mode.manual".localized()
-        case let .modPack(source):
-            switch source {
-            case .local:
-                return "modpack.import.title".localized()
-            case .remoteURL:
-                return "global_resource.download".localized()
-            case .project:
-                return "modpack.download.title".localized()
             }
         }
     }
@@ -175,10 +193,10 @@ struct GameFormView: View {
                 selectImportMode(.download)
             }
         } label: {
-            Text(currentModeTitle)
+            Text(mode.title)
         }
         .fixedSize(horizontal: true, vertical: false)
-        .help(currentModeTitle)
+        .help(mode.title)
     }
 
     private var footerView: some View {
@@ -219,22 +237,7 @@ struct GameFormView: View {
                     ProgressView()
                         .controlSize(.small)
                 } else {
-                    let buttonText: String = {
-                        switch mode {
-                        case .creation:
-                            return "common.confirm".localized()
-                        case let .modPack(source):
-                            switch source {
-                            case .local:
-                                return "modpack.import.button".localized()
-                            case .remoteURL:
-                                return "common.confirm".localized()
-                            case .project:
-                                return "global_resource.download".localized()
-                            }
-                        }
-                    }()
-                    Text(buttonText)
+                    Text(mode.confirmButtonTitle)
                 }
             }
         }
