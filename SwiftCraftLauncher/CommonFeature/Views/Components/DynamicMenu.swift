@@ -49,18 +49,6 @@ struct DynamicMenu<Label: View, Content: View>: View {
     }
 }
 
-extension DynamicMenu where Label == Text {
-    init(
-        _ title: String,
-        onMenuOpen: @escaping () -> Void = { },
-        @ViewBuilder content: @escaping () -> Content,
-    ) {
-        self.init(onMenuOpen: onMenuOpen, content: content) {
-            Text(title)
-        }
-    }
-}
-
 private struct DynamicMenuContent<Content: View>: View {
     let content: () -> Content
 
