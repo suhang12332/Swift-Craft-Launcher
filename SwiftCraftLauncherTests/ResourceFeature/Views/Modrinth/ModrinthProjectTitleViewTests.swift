@@ -5,8 +5,8 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
-@testable import SwiftCraftLauncher
 import MinecraftServerKit
+@testable import SwiftCraftLauncher
 import XCTest
 
 @MainActor
@@ -59,8 +59,10 @@ final class ModrinthProjectTitleViewTests: XCTestCase {
             ModrinthProject.formatNumber(56),
         ])
         XCTAssertEqual(view.tags, ["adventure", "fabric"])
-        if case .standard = view.style {} else { XCTFail("Expected standard style") }
-        if case .asyncImage(let url) = view.icon {
+        if case .standard = view.style {} else {
+            XCTFail("Expected standard style")
+        }
+        if case let .asyncImage(url) = view.icon {
             XCTAssertNil(url)
         } else {
             XCTFail("Expected async image icon")
@@ -95,8 +97,10 @@ final class ModrinthProjectTitleViewTests: XCTestCase {
         let detail = makeDetail(iconUrl: "https://cdn.modrinth.com/icon.png")
         let view = ModrinthProjectTitleView(projectDetail: detail, style: .detail)
 
-        if case .detail = view.style {} else { XCTFail("Expected detail style") }
-        if case .asyncImage(let url) = view.icon {
+        if case .detail = view.style {} else {
+            XCTFail("Expected detail style")
+        }
+        if case let .asyncImage(url) = view.icon {
             XCTAssertEqual(url?.absoluteString, "https://cdn.modrinth.com/icon.png")
         } else {
             XCTFail("Expected async image icon")
@@ -120,7 +124,9 @@ final class ModrinthProjectTitleViewTests: XCTestCase {
         XCTAssertEqual(view.description, "Hello")
         XCTAssertEqual(view.infoItems.map(\.text), ["play.example.com:25565", "5 / 20"])
         XCTAssertEqual(view.tags, ["1.20.1"])
-        if case .standard = view.style {} else { XCTFail("Expected standard style") }
+        if case .standard = view.style {} else {
+            XCTFail("Expected standard style")
+        }
     }
 
     func testServerInit_zeroPortAndNoPlayersOrVersion_omitsOptionalItems() {

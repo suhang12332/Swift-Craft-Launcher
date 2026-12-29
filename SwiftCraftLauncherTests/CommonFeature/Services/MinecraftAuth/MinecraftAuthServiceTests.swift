@@ -30,8 +30,9 @@ final class MinecraftAuthServiceTests: XCTestCase {
                 guard let value = item.value else { return nil }
                 return (item.name, value)
             },
-            uniquingKeysWith: { _, new in new },
-        )
+        ) { _, new in
+            new
+        }
 
         XCTAssertEqual(components.scheme, URLConfig.API.Authentication.authorize.scheme)
         XCTAssertEqual(components.host, URLConfig.API.Authentication.authorize.host)
