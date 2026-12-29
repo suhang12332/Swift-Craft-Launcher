@@ -42,7 +42,7 @@ final class OfflineUserServerMapTests: XCTestCase {
     // These tests verify the public API behavior; they run against the real
     // standard UserDefaults and are isolated by unique user IDs.
 
-    func testServerKey_noMapping_returnsNil() async {
+    func testServerKey_noMapping_returnsNil() {
         let userId = "no-mapping-\(UUID().uuidString)"
         XCTAssertNil(OfflineUserServerMap.serverKey(for: userId))
     }
