@@ -41,7 +41,7 @@ final class GameCreationViewModelCleanupTests: XCTestCase {
         XCTAssertTrue(vm.availableLoaderVersions.isEmpty)
     }
 
-    func testClearLoadedVersionsOnClose_removesPendingIconTempFile() throws {
+    func testClearLoadedVersionsOnClose_removesPendingIconTempFile() async throws {
         let vm = makeViewModel()
         let temporary = try TemporaryFile(purpose: .gameIconPreview, fileName: "icon.png")
         defer { temporary.remove() }
@@ -52,8 +52,14 @@ final class GameCreationViewModelCleanupTests: XCTestCase {
 
         vm.clearLoadedVersionsOnClose()
 
-        XCTAssertFalse(FileManager.default.fileExists(atPath: temporary.url.path))
         XCTAssertNil(vm.pendingIconURL)
         XCTAssertNil(vm.pendingIconData)
+
+        // Cleanup runs in a detached utility task, so wait for it to finish.
+        let deadline = ContinuousClock.now + .seconds(2)
+        while FileManager.default.fileExists(atPath: temporary.url.path), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: temporary.url.path))
     }
 }
