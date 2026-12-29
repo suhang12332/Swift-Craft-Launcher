@@ -115,8 +115,16 @@ struct ModrinthDetailCardView: View {
         }
     }
 
+    nonisolated static func usesPlaceholderIcon(projectId: String) -> Bool {
+        projectId.hasPrefix("local_") || projectId.hasPrefix("file_")
+    }
+
+    nonisolated static func showsServerPopulationInfo(query: String, isServer: Bool) -> Bool {
+        query == ResourceType.minecraftJavaServer.rawValue && !isServer
+    }
+
     @ViewBuilder private var iconView: some View {
-        if project.projectId.hasPrefix("local_") || project.projectId.hasPrefix("file_") {
+        if Self.usesPlaceholderIcon(projectId: project.projectId) {
             ModrinthProjectIconView(url: nil, missingSymbol: "questionmark.circle")
         } else {
             ModrinthProjectIconView(url: CommonUtil.iconURL(from: project.iconUrl))
@@ -135,7 +143,7 @@ struct ModrinthDetailCardView: View {
                     .lineLimit(1)
             }
             if !type, let fileName = project.fileName {
-                Text(displayFileName(fileName))
+                Text(Self.displayFileName(fileName, query: query))
                     .font(.subheadline)
                     .bold()
                     .foregroundStyle(.secondary)
@@ -144,7 +152,7 @@ struct ModrinthDetailCardView: View {
         }
     }
 
-    private func displayFileName(_ raw: String) -> String {
+    nonisolated static func displayFileName(_ raw: String, query: String) -> String {
         guard query == ResourceType.minecraftJavaServer.rawValue else { return raw }
         let parsed = CommonUtil.parseMinecraftJavaServerInfo(from: raw)
         return parsed.address.isEmpty ? raw : parsed.address
@@ -170,8 +178,7 @@ struct ModrinthDetailCardView: View {
             gameInfo: gameInfo,
         )
         return VStack(alignment: .trailing, spacing: ModrinthConstants.UIConstants.spacing) {
-            if query == ResourceType.minecraftJavaServer.rawValue,
-               !type {
+            if Self.showsServerPopulationInfo(query: query, isServer: type) {
                 maxPlayersInfoView
                 onlinePlayersInfoView
             } else {
