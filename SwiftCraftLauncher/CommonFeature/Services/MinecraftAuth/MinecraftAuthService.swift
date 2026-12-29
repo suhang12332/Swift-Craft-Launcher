@@ -59,7 +59,7 @@ final class MinecraftAuthService {
         }
     }
 
-    private func buildAuthorizationURL() -> URL? {
+    func buildAuthorizationURL() -> URL? {
         guard var components = URLComponents(url: URLConfig.API.Authentication.authorize, resolvingAgainstBaseURL: false) else {
             AppLog.common.error("Invalid authorization URL configuration")
             return nil
@@ -125,7 +125,7 @@ final class MinecraftAuthService {
     }
 
     @MainActor
-    private func handleAuthorizationError(_ error: OAuth2AuthorizationError) {
+    func handleAuthorizationError(_ error: OAuth2AuthorizationError) {
         switch error {
         case .invalidCallbackURL:
             AppLog.common.error("Invalid Microsoft callback URL")

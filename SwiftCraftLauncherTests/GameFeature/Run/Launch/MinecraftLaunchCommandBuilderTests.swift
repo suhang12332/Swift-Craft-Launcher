@@ -9,7 +9,7 @@
 import XCTest
 
 final class MinecraftLaunchCommandBuilderTests: XCTestCase {
-    func testBuildExpandsLegacyForgeAssetArguments() throws {
+    func testBuildExpandsLegacyForgeAssetArguments() async throws {
         let arguments = [
             "--username", "${auth_player_name}",
             "--version", "${version_name}",
@@ -18,7 +18,7 @@ final class MinecraftLaunchCommandBuilderTests: XCTestCase {
             "--tweakClass", "net.minecraftforge.fml.common.launcher.FMLTweaker",
         ]
 
-        let command = try buildCommand(loaderArguments: arguments)
+        let command = try await buildCommand(loaderArguments: arguments)
 
         XCTAssertEqual(Array(command.suffix(arguments.count)), [
             "--username", "${auth_player_name}",
@@ -32,8 +32,8 @@ final class MinecraftLaunchCommandBuilderTests: XCTestCase {
         XCTAssertTrue(command.contains("net.minecraft.launchwrapper.Launch"))
     }
 
-    func testBuildExpandsLoaderArgumentsAlongsideManifestArguments() throws {
-        let command = try buildCommand(
+    func testBuildExpandsLoaderArgumentsAlongsideManifestArguments() async throws {
+        let command = try await buildCommand(
             loaderArguments: ["--assetsDir", "${assets_root}", "--assetIndex", "${assets_index_name}"],
             modernArguments: true,
         )
@@ -45,8 +45,8 @@ final class MinecraftLaunchCommandBuilderTests: XCTestCase {
         ])
     }
 
-    func testBuildPreservesLegacyVanillaAssetArguments() throws {
-        let command = try buildCommand(loaderArguments: [])
+    func testBuildPreservesLegacyVanillaAssetArguments() async throws {
+        let command = try await buildCommand(loaderArguments: [])
 
         XCTAssertEqual(Array(command.suffix(4)), [
             "--assetsDir", AppPaths.assetsDirectory.path,
@@ -57,7 +57,7 @@ final class MinecraftLaunchCommandBuilderTests: XCTestCase {
     private func buildCommand(
         loaderArguments: [String],
         modernArguments: Bool = false,
-    ) throws -> [String] {
+    ) async throws -> [String] {
         let version = "asset-arguments-test-\(UUID().uuidString)"
         let directory = AppPaths.versionsDirectory.appendingPathComponent(version)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -96,7 +96,7 @@ final class MinecraftLaunchCommandBuilderTests: XCTestCase {
             gameArguments: loaderArguments,
         )
 
-        return try MinecraftLaunchCommandBuilder.buildThrowing(
+        return try await MinecraftLaunchCommandBuilder.buildThrowing(
             manifest: manifest,
             gameInfo: game,
             launcherVersion: "test",

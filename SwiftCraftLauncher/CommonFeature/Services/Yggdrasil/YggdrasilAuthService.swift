@@ -86,7 +86,7 @@ final class YggdrasilAuthService {
     }
 }
 
-private extension YggdrasilAuthService {
+extension YggdrasilAuthService {
     func handleAuthorizationError(_ error: OAuth2AuthorizationError) {
         let message: String
         switch error {
@@ -106,7 +106,7 @@ private extension YggdrasilAuthService {
         authState = .error(message)
     }
 
-    func handleAuthorizationCode(_ code: String, server: YggdrasilServerConfig, pkce: OAuth2PKCE?) async {
+    private func handleAuthorizationCode(_ code: String, server: YggdrasilServerConfig, pkce: OAuth2PKCE?) async {
         authState = .processing
 
         do {
