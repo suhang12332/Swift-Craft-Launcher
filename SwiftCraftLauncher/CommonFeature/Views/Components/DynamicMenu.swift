@@ -50,19 +50,21 @@ struct DynamicMenu<Label: View, Content: View>: View {
 }
 
 private struct DynamicMenuContent<Content: View>: View {
-    let content: () -> Content
+    weak var controller: DynamicMenuController<Content>?
 
     var body: some View {
-        content()
+        controller?.content?()
             .labelStyle(.titleOnly)
     }
 }
 
 @MainActor
+@Observable
 private final class DynamicMenuController<Content: View> {
     var anchorView: NSView?
     var menu: NSHostingMenu<DynamicMenuContent<Content>>?
     var onMenuOpen: (() -> Void)?
+    var content: (() -> Content)?
 
     func showMenu(offset: CGFloat) {
         guard let menu, let anchorView, anchorView.window != nil else { return }
@@ -85,9 +87,10 @@ private struct DynamicMenuAnchor<Content: View>: NSViewRepresentable {
         let view = DynamicMenuAnchorView()
         controller.anchorView = view
         controller.onMenuOpen = onMenuOpen
+        controller.content = content
 
         let menu = NSHostingMenu(
-            rootView: DynamicMenuContent(content: content),
+            rootView: DynamicMenuContent(controller: controller),
         )
         menu.autoenablesItems = false
         menu.font = controlSize.menuMetrics.font
@@ -99,7 +102,8 @@ private struct DynamicMenuAnchor<Content: View>: NSViewRepresentable {
         controller.anchorView = nsView
         controller.onMenuOpen = onMenuOpen
         controller.menu?.font = controlSize.menuMetrics.font
-        controller.menu?.rootView = DynamicMenuContent(content: content)
+        // Replacing NSHostingMenu.rootView triggers an AttributeGraph type mismatch on macOS 27.3.1.
+        controller.content = content
     }
 }
 
