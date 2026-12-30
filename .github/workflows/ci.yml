@@ -11,8 +11,11 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  test:
-    runs-on: xcode-27
+  # =========================
+  # Static checks (Linux)
+  # =========================
+  lint:
+    runs-on: ubuntu-latest
 
     steps:
       # =========================
@@ -24,8 +27,11 @@ jobs:
       # =========================
       # SwiftLint
       # =========================
-      - name: Install SwiftLint
-        run: brew install swiftlint
+      - name: Install SwiftLint 0.65.0
+        run: |
+          curl -sSL https://github.com/realm/SwiftLint/releases/download/0.65.0/swiftlint_linux_amd64.zip -o swiftlint.zip
+          unzip -q -o swiftlint.zip swiftlint-static -d /tmp/swiftlint
+          sudo install -m 755 /tmp/swiftlint/swiftlint-static /usr/local/bin/swiftlint
 
       - name: Run SwiftLint
         run: swiftlint lint --strict
@@ -35,12 +41,12 @@ jobs:
       # =========================
       - name: Install SwiftFormat 0.62.1
         run: |
-          curl -sL https://github.com/nicklockwood/SwiftFormat/releases/download/0.62.1/swiftformat.zip -o swiftformat.zip
-          unzip -o swiftformat.zip -d /usr/local/bin
-          chmod +x /usr/local/bin/swiftformat
+          curl -sSL https://github.com/nicklockwood/SwiftFormat/releases/download/0.62.1/swiftformat_linux.zip -o swiftformat.zip
+          unzip -q -o swiftformat.zip -d /tmp/swiftformat
+          sudo install -m 755 /tmp/swiftformat/swiftformat_linux /usr/local/bin/swiftformat
 
       - name: Run SwiftFormat lint
-        run: /usr/local/bin/swiftformat . --swift-version 6.2 --lint
+        run: swiftformat . --swift-version 6.2 --lint
 
       # =========================
       # Code Rules Check
@@ -59,6 +65,19 @@ jobs:
       # =========================
       - name: Check localization completeness
         run: python3 .github/scripts/check_localization.py || { echo "::error::Localization check failed — fix before pushing."; exit 1; }
+
+  # =========================
+  # Unit tests (macOS)
+  # =========================
+  test:
+    runs-on: xcode-27
+
+    steps:
+      # =========================
+      # Checkout
+      # =========================
+      - name: Checkout code
+        uses: actions/checkout@v6
 
       # =========================
       # Run Tests
