@@ -40,7 +40,8 @@ struct GameActionButtons: View {
 
             if !detailState.gameType,
                detailState.gameResourcesType == ResourceType.minecraftJavaServer.rawValue
-               || gameActions.isModded {
+               || gameActions.isModded
+               || [ResourceType.datapack.rawValue, ResourceType.resourcepack.rawValue].contains(detailState.gameResourcesType) {
                 ResourceImportButton(
                     game: game,
                     gameResourcesType: detailState.gameResourcesType,
