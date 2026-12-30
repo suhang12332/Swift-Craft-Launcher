@@ -67345,6 +67345,399 @@
         }
       }
     },
+    "settings.resource_cross_version.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når det er slået til, kræver ressourcepakker, datapakker og shadere ikke længere et nøjagtigt match med spilversionen; uden match kan andre versioner stadig installeres. Når det er slået fra, kræves et nøjagtigt match."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn aktiviert, erfordern Ressourcenpakete, Datenpakete und Shader keine exakte Übereinstimmung mit der Spielversion mehr; ohne Übereinstimmung können dennoch andere Versionen installiert werden. Wenn deaktiviert, ist eine exakte Übereinstimmung erforderlich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When enabled, resource packs, data packs and shaders no longer require an exact game version match, so other versions can still be installed when no match exists. When disabled, they must match the game version exactly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se activa, los paquetes de recursos, paquetes de datos y shaders ya no exigen una coincidencia exacta con la versión del juego; si no hay coincidencia, aún se pueden instalar otras versiones. Si se desactiva, se exige una coincidencia exacta."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun tämä on käytössä, resurssi-, datapaketit ja varjostimet eivät vaadi enää tarkkaa peliversion vastaavuutta; ilman vastaavuutta muita versioita voi silti asentaa. Kun pois käytöstä, tarkka vastaavuus vaaditaan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque cette option est activée, les packs de ressources, packs de données et shaders n'exigent plus de correspondance exacte avec la version du jeu ; sans correspondance, d'autres versions restent installables. Désactivée, une correspondance exacte est requise."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्षम करने पर, संसाधन पैक, डेटा पैक और शेडर को गेम संस्करण से सटीक मिलान की आवश्यकता नहीं रहती; मिलान न होने पर भी अन्य संस्करण इंस्टॉल किए जा सकते हैं। अक्षम करने पर सटीक मिलान आवश्यक है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se attivato, i pacchetti di risorse, i pacchetti dati e gli shader non richiedono più una corrispondenza esatta con la versione del gioco: se non c'è corrispondenza, è comunque possibile installare altre versioni. Se disattivato, è richiesta una corrispondenza esatta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効にすると、リソースパック・データパック・シェーダーはゲームバージョンの完全一致が不要になり、一致するバージョンがない場合でも他のバージョンをインストールできます。無効にすると、ゲームバージョンの完全一致が必要になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활성화하면 리소스 팩, 데이터 팩, 셰이더에 게임 버전의 정확한 일치가 더 이상 필요하지 않아 일치하는 버전이 없어도 다른 버전을 설치할 수 있습니다. 비활성화하면 게임 버전이 정확히 일치해야 합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når dette er slått på, krever ressurspakker, datapakker og shadere ikke lenger en eksakt match med spillversjonen; uten match kan andre versjoner fortsatt installeres. Når det er slått av, kreves en eksakt match."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indien ingeschakeld, vereisen resourcepacks, datapacks en shaders geen exacte overeenkomst met de spelversie meer; zonder overeenkomst kunnen andere versies nog steeds worden geïnstalleerd. Indien uitgeschakeld, is een exacte overeenkomst vereist."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po włączeniu pakiety zasobów, pakiety danych i shadery nie wymagają już dokładnego dopasowania do wersji gry — bez dopasowania nadal można zainstalować inne wersje. Po wyłączeniu wymagane jest dokładne dopasowanie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando ativado, pacotes de recursos, pacotes de dados e shaders não exigem mais correspondência exata com a versão do jogo; sem correspondência, outras versões ainda podem ser instaladas. Quando desativado, a correspondência exata é obrigatória."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если включено, наборы ресурсов, наборы данных и шейдеры больше не требуют точного совпадения с версией игры: при отсутствии совпадений можно установить другие версии. Если выключено, требуется точное совпадение."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När det är aktiverat kräver resurs-, datapaket och shaders ingen exakt matchning mot spelversionen; utan matchning kan andra versioner fortfarande installeras. När det är avaktiverat krävs exakt matchning."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อเปิดใช้งาน ชุดทรัพยากร ชุดข้อมูล และเฉดเงาไม่จำเป็นต้องตรงกับเวอร์ชันของเกมแบบเป๊ะอีกต่อไป หากไม่ตรงกันก็ยังติดตั้งเวอร์ชันอื่นได้ เมื่อปิดใช้งานจะต้องตรงกับเวอร์ชันของเกมแบบเป๊ะ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinleştirildiğinde kaynak paketleri, veri paketleri ve gölgelendiriciler artık oyun sürümüyle tam eşleşme gerektirmez; eşleşme yoksa diğer sürümler yine de kurulabilir. Devre dışı bırakıldığında tam eşleşme gerekir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bật, gói tài nguyên, gói dữ liệu và shader không còn yêu cầu khớp chính xác với phiên bản trò chơi; nếu không khớp vẫn có thể cài đặt phiên bản khác. Khi tắt, bắt buộc phải khớp chính xác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后，资源包、数据包和光影包不再强制要求与游戏版本精确匹配，匹配不到时仍可跨版本安装；关闭后恢复按游戏版本严格筛选。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，資源包、資料包和光影包不再強制要求與遊戲版本精確匹配，匹配不到時仍可跨版本安裝；關閉後恢復按遊戲版本嚴格篩選。"
+          }
+        }
+      }
+    },
+    "settings.resource_cross_version.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation på tværs af versioner:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versionsübergreifende Installation:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cross-Version Resource Install:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalación entre versiones:"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asennus versioiden välillä:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation entre versions :"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्रॉस-वर्ज़न इंस्टॉलेशन:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installazione tra versioni:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン間インストール："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 간 설치："
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installasjon på tvers av versjoner:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installatie tussen versies:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalacja między wersjami:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalação entre versões:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установка между версиями:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation mellan versioner:"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การติดตั้งข้ามเวอร์ชัน:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürümler Arası Kurulum:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt xuyên phiên bản:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跨版本资源安装："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跨版本資源安裝："
+          }
+        }
+      }
+    },
+    "settings.resource_cross_version.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad ressourcepakker, datapakker og shadere på tværs af versioner"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressourcenpakete, Datenpakete und Shader versionsübergreifend zulassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow resource packs, data packs & shaders across game versions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir paquetes de recursos, paquetes de datos y shaders entre versiones"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salli resurssi-, datapakettien ja varjostimien asennus versioiden välillä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les packs de ressources, packs de données et shaders entre versions"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संसाधन पैक, डेटा पैक और शेडर को क्रॉस-वर्ज़न इंस्टॉल करने दें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti pacchetti di risorse, pacchetti dati e shader tra versioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リソースパック・データパック・シェーダーをバージョン間でインストールできるようにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리소스 팩, 데이터 팩, 셰이더의 버전 간 설치 허용"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat ressurspakker, datapakker og shadere på tvers av versjoner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta resourcepacks, datapacks en shaders toe tussen versies"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwalaj na pakiety zasobów, pakiety danych i shadery między wersjami"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir pacotes de recursos, pacotes de dados e shaders entre versões"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить установку наборов ресурсов, наборов данных и шейдеров между версиями"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt resurs-, datapaket och shaders mellan versioner"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตชุดทรัพยากร ชุดข้อมูล และเฉดเงาให้ติดตั้งข้ามเวอร์ชัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynak paketleri, veri paketleri ve gölgelendiricilerin sürümler arası kurulumuna izin ver"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép gói tài nguyên, gói dữ liệu và shader cài đặt xuyên phiên bản"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许资源包、数据包和光影包跨版本安装"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許資源包、資料包和光影包跨版本安裝"
+          }
+        }
+      }
+    },
     "settings.system_proxy.label" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -33,6 +33,7 @@ enum AppConstants {
         static let enableMemoryPressureWarning = "enableMemoryPressureWarning"
         static let defaultAPISource = "defaultAPISource"
         static let includeSnapshotsForGameVersions = "includeSnapshotsForGameVersions"
+        static let allowCrossVersionResourceInstall = "allowCrossVersionResourceInstall"
         static let syncLanguageForNewGames = "syncLanguageForNewGames"
 
         static let limitCommonSheetHeight = "limitCommonSheetHeight"

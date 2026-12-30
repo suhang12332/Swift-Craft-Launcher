@@ -25,6 +25,8 @@ enum VersionFilter {
     ) -> [ModrinthProjectDetailVersion] {
         var loaders = selectedLoaders
         let lowercasedType = type.lowercased()
+        let skipsVersionFilter = allowsCrossVersionInstall(for: type) && !selectedVersions.isEmpty
+            && !versions.contains { !Set($0.gameVersions).isDisjoint(with: selectedVersions) }
 
         if lowercasedType == ResourceType.datapack.rawValue {
             loaders = [ResourceType.datapack.rawValue]
@@ -32,6 +34,7 @@ enum VersionFilter {
 
         return versions.filter { version in
             let versionMatch = selectedVersions.isEmpty
+                || skipsVersionFilter
                 || !Set(version.gameVersions).isDisjoint(with: selectedVersions)
 
             let loaderMatch: Bool
@@ -43,6 +46,12 @@ enum VersionFilter {
 
             return versionMatch && loaderMatch
         }
+    }
+
+    /// Whether resource packs, data packs and shaders may ignore the game version when no exact match exists.
+    static func allowsCrossVersionInstall(for type: String) -> Bool {
+        DIContainer.shared.ui.gameSettingsManager.allowCrossVersionResourceInstall
+            && shouldSkipLoaderFilter(for: type)
     }
 
     /// Determines whether the given resource type should skip loader filtering.

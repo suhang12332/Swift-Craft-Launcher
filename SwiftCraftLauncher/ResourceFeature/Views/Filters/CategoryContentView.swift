@@ -60,7 +60,7 @@ struct CategoryContentView: View {
 
     private func setupDefaultSelections() {
         if let gameVersion {
-            filterState.selectedVersions = [gameVersion]
+            filterState.selectedVersions = VersionFilter.allowsCrossVersionInstall(for: project) ? [] : [gameVersion]
         }
         if let gameLoader {
             if project != ResourceType.shader.rawValue, project != ResourceType.minecraftJavaServer.rawValue {

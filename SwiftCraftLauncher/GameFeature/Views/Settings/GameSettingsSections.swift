@@ -67,6 +67,26 @@ struct GameSettingsIncludeSnapshotsRow: View {
     }
 }
 
+/// A row toggling whether resource packs, data packs and shaders may be installed across game versions.
+struct GameSettingsCrossVersionResourceRow: View {
+    @Environment(GameSettingsManager.self)
+    private var gameSettingsManager
+
+    var body: some View {
+        @Bindable var gameSettingsManager = gameSettingsManager
+        LabeledContent("settings.resource_cross_version.label".localized()) {
+            HStack {
+                Toggle(
+                    "",
+                    isOn: $gameSettingsManager.allowCrossVersionResourceInstall,
+                ).labelsHidden()
+                Text("settings.resource_cross_version.toggle".localized())
+            }
+        }
+        CommonDescriptionText(text: "settings.resource_cross_version.description".localized())
+    }
+}
+
 /// A row toggling the memory pressure warning.
 struct GameSettingsMemoryPressureWarningRow: View {
     @Environment(GameSettingsManager.self)

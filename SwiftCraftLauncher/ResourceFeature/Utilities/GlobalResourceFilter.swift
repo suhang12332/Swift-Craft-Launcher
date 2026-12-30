@@ -34,6 +34,9 @@ func filterCompatibleGames(
 
     // Filter locally compatible games by version and loader support.
     let compatibleGames = gameRepository.games.compactMap { game -> GameVersionInfo? in
+        if VersionFilter.allowsCrossVersionInstall(for: resourceTypeLowercased) {
+            return game
+        }
         let localLoader = game.modLoader.lowercased()
         let match: Bool = {
             switch (resourceTypeLowercased, localLoader) {

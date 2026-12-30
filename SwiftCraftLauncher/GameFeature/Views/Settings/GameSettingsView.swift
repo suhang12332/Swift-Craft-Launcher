@@ -32,6 +32,7 @@ public struct GameSettingsView: View {
             spacerView()
             GameSettingsConcurrentDownloadsRow(draft: $concurrentDownloadsDraft)
             GameSettingsIncludeSnapshotsRow()
+            GameSettingsCrossVersionResourceRow()
             GameSettingsMemoryPressureWarningRow()
             GameSettingsSyncLanguageRow()
             spacerView()

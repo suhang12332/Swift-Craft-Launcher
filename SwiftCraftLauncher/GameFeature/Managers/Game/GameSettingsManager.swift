@@ -60,6 +60,11 @@ final class GameSettingsManager {
         didSet { Defaults.save(syncLanguageForNewGames, forKey: AppConstants.UserDefaultsKeys.syncLanguageForNewGames) }
     }
 
+    /// Whether resource packs, data packs and shaders may be installed across game versions.
+    var allowCrossVersionResourceInstall: Bool = Defaults.loadBool(forKey: AppConstants.UserDefaultsKeys.allowCrossVersionResourceInstall) {
+        didSet { Defaults.save(allowCrossVersionResourceInstall, forKey: AppConstants.UserDefaultsKeys.allowCrossVersionResourceInstall) }
+    }
+
     /// The default export format for mod packs.
     var defaultModPackExportFormat: ModPackExportFormat = Defaults.loadEnum(forKey: AppConstants.UserDefaultsKeys.defaultModPackExportFormat, defaultValue: .curseforge) {
         didSet { Defaults.save(defaultModPackExportFormat.rawValue, forKey: AppConstants.UserDefaultsKeys.defaultModPackExportFormat) }

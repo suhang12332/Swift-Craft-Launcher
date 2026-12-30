@@ -95,6 +95,7 @@ extension CurseForgeService {
         let (modId, normalizedId) = try parseCurseForgeId(id)
 
         let shouldFilterByLoader = !VersionFilter.shouldSkipLoaderFilter(for: type)
+        let allowsCrossVersion = VersionFilter.allowsCrossVersionInstall(for: type)
 
         var modLoaderTypes: [Int] = []
         if shouldFilterByLoader {
@@ -106,7 +107,7 @@ extension CurseForgeService {
         }
 
         var cfFiles: [CurseForgeModFileDetail] = []
-        if !selectedVersions.isEmpty, selectedVersions.count <= 3 {
+        if !selectedVersions.isEmpty, selectedVersions.count <= 3, !allowsCrossVersion {
             for version in selectedVersions {
                 let modLoaderType = shouldFilterByLoader && !modLoaderTypes.isEmpty ? modLoaderTypes.first : nil
                 let files = try await fetchProjectFilesThrowing(
@@ -133,8 +134,11 @@ extension CurseForgeService {
             return true
         }
 
-        let filteredFiles = cfFiles.filter { file in
+        var filteredFiles = cfFiles.filter { file in
             selectedVersions.isEmpty || !Set(file.gameVersions).isDisjoint(with: selectedVersions)
+        }
+        if filteredFiles.isEmpty, allowsCrossVersion {
+            filteredFiles = cfFiles
         }
 
         return filteredFiles.compactMap { CFToModrinthAdapter.convertFile($0, projectId: normalizedId) }
