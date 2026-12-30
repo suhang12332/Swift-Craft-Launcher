@@ -12,8 +12,6 @@ import XCTest
 
 @MainActor
 final class SkinToolDetailViewModelTests: XCTestCase {
-    // MARK: - Helpers
-
     private func makeSkinInfo(
         skinURL: String? = nil,
         model: PlayerSkinService.PublicSkinInfo.SkinModel = .classic,
@@ -105,8 +103,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         return condition()
     }
 
-    // MARK: - Initialization and derived state
-
     func testInit_defaults() {
         let viewModel = makeViewModel()
 
@@ -182,8 +178,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
 
         XCTAssertEqual(viewModel.originalModel, .slim)
     }
-
-    // MARK: - Lifecycle
 
     func testOnAppear_withoutPreloadedData_returnsFalse() {
         let viewModel = makeViewModel()
@@ -268,8 +262,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.lastCurrentActiveCapeId)
     }
 
-    // MARK: - Change detection
-
     func testUpdateHasChanges_noChanges_returnsFalse() {
         let viewModel = makeViewModel()
         viewModel.updateHasChanges()
@@ -332,8 +324,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.hasChanges)
     }
 
-    // MARK: - Cape selection
-
     func testHandleCapeSelection_nilImageURL_clearsCapeImageState() {
         let viewModel = makeViewModel()
         viewModel.selectedCapeId = "cape-1"
@@ -383,8 +373,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.selectedCapeImage)
     }
 
-    // MARK: - Skin library selection
-
     func testSelectSkinLibraryItem_missingFile_leavesStateUnchanged() async {
         let viewModel = makeViewModel()
         let item = SkinLibraryItem(
@@ -432,8 +420,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
 
         viewModel.clearAllData()
     }
-
-    // MARK: - Cleanup
 
     func testClearAllData_resetsStateAndCancelsTasks() {
         let viewModel = makeViewModel()
@@ -563,8 +549,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         XCTAssertTrue(deleted)
     }
 
-    // MARK: - Skin import and image decoding
-
     func testProcessSkinData_validPNG_updatesState() async {
         let viewModel = makeViewModel()
         let data = makePNGData()
@@ -693,8 +677,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: url), data)
     }
 
-    // MARK: - Credential loading
-
     func testPlayerWithCredentialIfNeeded_offlinePlayer_returnsSamePlayer() async {
         let viewModel = makeViewModel()
         let player = makeOfflinePlayer()
@@ -703,8 +685,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
 
         XCTAssertEqual(result, player)
     }
-
-    // MARK: - Skin and cape changes
 
     func testHandleSkinChanges_noChanges_returnsTrue() async {
         let viewModel = makeViewModel()
@@ -798,8 +778,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         XCTAssertFalse(result)
     }
 
-    // MARK: - Apply and reset operations
-
     func testResetSkin_whenOperationInProgress_isIgnored() {
         let viewModel = makeViewModel()
         viewModel.isApplyingChanges = true
@@ -856,8 +834,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
         XCTAssertTrue(finished)
     }
 
-    // MARK: - Skin render image loading
-
     func testLoadCurrentSkinRenderImageIfNeeded_withSelectedSkin_doesNotStartTask() {
         let viewModel = makeViewModel()
         viewModel.selectedSkinPath = "/tmp/skin.png"
@@ -885,8 +861,6 @@ final class SkinToolDetailViewModelTests: XCTestCase {
 
         XCTAssertNil(viewModel.loadSkinImageTask)
     }
-
-    // MARK: - Active cape loading
 
     func testLoadCurrentActiveCapeIfNeeded_noActiveCape_clearsCapeImage() async {
         let viewModel = makeViewModel()
