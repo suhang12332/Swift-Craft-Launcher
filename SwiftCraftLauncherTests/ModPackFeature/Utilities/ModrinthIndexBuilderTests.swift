@@ -37,11 +37,11 @@ final class ModrinthIndexBuilderTests: XCTestCase {
         )
     }
 
-    func testBuild_fabric() async throws {
+    func testBuild_fabric() throws {
         let gameInfo = makeGameInfo(modLoader: "fabric", modVersion: "0.14.21")
         let files = [makeFile()]
 
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: gameInfo,
             modPackName: "FabricPack",
             modPackVersion: "1.0",
@@ -52,10 +52,10 @@ final class ModrinthIndexBuilderTests: XCTestCase {
         XCTAssertTrue(json.contains("\"fabric-loader\""))
     }
 
-    func testBuild_forge() async throws {
+    func testBuild_forge() throws {
         let gameInfo = makeGameInfo(modLoader: "forge", modVersion: "47.2.0")
 
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: gameInfo,
             modPackName: "ForgePack",
             modPackVersion: "2.0",
@@ -67,10 +67,10 @@ final class ModrinthIndexBuilderTests: XCTestCase {
         XCTAssertFalse(json.contains("\"forge-loader\""))
     }
 
-    func testBuild_neoforge() async throws {
+    func testBuild_neoforge() throws {
         let gameInfo = makeGameInfo(modLoader: "neoforge", modVersion: "21.0.0")
 
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: gameInfo,
             modPackName: "NeoPack",
             modPackVersion: "1.0",
@@ -82,10 +82,10 @@ final class ModrinthIndexBuilderTests: XCTestCase {
         XCTAssertFalse(json.contains("\"neoforge-loader\""))
     }
 
-    func testBuild_quilt() async throws {
+    func testBuild_quilt() throws {
         let gameInfo = makeGameInfo(modLoader: "quilt", modVersion: "0.22.0")
 
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: gameInfo,
             modPackName: "QuiltPack",
             modPackVersion: "1.0",
@@ -96,10 +96,10 @@ final class ModrinthIndexBuilderTests: XCTestCase {
         XCTAssertTrue(json.contains("\"quilt-loader\""))
     }
 
-    func testBuild_vanilla() async throws {
+    func testBuild_vanilla() throws {
         let gameInfo = makeGameInfo(modLoader: "vanilla", modVersion: "")
 
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: gameInfo,
             modPackName: "VanillaPack",
             modPackVersion: "1.0",
