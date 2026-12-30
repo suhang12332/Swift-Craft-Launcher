@@ -39,8 +39,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         )
     }
 
-    func testBuild_jsonHasFormatVersion() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_jsonHasFormatVersion() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -52,8 +52,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("1"))
     }
 
-    func testBuild_jsonHasGameField() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_jsonHasGameField() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -65,8 +65,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("\"minecraft\""))
     }
 
-    func testBuild_jsonHasNameAndVersion() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_jsonHasNameAndVersion() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "My Pack",
             modPackVersion: "3.2.1",
@@ -78,8 +78,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("3.2.1"))
     }
 
-    func testBuild_jsonWithSummary() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_jsonWithSummary() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -90,8 +90,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("This is a test pack"))
     }
 
-    func testBuild_jsonWithoutSummary() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_jsonWithoutSummary() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -102,9 +102,9 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertFalse(json.contains("summary"))
     }
 
-    func testBuild_jsonContainsFileHashes() async throws {
+    func testBuild_jsonContainsFileHashes() throws {
         let files = [makeFile(sha1: "sha1val", sha512: "sha512val")]
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -116,14 +116,14 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("sha512val"))
     }
 
-    func testBuild_jsonContainsFileDownloads() async throws {
+    func testBuild_jsonContainsFileDownloads() throws {
         let file = ModrinthIndexFile(
             path: "mods/test.jar",
             hashes: ModrinthIndexFileHashes(from: ["sha1": "abc"]),
             downloads: ["https://cdn.example.com/mod.jar"],
             fileSize: 1024,
         )
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -135,14 +135,14 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("mod.jar"))
     }
 
-    func testBuild_jsonContainsFileSize() async throws {
+    func testBuild_jsonContainsFileSize() throws {
         let file = ModrinthIndexFile(
             path: "mods/test.jar",
             hashes: ModrinthIndexFileHashes(from: ["sha1": "abc"]),
             downloads: [],
             fileSize: 9999,
         )
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -153,9 +153,9 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("9999"))
     }
 
-    func testBuild_jsonContainsFileEnv() async throws {
+    func testBuild_jsonContainsFileEnv() throws {
         let files = [makeFile()]
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -168,13 +168,13 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("\"required\""))
     }
 
-    func testBuild_jsonMultipleFiles() async throws {
+    func testBuild_jsonMultipleFiles() throws {
         let files = [
             makeFile(path: "mods/a.jar", sha1: "hash_a"),
             makeFile(path: "mods/b.jar", sha1: "hash_b"),
             makeFile(path: "resourcepacks/pack.zip", sha1: "hash_c"),
         ]
-        let json = try await ModrinthIndexBuilder.build(
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "MultiFile",
             modPackVersion: "1.0",
@@ -187,8 +187,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("hash_c"))
     }
 
-    func testBuild_fabricDependencies() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_fabricDependencies() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(modLoader: "fabric", modVersion: "0.15.0"),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -200,8 +200,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("0.15.0"))
     }
 
-    func testBuild_forgeDependencies() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_forgeDependencies() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(modLoader: "forge", modVersion: "47.3.0"),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -214,8 +214,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("47.3.0"))
     }
 
-    func testBuild_neoforgeDependencies() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_neoforgeDependencies() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(modLoader: "neoforge", modVersion: "21.1.0"),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -228,8 +228,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("21.1.0"))
     }
 
-    func testBuild_quiltDependencies() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_quiltDependencies() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(modLoader: "quilt", modVersion: "0.23.0"),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -241,8 +241,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertTrue(json.contains("0.23.0"))
     }
 
-    func testBuild_vanillaDependencies_noLoaderKey() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_vanillaDependencies_noLoaderKey() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(modLoader: "vanilla", modVersion: ""),
             modPackName: "Test",
             modPackVersion: "1.0",
@@ -256,8 +256,8 @@ final class ModrinthIndexBuilderExtendedTests: XCTestCase {
         XCTAssertFalse(json.contains("\"fabric-loader\""))
     }
 
-    func testBuild_jsonHasDependenciesSection() async throws {
-        let json = try await ModrinthIndexBuilder.build(
+    func testBuild_jsonHasDependenciesSection() throws {
+        let json = try ModrinthIndexBuilder.build(
             gameInfo: makeGameInfo(),
             modPackName: "Test",
             modPackVersion: "1.0",

@@ -353,6 +353,7 @@ final class SkinToolDetailViewModelTests: XCTestCase {
 
     func testHandleCapeSelection_withImageURL_resetsLocalPathAndUpdatesChanges() async {
         let viewModel = makeViewModel()
+        viewModel.selectedCapeId = "cape-2"
         viewModel.selectedCapeLocalPath = "/tmp/old-cape.png"
         viewModel.selectedCapeImage = NSImage(size: NSSize(width: 1, height: 1))
 
