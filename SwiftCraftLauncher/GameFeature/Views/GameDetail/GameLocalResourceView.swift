@@ -11,6 +11,8 @@ import SwiftUI
 struct GameLocalResourceView: View {
     @Environment(DIContainer.self)
     private var container
+    @Environment(ResourceDetailState.self)
+    private var detailState
     let game: GameVersionInfo
     let query: String
     let header: AnyView?
@@ -20,6 +22,7 @@ struct GameLocalResourceView: View {
     let localFilter: LocalResourceFilter
 
     @State private var viewModel = GameLocalResourceViewModel()
+    @State private var rowFrameStore = ResourceRowFrameStore()
 
     private struct Context: Equatable {
         let gameID: String
@@ -33,6 +36,7 @@ struct GameLocalResourceView: View {
     }
 
     var body: some View {
+        @Bindable var detailState = detailState
         List {
             if let header {
                 header
@@ -42,6 +46,7 @@ struct GameLocalResourceView: View {
                 game: game,
                 query: query,
                 viewModel: viewModel,
+                rowFrameStore: rowFrameStore,
                 selectedItem: $selectedItem,
                 selectedProjectId: $selectedProjectId,
             )
@@ -57,6 +62,9 @@ struct GameLocalResourceView: View {
             }
         }
         .listStyle(.plain)
+        .onPreferenceChange(ResourceRowFramePreferenceKey.self) { frames in
+            rowFrameStore.frames = frames
+        }
         .searchable(
             text: $searchText,
             placement: .toolbar,
@@ -65,6 +73,10 @@ struct GameLocalResourceView: View {
         .onChange(of: context, initial: true) { previous, current in
             if previous.query != current.query {
                 searchText = ""
+            }
+            if previous != current {
+                detailState.multiSelect.reset()
+                detailState.pendingBatchDeleteProjects = nil
             }
             viewModel.updateContext(
                 game: game,
@@ -75,7 +87,29 @@ struct GameLocalResourceView: View {
         }
         .onDisappear {
             viewModel.onDisappear()
+            detailState.multiSelect.reset()
+            detailState.pendingBatchDeleteProjects = nil
+            Task { await ResourceInstallationChecker.clearCache() }
         }
+        .deleteConfirmationDialog(
+            pendingDeletion: $detailState.pendingBatchDeleteProjects,
+            title: "common.delete".localized(),
+            message: { projects in
+                String(format: "resource.multi_select.delete_confirm".localized(), projects.count)
+            },
+            delete: { projects in
+                let gameName = game.gameName
+                let query = query
+                Task {
+                    await LocalResourceBatchManager.delete(
+                        projects: projects,
+                        gameName: gameName,
+                        query: query,
+                    )
+                    detailState.multiSelect.reset()
+                }
+            },
+        )
         .onReceive(NotificationCenter.default.publisher(for: .localResourceChanged)) { notification in
             guard notification.matchesResource(gameName: game.gameName, query: query) else { return }
             viewModel.refreshResources()

@@ -33,14 +33,16 @@ public final class ResourceDetailState {
     public var currentProject: ModrinthProject?
     var compatibleGames = GlobalInstallOptions()
     var multiSelect = ResourceMultiSelectState()
+    var pendingBatchDeleteProjects: [ModrinthProject]?
 
-    /// Whether the currently displayed resource list belongs to a game and supports selecting multiple items.
+    /// Whether the currently displayed resource list supports selecting multiple items.
+    /// Online lists only support batch installing mods; local lists support batch deleting
+    /// mods, shaders, resource packs, and data packs.
     var supportsMultiSelect: Bool {
-        guard gameType,
-              case .game = selectedItem,
+        guard case .game = selectedItem,
               selectedProjectId == nil,
               let resourceType = ResourceType(from: gameResourcesType) else { return false }
-        return resourceType.supportsMultiSelect
+        return gameType ? resourceType.supportsBatchInstall : resourceType.supportsMultiSelect
     }
 
     public init(

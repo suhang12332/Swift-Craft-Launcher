@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Toolbar menu for installing the selected resources at once.
+/// Toolbar menu for running batch actions on the selected resources.
 struct ResourceMultiSelectToolbarItems: View {
     @Environment(ResourceDetailState.self)
     private var detailState
@@ -18,20 +18,28 @@ struct ResourceMultiSelectToolbarItems: View {
 
     var body: some View {
         Menu {
-            Button {
-                guard !detailState.isPreparingBatchInstall else { return }
-                detailState.isPreparingBatchInstall = true
-                detailState.batchInstallDetails = [:]
-                let projects = multiSelect.projects
-                Task {
-                    detailState.batchInstallDetails = await BatchResourceInstallViewModel.loadDetails(for: projects)
-                    detailState.isPreparingBatchInstall = false
-                    detailState.showBatchInstallSheet = true
+            if detailState.gameType {
+                Button {
+                    guard !detailState.isPreparingBatchInstall else { return }
+                    detailState.isPreparingBatchInstall = true
+                    detailState.batchInstallDetails = [:]
+                    let projects = multiSelect.projects
+                    Task {
+                        detailState.batchInstallDetails = await BatchResourceInstallViewModel.loadDetails(for: projects)
+                        detailState.isPreparingBatchInstall = false
+                        detailState.showBatchInstallSheet = true
+                    }
+                } label: {
+                    Label("global_resource.download".localized(), systemImage: "arrow.down.circle")
                 }
-            } label: {
-                Label("global_resource.download".localized(), systemImage: "arrow.down.circle")
+                .disabled(detailState.isPreparingBatchInstall)
+            } else {
+                Button(role: .destructive) {
+                    detailState.pendingBatchDeleteProjects = multiSelect.projects
+                } label: {
+                    Label("common.delete".localized(), systemImage: "trash")
+                }
             }
-            .disabled(detailState.isPreparingBatchInstall)
 
             Divider()
 

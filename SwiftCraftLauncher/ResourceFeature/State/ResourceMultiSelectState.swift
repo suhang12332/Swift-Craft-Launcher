@@ -69,8 +69,18 @@ final class ResourceMultiSelectState {
 }
 
 extension ResourceType {
-    /// Whether the resource type supports multiple selection.
+    /// Whether local resource lists support selecting multiple items of this type (batch delete).
     var supportsMultiSelect: Bool {
+        switch self {
+        case .mod, .shader, .resourcepack, .datapack:
+            return true
+        case .modpack, .minecraftJavaServer:
+            return false
+        }
+    }
+
+    /// Whether multiple items of this type can be installed together (batch install).
+    var supportsBatchInstall: Bool {
         self == .mod
     }
 }
