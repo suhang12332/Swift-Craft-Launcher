@@ -13,6 +13,8 @@ struct ResourceInstallVersionSection: View {
     let resourceType: String
     let game: GameVersionInfo
     let showsDependencies: Bool
+    /// Whether this section loads versions itself; pass `false` when the caller already loaded them.
+    var loadsVersions: Bool = true
     @Bindable var viewModel: ResourceInstallViewModel
 
     var body: some View {
@@ -23,16 +25,30 @@ struct ResourceInstallVersionSection: View {
             selectedVersion: $viewModel.selectedVersion,
             availableVersions: $viewModel.availableVersions,
             isLoading: $viewModel.isLoadingVersions,
-            mainVersionId: $viewModel.mainVersionId,
             downloadProgress: viewModel.downloadProgress,
         ) { version in
             viewModel.onVersionChanged(version)
+        }
+        .task(id: game.id) {
+            if loadsVersions {
+                await viewModel.loadVersions(for: game)
+            }
         }
 
         if showsDependencies,
            resourceType == ResourceType.mod.rawValue,
            !viewModel.dependencyState.dependencies.isEmpty {
-            DependencySectionView(state: $viewModel.dependencyState)
+            DependencySectionView(state: dependencyStateBinding)
         }
+    }
+
+    private var dependencyStateBinding: Binding<DependencyState> {
+        Binding(
+            get: { viewModel.dependencyState },
+            set: { state in
+                viewModel.dependencyState = state
+                viewModel.dependencyStateDidChange()
+            },
+        )
     }
 }

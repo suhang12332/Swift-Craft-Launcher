@@ -89,6 +89,9 @@ struct ModrinthDetailCardView: View {
     /// Callback for local resource enable/disable state changes.
     var onToggleDisableState: ((String, String) -> Void)?
     let scannedDetailIds: Set<String> // detail IDs from the parent for fast lookup
+    var isSelected: Bool = false
+    /// True when the project is still being checked or is already installed, so it cannot be selected.
+    var isUnavailable: Bool = false
     @State private var isResourceDisabled: Bool = false
 
     enum AddButtonState {
@@ -185,25 +188,35 @@ struct ModrinthDetailCardView: View {
                 downloadInfoView
                 followerInfoView
             }
-            HStack(spacing: 6) {
-                if type {
-                    FavoriteButton(
-                        projectId: project.projectId,
-                        query: query,
-                    )
+            if isSelected, !isUnavailable {
+                Toggle(isOn: .constant(true)) {
+                    EmptyView()
                 }
-                AddOrDeleteResourceButton(
-                    project: project,
-                    checker: checker,
-                    gameInfo: gameInfo,
-                    query: query,
-                    type: type,
-                    selectedItem: selectedItem,
-                    scannedDetailIds: scannedDetailIds,
-                    isResourceDisabled: $isResourceDisabled,
-                    onToggleDisableState: onToggleDisableState,
-                )
-                .id(checker)
+                .toggleStyle(.checkbox)
+                .controlSize(.small)
+                .labelsHidden()
+                .allowsHitTesting(false)
+            } else {
+                HStack(spacing: 6) {
+                    if type {
+                        FavoriteButton(
+                            projectId: project.projectId,
+                            query: query,
+                        )
+                    }
+                    AddOrDeleteResourceButton(
+                        project: project,
+                        checker: checker,
+                        gameInfo: gameInfo,
+                        query: query,
+                        type: type,
+                        selectedItem: selectedItem,
+                        scannedDetailIds: scannedDetailIds,
+                        isResourceDisabled: $isResourceDisabled,
+                        onToggleDisableState: onToggleDisableState,
+                    )
+                    .id(checker)
+                }
             }
         }
     }

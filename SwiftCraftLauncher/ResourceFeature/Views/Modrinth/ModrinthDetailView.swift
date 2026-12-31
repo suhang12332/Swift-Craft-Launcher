@@ -5,6 +5,7 @@
 //  © 2025 Swift Craft Launcher Team. All rights reserved.
 //
 
+import AppKit
 import SwiftUI
 
 /// Displays search results for Modrinth projects with filtering and pagination.
@@ -22,10 +23,19 @@ struct ModrinthDetailView: View {
     @State private var viewModel = ModrinthSearchViewModel()
     @Binding var searchText: String
     @State private var coordinator = ModrinthDetailCoordinatorViewModel()
+    /// Project IDs that cannot be selected: either still being checked or already installed.
+    @State private var unavailableProjectIds: Set<String> = []
+    @State private var rowFrameStore = ResourceRowFrameStore()
     @Environment(ResourceFilterState.self)
     private var filterState
     @Environment(FavoriteStore.self)
     private var favoriteStore
+    @Environment(ResourceDetailState.self)
+    private var detailState
+
+    private var multiSelect: ResourceMultiSelectState {
+        detailState.multiSelect
+    }
 
     init(
         query: String,
@@ -48,6 +58,7 @@ struct ModrinthDetailView: View {
     }
 
     var body: some View {
+        @Bindable var detailState = detailState
         List {
             if let header {
                 header
@@ -60,6 +71,9 @@ struct ModrinthDetailView: View {
             }
         }
         .listStyle(.plain)
+        .onPreferenceChange(ResourceRowFramePreferenceKey.self) { frames in
+            rowFrameStore.frames = frames
+        }
         .onChange(of: currentSearchContext, initial: true) { previous, context in
             guard context.gameType else {
                 clearSearch()
@@ -76,6 +90,17 @@ struct ModrinthDetailView: View {
                 context: context,
                 debounced: previous.searchText != context.searchText && !context.searchText.isEmpty,
             )
+        }
+        .onChange(of: currentSearchContext) { _, _ in
+            multiSelect.reset()
+        }
+        .onChange(of: detailState.supportsMultiSelect, initial: true) { _, enabled in
+            if !enabled {
+                multiSelect.reset()
+            }
+        }
+        .onChange(of: gameInfo?.id) { _, _ in
+            multiSelect.reset()
         }
         // Apply removals locally when no response can put the removed rows back.
         .onChange(of: favoriteStore.favoriteIds) { oldValue, newValue in
@@ -110,9 +135,25 @@ struct ModrinthDetailView: View {
             placement: .toolbar,
             prompt: "search.resources".localized(),
         )
-
+        .sheet(isPresented: $detailState.showBatchInstallSheet, onDismiss: multiSelect.reset) {
+            if let gameInfo {
+                BatchResourceInstallSheet(
+                    projects: multiSelect.projects,
+                    details: detailState.batchInstallDetails,
+                    gameInfo: gameInfo,
+                    isPresented: $detailState.showBatchInstallSheet,
+                )
+            }
+        }
         .errorHandler(container.core.errorHandler)
-        .onDisappear(perform: clearSearch)
+        .task(id: installationCheckKey) {
+            await refreshInstalledProjectIds()
+        }
+        .onDisappear {
+            clearSearch()
+            multiSelect.reset()
+            Task { await ResourceInstallationChecker.clearCache() }
+        }
     }
 
     /// Clears the current results and searches again with the latest context.
@@ -138,6 +179,40 @@ struct ModrinthDetailView: View {
             let coordinator = coordinator
             let viewModel = viewModel
             let context = currentSearchContext
+            let multiSelect = multiSelect
+            let allowsMultiSelect = detailState.supportsMultiSelect
+            let unavailableIds = unavailableProjectIds
+            let projects = viewModel.results
+            let rowFrames = rowFrameStore
+            let onDragSelection: (String, CGPoint) -> Void = { anchorId, location in
+                ResourceDragSelection.appendRange(
+                    anchorId: anchorId,
+                    location: location,
+                    projects: projects,
+                    frames: rowFrames.frames,
+                    unavailableIds: unavailableIds,
+                    multiSelect: multiSelect,
+                )
+            }
+            let onRowTap: (ModrinthProject) -> Void = { mod in
+                let modifiers = NSEvent.modifierFlags
+                if allowsMultiSelect, modifiers.contains(.command) {
+                    guard !unavailableIds.contains(mod.projectId) else { return }
+                    multiSelect.toggle(mod)
+                } else if allowsMultiSelect, modifiers.contains(.shift) {
+                    ResourceDragSelection.handleShiftClick(
+                        projectId: mod.projectId,
+                        projects: projects,
+                        unavailableIds: unavailableIds,
+                        multiSelect: multiSelect,
+                    )
+                } else {
+                    selectedProjectIdBinding.wrappedValue = mod.projectId
+                    if let resourceType {
+                        selectedItemBinding.wrappedValue = .resource(resourceType)
+                    }
+                }
+            }
             ForEach(viewModel.results, id: \.projectId) { mod in
                 ModrinthDetailCardView(
                     project: mod,
@@ -148,6 +223,8 @@ struct ModrinthDetailView: View {
                     type: true,
                     selectedItem: selectedItem,
                     scannedDetailIds: scannedDetailIds,
+                    isSelected: allowsMultiSelect && multiSelect.contains(mod.projectId),
+                    isUnavailable: unavailableIds.contains(mod.projectId),
                 )
                 .padding(.vertical, ModrinthConstants.UIConstants.verticalPadding)
                 .listRowInsets(
@@ -156,11 +233,13 @@ struct ModrinthDetailView: View {
                 .listRowSeparator(.hidden)
                 .contentShape(.rect)
                 .onTapGesture {
-                    selectedProjectIdBinding.wrappedValue = mod.projectId
-                    if let resourceType {
-                        selectedItemBinding.wrappedValue = .resource(resourceType)
-                    }
+                    onRowTap(mod)
                 }
+                .resourceRowSelection(
+                    projectId: mod.projectId,
+                    allowsDrag: allowsMultiSelect && !unavailableIds.contains(mod.projectId),
+                    onDrag: onDragSelection,
+                )
                 .onAppear {
                     coordinator.loadNextPageIfNeeded(
                         currentItem: mod,
@@ -170,6 +249,67 @@ struct ModrinthDetailView: View {
                 }
             }
         }
+    }
+
+    private struct InstallationCheckKey: Equatable {
+        let query: String
+        let gameId: String?
+        let projectIds: [String]
+        let scannedDetailIds: Set<String>
+        let selectedVersions: [String]
+        let selectedLoaders: [String]
+    }
+
+    private var installationCheckKey: InstallationCheckKey {
+        InstallationCheckKey(
+            query: query,
+            gameId: gameInfo?.id,
+            projectIds: viewModel.results.map(\.projectId),
+            scannedDetailIds: scannedDetailIds,
+            selectedVersions: filterState.selectedVersions,
+            selectedLoaders: filterState.selectedLoaders,
+        )
+    }
+
+    /// Resolves which search results are already installed in the current game.
+    private func refreshInstalledProjectIds() async {
+        guard let gameInfo,
+              case .game = selectedItem,
+              !scannedDetailIds.isEmpty,
+              AppConstants.validResourceTypes.contains(query.lowercased()) else {
+            unavailableProjectIds = []
+            return
+        }
+
+        unavailableProjectIds = Set(viewModel.results.map(\.projectId))
+        let checkers = viewModel.results.map { project in
+            (
+                project.projectId,
+                ResourceInstallationChecker(
+                    project: project,
+                    resourceType: query,
+                    selectedVersions: filterState.selectedVersions,
+                    selectedLoaders: filterState.selectedLoaders,
+                    gameInfo: gameInfo,
+                ),
+            )
+        }
+
+        var installed = Set<String>()
+        await withTaskGroup(of: (String, Bool).self) { group in
+            for (projectId, checker) in checkers {
+                group.addTask {
+                    guard let keys = try? await checker.candidateKeys() else { return (projectId, false) }
+                    return (projectId, !keys.isDisjoint(with: scannedDetailIds))
+                }
+            }
+            for await (projectId, isInstalled) in group where isInstalled {
+                installed.insert(projectId)
+            }
+        }
+        guard !Task.isCancelled else { return }
+        unavailableProjectIds = installed
+        multiSelect.remove(installed)
     }
 
     private var currentSearchContext: ModrinthSearchContext {

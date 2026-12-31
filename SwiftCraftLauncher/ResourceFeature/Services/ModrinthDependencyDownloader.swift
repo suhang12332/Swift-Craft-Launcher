@@ -94,10 +94,11 @@ enum ModrinthDependencyDownloader {
         onDependencyDownloadFinish: @escaping @Sendable (String, Bool) -> Void,
         onMainDownloadProgress: (@Sendable (Int64, Int64) -> Void)? = nil,
         onDependencyProgress: (@Sendable (String) -> @Sendable (Int64, Int64) -> Void)? = nil,
+        limiter: AsyncSemaphore? = nil,
     ) async -> Bool {
         var resourcesToAdd: [ModrinthProjectDetail] = []
         var allSuccess = true
-        let semaphore = AsyncSemaphore(
+        let semaphore = limiter ?? AsyncSemaphore(
             value: DIContainer.shared.ui.gameSettingsManager.concurrentDownloads,
         )
 
@@ -194,6 +195,8 @@ enum ModrinthDependencyDownloader {
                 return false
             }
 
+            await semaphore.wait()
+            defer { Task { await semaphore.signal() } }
             let installed = try await ResourceInstaller.install(
                 version: targetVersion,
                 projectDetail: mainProjectDetail,

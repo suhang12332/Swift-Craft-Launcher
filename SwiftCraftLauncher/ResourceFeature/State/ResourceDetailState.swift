@@ -27,8 +27,21 @@ public final class ResourceDetailState {
 
     public var loadedProjectDetail: ModrinthProjectDetail?
     public var showInstallSheet: Bool = false
+    public var showBatchInstallSheet: Bool = false
+    var batchInstallDetails: [String: ModrinthProjectDetail] = [:]
+    var isPreparingBatchInstall = false
     public var currentProject: ModrinthProject?
     var compatibleGames = GlobalInstallOptions()
+    var multiSelect = ResourceMultiSelectState()
+
+    /// Whether the currently displayed resource list belongs to a game and supports selecting multiple items.
+    var supportsMultiSelect: Bool {
+        guard gameType,
+              case .game = selectedItem,
+              selectedProjectId == nil,
+              let resourceType = ResourceType(from: gameResourcesType) else { return false }
+        return resourceType.supportsMultiSelect
+    }
 
     public init(
         selectedItem: SidebarItem = .resource(.mod),

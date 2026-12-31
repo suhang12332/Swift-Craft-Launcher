@@ -24,18 +24,26 @@ final class ResourceInstallViewModel {
         let hasCompatibleGames: Bool
         /// Whether a failed install should close the sheet.
         let dismissOnFailure: Bool
+        /// Whether a failed install is reported to the global error handler.
+        let reportsInstallErrors: Bool
         /// Called after a successful install with the downloaded file name and hash.
         let onSuccess: ((String?, String?) -> Void)?
+        /// Optional limiter shared by several install view models so their downloads share one budget.
+        let downloadLimiter: AsyncSemaphore?
 
         init(
             isUpdateMode: Bool = false,
             hasCompatibleGames: Bool = true,
             dismissOnFailure: Bool = false,
+            reportsInstallErrors: Bool = true,
+            downloadLimiter: AsyncSemaphore? = nil,
             onSuccess: ((String?, String?) -> Void)? = nil,
         ) {
             self.isUpdateMode = isUpdateMode
             self.hasCompatibleGames = hasCompatibleGames
             self.dismissOnFailure = dismissOnFailure
+            self.reportsInstallErrors = reportsInstallErrors
+            self.downloadLimiter = downloadLimiter
             self.onSuccess = onSuccess
         }
     }
@@ -58,6 +66,8 @@ final class ResourceInstallViewModel {
     private let installTasks = InstallTaskCoordinator()
     private var dependencyTask: Task<Void, Never>?
     @ObservationIgnored private var modHashes: [String: Set<String>]
+    /// Called whenever dependency state changes, allowing batch installs to keep shared dependencies in sync.
+    @ObservationIgnored var onDependencyStateChange: (() -> Void)?
 
     init(
         project: ModrinthProject,
@@ -92,7 +102,7 @@ final class ResourceInstallViewModel {
     }
 
     func onVersionChanged(_ version: ModrinthProjectDetailVersion?) {
-        selectedVersion = version
+        applySelectedVersion(version)
 
         guard resourceType == ResourceType.mod.rawValue,
               !isUpdateMode,
@@ -106,20 +116,93 @@ final class ResourceInstallViewModel {
         loadDependencies(for: version, game: game)
     }
 
+    /// Loads compatible versions for `game`, selects the first one, and reports failures
+    /// through the global error handler.
+    ///
+    /// Pass `loadDependencies: false` when the caller resolves dependencies explicitly.
+    func loadVersions(
+        for game: GameVersionInfo,
+        loadDependencies: Bool = true,
+    ) async {
+        guard !Task.isCancelled else { return }
+        isLoadingVersions = true
+        availableVersions = []
+        let select: (ModrinthProjectDetailVersion?) -> Void = loadDependencies
+            ? onVersionChanged
+            : applySelectedVersion
+        select(nil)
+        defer {
+            if !Task.isCancelled {
+                isLoadingVersions = false
+            }
+        }
+
+        do {
+            guard !project.projectId.isEmpty else {
+                throw GlobalError.validation(
+                    i18nKey: "error.validation.project_id_empty",
+                    level: .notification,
+                    message: "project.projectId is empty when loading versions for project=\(project.title)",
+                )
+            }
+            let filtered = try await ModrinthService.fetchProjectVersionsFilter(
+                id: project.projectId,
+                selectedVersions: [game.gameVersion],
+                selectedLoaders: [game.modLoader],
+                type: resourceType,
+            )
+            try Task.checkCancellation()
+            availableVersions = filtered
+            select(filtered.first)
+        } catch {
+            guard !Task.isCancelled, !(error is CancellationError) else { return }
+            handleError(error, context: "Failed to load versions")
+        }
+    }
+
+    private func applySelectedVersion(_ version: ModrinthProjectDetailVersion?) {
+        selectedVersion = version
+        mainVersionId = version?.id ?? ""
+    }
+
+    /// Notifies observers after the dependency selection changes from the UI.
+    func dependencyStateDidChange() {
+        onDependencyStateChange?()
+    }
+
     private func loadDependencies(for version: ModrinthProjectDetailVersion, game: GameVersionInfo) {
-        dependencyTask?.cancel()
+        cancelDependencyLoad()
         dependencyState.isLoading = true
 
         dependencyTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                let state = try await fetchDependencyState(version: version, game: game)
-                guard !Task.isCancelled else { return }
-                dependencyState = state
-            } catch is CancellationError {
-                dependencyState = DependencyState()
-            } catch {
-                dependencyState = DependencyState()
+            await self?.performDependencyLoad(for: version, game: game)
+        }
+    }
+
+    /// Loads dependencies for `version` and waits for completion.
+    ///
+    /// Used by batch install preparation, which needs every item resolved before
+    /// the sheet becomes ready.
+    func loadDependenciesAndWait(for version: ModrinthProjectDetailVersion, game: GameVersionInfo) async {
+        cancelDependencyLoad()
+        dependencyState.isLoading = true
+        await performDependencyLoad(for: version, game: game)
+    }
+
+    private func performDependencyLoad(
+        for version: ModrinthProjectDetailVersion,
+        game: GameVersionInfo,
+    ) async {
+        do {
+            let state = try await fetchDependencyState(version: version, game: game)
+            guard !Task.isCancelled, selectedVersion?.id == version.id else { return }
+            dependencyState = state
+            dependencyStateDidChange()
+        } catch {
+            guard !Task.isCancelled, selectedVersion?.id == version.id else { return }
+            dependencyState = DependencyState()
+            dependencyStateDidChange()
+            if !(error is CancellationError) {
                 handleError(error, context: "Failed to load dependencies")
             }
         }
@@ -128,6 +211,11 @@ final class ResourceInstallViewModel {
     private func cancelDependencyLoad() {
         dependencyTask?.cancel()
         dependencyTask = nil
+    }
+
+    /// Caches already scanned installed mod hashes for `game`.
+    func cacheInstalledModHashes(_ hashes: Set<String>, for game: GameVersionInfo) {
+        modHashes[game.id] = hashes
     }
 
     func installedModHashes(for game: GameVersionInfo) async -> Set<String> {
@@ -205,6 +293,7 @@ final class ResourceInstallViewModel {
                 onDependencyDownloadFinish: { @Sendable _, _ in },
                 onMainDownloadProgress: self.progressHandler(),
                 onDependencyProgress: dependencyProgress,
+                limiter: self.configuration.downloadLimiter,
             )
             guard success else {
                 throw GlobalError.download(
@@ -300,7 +389,9 @@ final class ResourceInstallViewModel {
                 } catch is CancellationError {
                     return
                 } catch {
-                    handleError(error, context: "Resource installation failed")
+                    if configuration.reportsInstallErrors {
+                        handleError(error, context: "Resource installation failed")
+                    }
                     if configuration.dismissOnFailure {
                         dismiss()
                     }

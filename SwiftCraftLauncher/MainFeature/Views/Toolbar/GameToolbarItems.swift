@@ -27,6 +27,10 @@ struct GameToolbarItems: View {
             }
         }
 
+        if detailState.supportsMultiSelect {
+            ResourceMultiSelectToolbarItems()
+        }
+
         Spacer()
 
         GameActionButtons(game: game)

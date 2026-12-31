@@ -8,7 +8,7 @@
 import Foundation
 
 /// Identifies a card's compatible files independently of the local installation state.
-struct ResourceInstallationChecker: Hashable {
+struct ResourceInstallationChecker: Hashable, Sendable {
     private let projectId: String
     private let resourceType: String
     private let versions: [String]
@@ -35,6 +35,15 @@ struct ResourceInstallationChecker: Hashable {
     }
 
     func candidateKeys() async throws -> Set<String> {
+        try await Self.candidateCache.candidateKeys(for: self)
+    }
+
+    /// Clears cached lookups; call when the resource list view disappears.
+    static func clearCache() async {
+        await candidateCache.removeAll()
+    }
+
+    fileprivate func loadCandidateKeys() async throws -> Set<String> {
         if resourceType == ResourceType.minecraftJavaServer.rawValue {
             guard let address = try await serverAddress() else { return [] }
             return [CommonUtil.serverMatchKey(address: address)]
@@ -61,5 +70,55 @@ struct ResourceInstallationChecker: Hashable {
 
         let detail = try await ModrinthService.fetchProjectDetailsThrowing(id: projectId, type: resourceType)
         return MinecraftJavaServerResourceUtils.parseAddress(from: detail)
+    }
+
+    private static let candidateCache = ResourceInstallationCandidateCache()
+}
+
+/// Shares candidate key lookups between the install button and multi-select availability checks.
+private actor ResourceInstallationCandidateCache {
+    private struct InFlightLookup {
+        let id = UUID()
+        let task: Task<Result<Set<String>, Error>, Never>
+    }
+
+    private var storage: [ResourceInstallationChecker: Set<String>] = [:]
+    private var inFlight: [ResourceInstallationChecker: InFlightLookup] = [:]
+
+    func candidateKeys(for checker: ResourceInstallationChecker) async throws -> Set<String> {
+        if let cached = storage[checker] {
+            return cached
+        }
+
+        let lookup: InFlightLookup
+        if let existing = inFlight[checker] {
+            lookup = existing
+        } else {
+            let task = Task<Result<Set<String>, Error>, Never> {
+                do {
+                    return .success(try await checker.loadCandidateKeys())
+                } catch {
+                    return .failure(error)
+                }
+            }
+            lookup = InFlightLookup(task: task)
+            inFlight[checker] = lookup
+        }
+
+        defer {
+            if inFlight[checker]?.id == lookup.id {
+                inFlight[checker] = nil
+            }
+        }
+
+        let keys = try await lookup.task.value.get()
+        guard !Task.isCancelled else { throw CancellationError() }
+        storage[checker] = keys
+        return keys
+    }
+
+    func removeAll() {
+        storage.removeAll()
+        inFlight.removeAll()
     }
 }

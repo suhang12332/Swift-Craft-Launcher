@@ -59,14 +59,31 @@ struct ResourceInstallFooterView: View {
     }
 
     private func installButton(titleKey: String, action: @escaping () -> Void) -> some View {
+        ResourceInstallActionButton(
+            titleKey: titleKey,
+            isLoading: viewModel.isInstallLoading,
+            isDisabled: viewModel.isInstallLoading,
+            action: action,
+        )
+    }
+}
+
+/// Shared install/download action button with an inline loading indicator.
+struct ResourceInstallActionButton: View {
+    let titleKey: String
+    let isLoading: Bool
+    let isDisabled: Bool
+    let action: () -> Void
+
+    var body: some View {
         Button(action: action) {
-            if viewModel.isInstallLoading {
+            if isLoading {
                 ProgressView().controlSize(.small)
             } else {
                 Text(titleKey.localized())
             }
         }
-        .disabled(viewModel.isInstallLoading)
+        .disabled(isDisabled)
         .keyboardShortcut(.defaultAction)
     }
 }
