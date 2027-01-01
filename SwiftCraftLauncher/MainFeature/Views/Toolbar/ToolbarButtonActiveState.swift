@@ -31,20 +31,23 @@ struct ToolbarButton<Content: View>: View {
         self.label = label
     }
 
-    private var shouldDim: Bool {
-        !isEnabled || (!appearsActive && !isHovered)
+    private var foregroundColor: Color? {
+        if !isEnabled {
+            return activeColor?.opacity(0.5)
+        }
+        if !appearsActive && !isHovered {
+            return (activeColor ?? .secondary).opacity(0.5)
+        }
+        return activeColor
     }
 
     var body: some View {
         Button(action: action) {
-            Group {
-                if let activeColor {
-                    label().foregroundStyle(activeColor)
-                } else {
-                    label()
-                }
+            if let foregroundColor {
+                label().foregroundStyle(foregroundColor)
+            } else {
+                label()
             }
-            .opacity(shouldDim ? 0.5 : 1)
         }
         .onHover { hovering in
             isHovered = hovering
