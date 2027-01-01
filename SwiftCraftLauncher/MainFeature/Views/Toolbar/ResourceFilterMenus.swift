@@ -76,7 +76,7 @@ enum ResourceFilterMenus {
 
     static func favoritesFilterButton(filterState: ResourceFilterState) -> some View {
         ToolbarButton(
-            activeColor: filterState.showFavoritesOnly ? Color.accentColor : .secondary,
+            activeColor: filterState.showFavoritesOnly ? .accentColor : nil,
         ) {
             filterState.showFavoritesOnly.toggle()
         } label: {
