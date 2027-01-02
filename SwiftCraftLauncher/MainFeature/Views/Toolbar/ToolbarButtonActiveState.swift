@@ -35,7 +35,7 @@ struct ToolbarButton<Content: View>: View {
         if !isEnabled {
             return activeColor?.opacity(0.5)
         }
-        if !appearsActive && !isHovered {
+        if !appearsActive, !isHovered {
             return (activeColor ?? .secondary).opacity(0.5)
         }
         return activeColor
